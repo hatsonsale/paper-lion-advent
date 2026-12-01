@@ -144,6 +144,35 @@ class SoundEngine {
     this.playPianoNote(246.94, 0.35, 0.07, 0);
     this.playPianoNote(220.00, 0.45, 0.07, 0.1);
   }
+
+  // Playful, slightly eerie 8-bit chiptune loop cue for the "Божья коровка" earworm gag
+  playLadybugRiff() {
+    this.ensureContext();
+    const notes = [
+      { f: 329.63, t: 0.00, d: 0.18 }, // E4
+      { f: 392.00, t: 0.18, d: 0.18 }, // G4
+      { f: 493.88, t: 0.36, d: 0.22 }, // B4
+      { f: 466.16, t: 0.60, d: 0.24 }, // A#4 (ironic dark twist!)
+      { f: 392.00, t: 0.86, d: 0.18 }, // G4
+      { f: 329.63, t: 1.06, d: 0.18 }, // E4
+      { f: 493.88, t: 1.26, d: 0.18 }, // B4
+      { f: 466.16, t: 1.46, d: 0.34 }, // A#4
+    ];
+    const now = this.ctx.currentTime;
+    for (const n of notes) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gain.gain.setValueAtTime(0.0001, now + n.t);
+      gain.gain.linearRampToValueAtTime(0.045, now + n.t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + n.t + n.d);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.03);
+    }
+  }
 }
 
 export const sound = new SoundEngine();

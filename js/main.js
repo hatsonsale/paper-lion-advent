@@ -366,6 +366,18 @@ function renderTask(dayObj) {
     speakerNameEl.textContent = 'Твой ход';
     dialogueTextEl.textContent = task.prompt;
 
+    if (task.audioCue === 'ladybug') {
+      const cueBtn = document.createElement('button');
+      cueBtn.className = 'btn-pixel';
+      cueBtn.style.alignSelf = 'flex-start';
+      cueBtn.style.marginBottom = '4px';
+      cueBtn.textContent = task.audioButtonLabel || '🎵 Включить подозрительный 8-битный мотив';
+      cueBtn.addEventListener('click', () => {
+        sound.playLadybugRiff();
+      });
+      dialogueInteractiveEl.appendChild(cueBtn);
+    }
+
     const feedbackEl = document.createElement('div');
     feedbackEl.className = 'feedback-line hidden';
 
@@ -684,16 +696,16 @@ function renderWorld() {
   drawWoodenFence(ctx, 362, 412, 5);
 
   // 4. Cozy buildings along the descent
-  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[1]), tick);
-  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[2]), tick);
-  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[3]), tick);
-  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[5]), tick);
+  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[2]), tick);
+  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[3]), tick);
+  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[4]), tick);
+  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[6]), tick);
   drawBuilding(
     ctx,
     'lighthouse',
     384,
     472,
-    isDayCompleted(7) || isDayUnlocked(ADVENT_DAYS[6]),
+    isDayCompleted(ADVENT_DAYS.length) || isDayUnlocked(ADVENT_DAYS[ADVENT_DAYS.length - 1]),
     tick
   );
 
