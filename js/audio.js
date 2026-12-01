@@ -145,27 +145,53 @@ class SoundEngine {
     this.playPianoNote(220.00, 0.45, 0.07, 0.1);
   }
 
-  // Playful, slightly eerie 8-bit chiptune loop cue for the "Божья коровка" earworm gag
+  // Playful 8-bit chiptune rendition with the bouncy "Caribbean" chorus pulse of «Божья коровка»
   playLadybugRiff() {
     this.ensureContext();
-    const notes = [
-      { f: 329.63, t: 0.00, d: 0.18 }, // E4
-      { f: 392.00, t: 0.18, d: 0.18 }, // G4
-      { f: 493.88, t: 0.36, d: 0.22 }, // B4
-      { f: 466.16, t: 0.60, d: 0.24 }, // A#4 (ironic dark twist!)
-      { f: 392.00, t: 0.86, d: 0.18 }, // G4
-      { f: 329.63, t: 1.06, d: 0.18 }, // E4
-      { f: 493.88, t: 1.26, d: 0.18 }, // B4
-      { f: 466.16, t: 1.46, d: 0.34 }, // A#4
-    ];
     const now = this.ctx.currentTime;
-    for (const n of notes) {
+
+    // Syncopated 8-bit "Caribbean" bass/kick pulse (dembow-ish bounce)
+    const bassHits = [0.0, 0.36, 0.48, 0.72, 0.96, 1.32, 1.44, 1.68];
+    for (const t of bassHits) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(110, now + t);
+      osc.frequency.exponentialRampToValueAtTime(55, now + t + 0.12);
+      gain.gain.setValueAtTime(0.0001, now + t);
+      gain.gain.linearRampToValueAtTime(0.09, now + t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + t + 0.14);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + t);
+      osc.stop(now + t + 0.15);
+    }
+
+    // Catchy chorus hook cadence: "Ах, коровка божья, ах, коровка божья, расскажи мне, кто ж я..."
+    const lead = [
+      { f: 440.00, t: 0.00, d: 0.11 }, // А4
+      { f: 493.88, t: 0.12, d: 0.11 }, // B4
+      { f: 523.25, t: 0.24, d: 0.12 }, // C5
+      { f: 493.88, t: 0.36, d: 0.11 }, // B4
+      { f: 440.00, t: 0.48, d: 0.18 }, // A4
+      { f: 440.00, t: 0.72, d: 0.11 }, // A4
+      { f: 493.88, t: 0.84, d: 0.11 }, // B4
+      { f: 523.25, t: 0.96, d: 0.12 }, // C5
+      { f: 493.88, t: 1.08, d: 0.11 }, // B4
+      { f: 440.00, t: 1.20, d: 0.18 }, // A4
+      { f: 392.00, t: 1.44, d: 0.11 }, // G4
+      { f: 440.00, t: 1.56, d: 0.11 }, // A4
+      { f: 493.88, t: 1.68, d: 0.12 }, // B4
+      { f: 440.00, t: 1.80, d: 0.28 }, // A4
+    ];
+
+    for (const n of lead) {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = 'square';
       osc.frequency.setValueAtTime(n.f, now + n.t);
       gain.gain.setValueAtTime(0.0001, now + n.t);
-      gain.gain.linearRampToValueAtTime(0.045, now + n.t + 0.015);
+      gain.gain.linearRampToValueAtTime(0.04, now + n.t + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + n.t + n.d);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
