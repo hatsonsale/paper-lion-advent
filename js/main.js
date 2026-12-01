@@ -144,6 +144,10 @@ const dialogueInteractiveEl = document.getElementById('dialogue-interactive');
 const btnNextDialogue = document.getElementById('btn-next-dialogue');
 const albumModal = document.getElementById('album-modal');
 const albumGrid = document.getElementById('album-grid');
+const lightboxModal = document.getElementById('lightbox-modal');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxTitle = document.getElementById('lightbox-title');
+const lightboxFact = document.getElementById('lightbox-fact');
 const btnOpenSiteFromAlbum = document.getElementById('btn-open-site-from-album');
 const btnResetProgress = document.getElementById('btn-reset-progress');
 const siteModal = document.getElementById('site-modal');
@@ -215,6 +219,14 @@ function openSitePrototype() {
   siteModal.classList.remove('hidden');
 }
 
+function openLightbox(src, title, fact) {
+  lightboxImg.src = src;
+  lightboxImg.alt = title;
+  lightboxTitle.textContent = title;
+  lightboxFact.textContent = fact || '';
+  lightboxModal.classList.remove('hidden');
+}
+
 // Album Modal
 function renderAlbum() {
   albumGrid.innerHTML = '';
@@ -225,7 +237,7 @@ function renderAlbum() {
     card.className = `album-card${done ? '' : ' locked'}`;
     if (done) {
       const imgHtml = d.reward.image
-        ? `<div class="album-art-wrap"><img class="album-art" src="${d.reward.image}" alt="${d.reward.title}" /></div>`
+        ? `<div class="album-art-wrap" title="Нажми, чтобы открыть в полном размере"><img class="album-art" src="${d.reward.image}" alt="${d.reward.title}" /><span class="album-art-hint">🔍 Оригинал</span></div>`
         : '';
       const factHtml = d.reward.fact
         ? `<div class="album-fact">${d.reward.fact}</div>`
@@ -241,6 +253,16 @@ function renderAlbum() {
         ${factHtml}
         <div class="album-badge">${d.reward.badge}</div>
       `;
+      const artWrap = card.querySelector('.album-art-wrap');
+      if (artWrap) {
+        artWrap.addEventListener('click', () => {
+          openLightbox(
+            d.reward.fullImage || d.reward.image,
+            d.reward.title,
+            d.reward.fact || d.reward.note
+          );
+        });
+      }
     } else if (unlocked) {
       card.innerHTML = `
         <div class="album-card-top">
@@ -1061,6 +1083,10 @@ window.addEventListener('keydown', (e) => {
     }
   }
   if (e.code === 'Escape') {
+    if (!lightboxModal.classList.contains('hidden')) {
+      lightboxModal.classList.add('hidden');
+      return;
+    }
     if (activeDialogue) closeDialogue();
     albumModal.classList.add('hidden');
     siteModal.classList.add('hidden');
@@ -1145,6 +1171,16 @@ document.getElementById('btn-album').addEventListener('click', () => {
 
 document.getElementById('btn-close-album').addEventListener('click', () => {
   albumModal.classList.add('hidden');
+});
+
+document.getElementById('btn-close-lightbox').addEventListener('click', () => {
+  lightboxModal.classList.add('hidden');
+});
+
+lightboxModal.addEventListener('click', (e) => {
+  if (e.target === lightboxModal) {
+    lightboxModal.classList.add('hidden');
+  }
 });
 
 btnOpenSiteFromAlbum.addEventListener('click', () => {

@@ -623,12 +623,86 @@ html, body {
 }
 
 .album-art-wrap {
+  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 10px;
   overflow: hidden;
   border: 2px solid rgba(244, 207, 122, 0.32);
   background: #0b1022;
+  cursor: zoom-in;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.album-art-wrap:hover {
+  transform: scale(1.015);
+  border-color: var(--gold);
+}
+
+.album-art-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(10, 14, 28, 0.82);
+  border: 1px solid rgba(244, 207, 122, 0.45);
+  color: var(--gold-soft);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+/* Lightbox */
+#lightbox-modal {
+  z-index: 50;
+}
+
+.lightbox-card {
+  position: relative;
+  max-width: min(92vw, 680px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #10162b;
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  background: rgba(10, 14, 28, 0.82);
+}
+
+#lightbox-img {
+  width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  background: #080c1a;
+  display: block;
+}
+
+.lightbox-caption {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#lightbox-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  color: var(--gold-soft);
+}
+
+#lightbox-fact {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d6d9e6;
 }
 
 .album-art {
