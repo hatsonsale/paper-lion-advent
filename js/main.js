@@ -224,13 +224,21 @@ function renderAlbum() {
     const card = document.createElement('div');
     card.className = `album-card${done ? '' : ' locked'}`;
     if (done) {
+      const imgHtml = d.reward.image
+        ? `<div class="album-art-wrap"><img class="album-art" src="${d.reward.image}" alt="${d.reward.title}" /></div>`
+        : '';
+      const factHtml = d.reward.fact
+        ? `<div class="album-fact">${d.reward.fact}</div>`
+        : '';
       card.innerHTML = `
         <div class="album-card-top">
           <span>СТАНЦИЯ ${d.day} · ${d.dateLabel.toUpperCase()}</span>
           <span>★</span>
         </div>
+        ${imgHtml}
         <h3>${d.reward.title}</h3>
         <p>${d.reward.note}</p>
+        ${factHtml}
         <div class="album-badge">${d.reward.badge}</div>
       `;
     } else if (unlocked) {
