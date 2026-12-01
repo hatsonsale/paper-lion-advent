@@ -527,22 +527,78 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillStyle = '#20152e';
     ctx.fillRect(27, 38, 10, 3);
   } else {
-    // Colleague / Agent Watts silhouette
-    ctx.fillStyle = '#2d3b59';
-    ctx.fillRect(14, 46, 36, 18);
-    ctx.fillStyle = '#e6c9a8';
-    ctx.fillRect(22, 18, 20, 24);
-    ctx.fillStyle = '#332924';
-    ctx.fillRect(20, 12, 24, 10);
-    // Glasses
-    ctx.fillStyle = '#f4cf7a';
-    ctx.fillRect(22, 27, 8, 5);
-    ctx.fillRect(34, 27, 8, 5);
-    ctx.fillRect(30, 29, 4, 1);
-    ctx.fillStyle = '#1b2238';
-    ctx.fillRect(24, 28, 4, 3);
-    ctx.fillRect(36, 28, 4, 3);
-    ctx.fillStyle = '#996452';
-    ctx.fillRect(28, 37, 8, 2);
+    // Nikita portrait (sandy-blonde hair, subtle mustache/stubble, light-grey hoodie, no glasses)
+    // Light grey hoodie shoulders & hood collar
+    ctx.fillStyle = '#a8aeb8';
+    ctx.fillRect(10, 48, 44, 16);
+    ctx.fillStyle = '#c8cdd6';
+    ctx.fillRect(12, 49, 40, 15);
+    // Cozy hood rim around neck
+    ctx.fillStyle = '#8e95a1';
+    ctx.fillRect(18, 44, 28, 7);
+    ctx.fillStyle = '#d4d9e2';
+    ctx.fillRect(20, 45, 24, 5);
+    // Hoodie drawstrings
+    ctx.fillStyle = '#9aa1ad';
+    ctx.fillRect(26, 51, 2, 11);
+    ctx.fillRect(36, 51, 2, 11);
+
+    // Neck
+    ctx.fillStyle = '#dfbaa2';
+    ctx.fillRect(27, 41, 10, 7);
+
+    // Ears
+    ctx.fillStyle = '#e5bfa7';
+    ctx.fillRect(18, 27, 3, 7);
+    ctx.fillRect(43, 27, 3, 7);
+
+    // Face shape
+    ctx.fillStyle = '#f2cfb8';
+    ctx.fillRect(21, 18, 22, 23);
+    ctx.fillRect(23, 41, 18, 2);
+
+    // Short sandy-blonde hair (textured, slightly swept)
+    ctx.fillStyle = '#a88760';
+    ctx.fillRect(20, 12, 24, 7);
+    ctx.fillRect(19, 16, 3, 11);
+    ctx.fillRect(42, 16, 3, 11);
+    ctx.fillStyle = '#c9a679';
+    ctx.fillRect(22, 11, 18, 4);
+    ctx.fillRect(25, 10, 10, 2);
+    ctx.fillStyle = '#dfc095';
+    ctx.fillRect(26, 12, 8, 2);
+    // Natural hairline
+    ctx.fillStyle = '#f2cfb8';
+    ctx.fillRect(23, 17, 18, 4);
+
+    // Eyebrows
+    ctx.fillStyle = '#7d6247';
+    ctx.fillRect(24, 25, 5, 2);
+    ctx.fillRect(35, 25, 5, 2);
+
+    // Eyes (no glasses!)
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(24, 28, 5, 3);
+    ctx.fillRect(35, 28, 5, 3);
+    ctx.fillStyle = '#2d2420';
+    ctx.fillRect(26, 28, 3, 3);
+    ctx.fillRect(36, 28, 3, 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(26, 28, 1, 1);
+    ctx.fillRect(36, 28, 1, 1);
+
+    // Nose shadow
+    ctx.fillStyle = '#d9b197';
+    ctx.fillRect(31, 30, 2, 4);
+
+    // Subtle mustache & light chin stubble
+    ctx.fillStyle = 'rgba(130, 98, 70, 0.45)';
+    ctx.fillRect(23, 39, 18, 4);
+    ctx.fillStyle = '#8c6b4e';
+    ctx.fillRect(27, 36, 10, 2);
+
+    // Calm friendly smile
+    ctx.fillStyle = '#b87668';
+    ctx.fillRect(29, 38, 6, 1);
   }
 }
