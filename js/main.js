@@ -696,10 +696,10 @@ function renderWorld() {
   drawWoodenFence(ctx, 362, 412, 5);
 
   // 4. Cozy buildings along the descent
-  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[2]), tick);
-  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[3]), tick);
-  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[4]), tick);
-  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[6]), tick);
+  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[1]), tick);
+  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[2]), tick);
+  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[3]), tick);
+  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[5]), tick);
   drawBuilding(
     ctx,
     'lighthouse',
