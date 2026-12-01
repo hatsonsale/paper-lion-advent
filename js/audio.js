@@ -4,6 +4,8 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.isPlaying = false;
+    this.userWantsMusic = false;
+    this.resumeTimer = null;
     this.timer = null;
     this.step = 0;
 
@@ -88,6 +90,7 @@ class SoundEngine {
 
   startMusic() {
     this.ensureContext();
+    this.userWantsMusic = true;
     if (this.isPlaying) return;
     this.isPlaying = true;
     this.scheduleNext();
@@ -107,8 +110,11 @@ class SoundEngine {
     this.timer = window.setTimeout(() => this.scheduleNext(), 640);
   }
 
-  stopMusic() {
+  stopMusic(keepPreference = false) {
     this.isPlaying = false;
+    if (!keepPreference) {
+      this.userWantsMusic = false;
+    }
     if (this.timer) {
       clearTimeout(this.timer);
       this.timer = null;
@@ -116,12 +122,34 @@ class SoundEngine {
   }
 
   toggleMusic() {
-    if (this.isPlaying) {
-      this.stopMusic();
+    if (this.isPlaying || this.userWantsMusic) {
+      if (this.resumeTimer) {
+        clearTimeout(this.resumeTimer);
+        this.resumeTimer = null;
+      }
+      this.stopMusic(false);
       return false;
     } else {
       this.startMusic();
       return true;
+    }
+  }
+
+  pauseBackgroundTemporarily(ms = 2600) {
+    if (this.resumeTimer) {
+      clearTimeout(this.resumeTimer);
+      this.resumeTimer = null;
+    }
+    const shouldResume = this.userWantsMusic;
+    this.stopMusic(true);
+    if (shouldResume) {
+      this.resumeTimer = window.setTimeout(() => {
+        this.resumeTimer = null;
+        if (this.userWantsMusic && !this.isPlaying) {
+          this.isPlaying = true;
+          this.scheduleNext();
+        }
+      }, ms);
     }
   }
 
@@ -146,8 +174,10 @@ class SoundEngine {
   }
 
   // Playful 8-bit chiptune rendition with the bouncy "Caribbean" chorus pulse of «Божья коровка»
+  // Automatically pauses background piano while playing!
   playLadybugRiff() {
     this.ensureContext();
+    this.pauseBackgroundTemporarily(2600);
     const now = this.ctx.currentTime;
 
     // Syncopated 8-bit "Caribbean" bass/kick pulse (dembow-ish bounce)

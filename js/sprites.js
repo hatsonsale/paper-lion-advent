@@ -110,6 +110,62 @@ export function drawPaperLionSprite(ctx, x, y, tick) {
   ctx.restore();
 }
 
+export function drawLadybugSprite(ctx, x, y, tick, singing = true) {
+  const px = Math.round(x);
+  const py = Math.round(y);
+  const wingFlap = Math.floor(tick / 4) % 2 === 0;
+
+  ctx.save();
+  ctx.translate(px, py);
+
+  // Tiny shadow far below on snow
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.25)';
+  ctx.fillRect(-3, 8, 6, 2);
+
+  // Fluttering translucent wings
+  ctx.fillStyle = 'rgba(235, 245, 255, 0.85)';
+  if (wingFlap) {
+    ctx.fillRect(-7, -5, 4, 2);
+    ctx.fillRect(3, -5, 4, 2);
+  } else {
+    ctx.fillRect(-6, -2, 3, 2);
+    ctx.fillRect(3, -2, 3, 2);
+  }
+
+  // Red shell
+  ctx.fillStyle = '#d93b3b';
+  ctx.fillRect(-3, -4, 6, 5);
+  ctx.fillStyle = '#ff5e57';
+  ctx.fillRect(-2, -4, 4, 2);
+
+  // Black head & classic ladybug dots
+  ctx.fillStyle = '#181824';
+  ctx.fillRect(-2, -6, 4, 2);
+  ctx.fillRect(0, -4, 1, 5); // center wing seam
+  ctx.fillRect(-2, -3, 1, 1);
+  ctx.fillRect(2, -3, 1, 1);
+  ctx.fillRect(-2, -1, 1, 1);
+  ctx.fillRect(2, -1, 1, 1);
+
+  // Tiny antennae
+  ctx.fillRect(-2, -7, 1, 1);
+  ctx.fillRect(1, -7, 1, 1);
+
+  // Floating musical note when singing
+  if (singing) {
+    const notePhase = (tick % 48) / 48;
+    const ny = Math.round(-10 - notePhase * 9);
+    const nx = Math.round(5 + Math.sin(tick * 0.14) * 2);
+    const alpha = Math.sin(notePhase * Math.PI);
+    ctx.fillStyle = `rgba(255, 232, 148, ${alpha.toFixed(2)})`;
+    ctx.fillRect(nx, ny, 2, 2);
+    ctx.fillRect(nx + 1, ny - 3, 1, 3);
+    ctx.fillRect(nx + 1, ny - 3, 3, 1);
+  }
+
+  ctx.restore();
+}
+
 export function drawWoodenFence(ctx, x, y, count = 4) {
   ctx.save();
   ctx.translate(x, y);
@@ -511,6 +567,42 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillRect(30, 34, 4, 3);
     ctx.fillStyle = '#2d221c';
     ctx.fillRect(28, 38, 8, 2);
+  } else if (speaker === 'ladybug') {
+    // Cute pixel Ladybug ("Беспилотник Бога") portrait with floating musical notes
+    // Translucent wings
+    ctx.fillStyle = 'rgba(220, 238, 255, 0.72)';
+    ctx.fillRect(8, 22, 12, 12);
+    ctx.fillRect(44, 22, 12, 12);
+    // Red domed shell
+    ctx.fillStyle = '#c93232';
+    ctx.fillRect(18, 24, 28, 24);
+    ctx.fillRect(22, 20, 20, 30);
+    ctx.fillStyle = '#f0544f';
+    ctx.fillRect(22, 22, 18, 12);
+    // Center seam & spots
+    ctx.fillStyle = '#181826';
+    ctx.fillRect(31, 24, 2, 24);
+    ctx.fillRect(23, 28, 4, 4);
+    ctx.fillRect(37, 28, 4, 4);
+    ctx.fillRect(24, 38, 4, 4);
+    ctx.fillRect(36, 38, 4, 4);
+    // Head & cute glowing eyes
+    ctx.fillRect(24, 14, 16, 10);
+    ctx.fillRect(24, 10, 2, 4);
+    ctx.fillRect(38, 10, 2, 4);
+    ctx.fillStyle = '#fff5d6';
+    ctx.fillRect(27, 17, 3, 3);
+    ctx.fillRect(34, 17, 3, 3);
+    ctx.fillStyle = '#181826';
+    ctx.fillRect(28, 18, 2, 2);
+    ctx.fillRect(35, 18, 2, 2);
+    // Golden musical notes
+    ctx.fillStyle = '#f7d584';
+    ctx.fillRect(12, 12, 3, 3);
+    ctx.fillRect(14, 7, 1, 5);
+    ctx.fillRect(14, 7, 4, 1);
+    ctx.fillRect(49, 14, 3, 3);
+    ctx.fillRect(51, 9, 1, 5);
   } else if (speaker === 'boss') {
     // Cute pixel Procrastination Boss
     ctx.fillStyle = '#5a4378';

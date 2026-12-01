@@ -1,8 +1,14 @@
-import { ADVENT_CONFIG, ADVENT_DAYS } from './days.js';
+import {
+  ADVENT_CONFIG,
+  ADVENT_DAYS,
+  LION_WELCOME_DIALOGUE,
+  LADYBUG_FACTS,
+} from './days.js';
 import { sound } from './audio.js';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
+  drawLadybugSprite,
   drawBuilding,
   drawPineTree,
   drawWoodenFence,
@@ -26,8 +32,9 @@ function loadState() {
   return {
     completedDays: [],
     chosenTheme: 'parchment',
-    playerX: 184,
-    playerY: 146,
+    metLion: false,
+    playerX: 152,
+    playerY: 148,
   };
 }
 
@@ -52,8 +59,8 @@ const VIEW_H = 270;
 const WORLD_H = 590;
 
 const player = {
-  x: state.playerX || 184,
-  y: state.playerY || 146,
+  x: state.playerX || 152,
+  y: state.playerY || 148,
   speed: 1.5,
   dir: 1,
   walkFrame: 0,
@@ -61,11 +68,20 @@ const player = {
   targetX: null,
   targetY: null,
   pendingDay: null,
+  pendingAction: null,
 };
 
+// Paper Lion waits at the lookout until Anya approaches and talks to him!
 const lion = {
-  x: player.x - 16,
-  y: player.y + 4,
+  x: state.metLion ? (state.playerX || 152) - 16 : 206,
+  y: state.metLion ? (state.playerY || 148) + 4 : 148,
+};
+
+// Flying Ladybug ("Беспилотник Бога") — hovers at Station 1, then flies after Anya!
+const ladybug = {
+  x: ADVENT_DAYS[0].x,
+  y: ADVENT_DAYS[0].y - 18,
+  factIdx: 0,
 };
 
 let camY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H * 0.48));
@@ -106,6 +122,7 @@ const keys = {};
 let tick = 0;
 let activeDialogue = null;
 let nearDay = null;
+let nearLion = false;
 let gameStarted = false;
 
 // Typewriter state
@@ -297,15 +314,41 @@ function startDayDialogue(dayObj) {
   renderDialogueStep();
 }
 
-function openSimpleMessage(dayObj, speaker, name, text) {
+function openSimpleMessage(dayObj, speaker, name, text, tagOverride = null) {
   activeDialogue = {
     dayObj,
     phase: 'simple',
     step: 0,
+    tagOverride,
     simpleLines: [{ speaker, name, text }],
   };
   dialogueLayer.classList.remove('hidden');
   renderDialogueStep();
+}
+
+function startLionWelcome() {
+  sound.playChime();
+  activeDialogue = {
+    dayObj: null,
+    phase: 'lion_welcome',
+    step: 0,
+    simpleLines: LION_WELCOME_DIALOGUE,
+  };
+  dialogueLayer.classList.remove('hidden');
+  renderDialogueStep();
+}
+
+function interactWithCompanionLadybug() {
+  sound.playLadybugRiff();
+  const fact = LADYBUG_FACTS[ladybug.factIdx % LADYBUG_FACTS.length];
+  ladybug.factIdx++;
+  openSimpleMessage(
+    null,
+    'ladybug',
+    'Божья коровка ♪',
+    fact,
+    'ПИТОМЕЦ · БЕСПИЛОТНИК БОГА'
+  );
 }
 
 function closeDialogue() {
@@ -319,7 +362,22 @@ function renderDialogueStep() {
   if (!activeDialogue) return;
   const { dayObj, phase, step } = activeDialogue;
 
-  dialogueDayTagEl.textContent = `СТАНЦИЯ ${dayObj.day} · ${dayObj.dateLabel} · ${dayObj.locationName}`;
+  if (phase === 'lion_welcome') {
+    dialogueDayTagEl.textContent = 'ЗНАКОМСТВО · 1 ДЕКАБРЯ';
+    dialogueInteractiveEl.innerHTML = '';
+    btnNextDialogue.classList.remove('hidden');
+    const line = activeDialogue.simpleLines[step];
+    drawPortrait(portraitCanvas, line.speaker);
+    speakerNameEl.textContent = line.name;
+    startTypewriter(line.text);
+    btnNextDialogue.textContent =
+      step === activeDialogue.simpleLines.length - 1 ? 'Пошли к Станции №1 ▸' : 'Дальше ▸';
+    return;
+  }
+
+  dialogueDayTagEl.textContent = activeDialogue.tagOverride
+    ? activeDialogue.tagOverride
+    : `СТАНЦИЯ ${dayObj.day} · ${dayObj.dateLabel} · ${dayObj.locationName}`;
   dialogueInteractiveEl.innerHTML = '';
   btnNextDialogue.classList.remove('hidden');
 
@@ -362,16 +420,19 @@ function renderTask(dayObj) {
   stopTypewriter();
 
   if (task.type === 'choice') {
-    drawPortrait(portraitCanvas, 'anya');
-    speakerNameEl.textContent = 'Твой ход';
+    drawPortrait(portraitCanvas, task.speaker || 'anya');
+    speakerNameEl.textContent = task.speakerName || 'Твой ход';
     dialogueTextEl.textContent = task.prompt;
 
     if (task.audioCue === 'ladybug') {
+      if (task.autoPlayCue) {
+        sound.playLadybugRiff();
+      }
       const cueBtn = document.createElement('button');
       cueBtn.className = 'btn-pixel';
       cueBtn.style.alignSelf = 'flex-start';
       cueBtn.style.marginBottom = '4px';
-      cueBtn.textContent = task.audioButtonLabel || '🎵 Включить подозрительный 8-битный мотив';
+      cueBtn.textContent = task.audioButtonLabel || '🎵 Включить 8-битный мотив';
       cueBtn.addEventListener('click', () => {
         sound.playLadybugRiff();
       });
@@ -495,6 +556,18 @@ function advanceDialogue() {
   }
 
   const { dayObj, phase, step } = activeDialogue;
+
+  if (phase === 'lion_welcome') {
+    if (step + 1 < activeDialogue.simpleLines.length) {
+      activeDialogue.step++;
+      renderDialogueStep();
+    } else {
+      state.metLion = true;
+      saveState();
+      closeDialogue();
+    }
+    return;
+  }
 
   if (phase === 'simple') {
     closeDialogue();
@@ -663,8 +736,8 @@ function renderWorld() {
 
   // 3. Winding top-to-bottom snowy road connecting all 7 stations!
   const waypoints = [
-    [184, 146],
-    [248, 152],
+    [152, 148],
+    [288, 152],
     [248, 192],
     [136, 228],
     [136, 266],
@@ -786,6 +859,20 @@ function renderWorld() {
     drawPaperLionSprite(ctx, lion.x, lion.y, tick);
   }
 
+  // Waiting speech bubble above Paper Lion until Anya talks to him
+  if (!state.metLion) {
+    const bob = Math.round(Math.sin(tick * 0.12) * 2);
+    ctx.fillStyle = 'rgba(10, 16, 36, 0.88)';
+    ctx.fillRect(Math.round(lion.x - 16), Math.round(lion.y - 24 + bob), 32, 10);
+    ctx.fillStyle = '#f7d584';
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Привет!', Math.round(lion.x), Math.round(lion.y - 17 + bob));
+  }
+
+  // Flying Ladybug ("Беспилотник Бога") — hovers & sings at Station 1, then flies after Anya!
+  drawLadybugSprite(ctx, ladybug.x, ladybug.y, tick, true);
+
   ctx.restore();
 
   // 8. Screen-space gentle falling snow & subtle winter twilight vignette
@@ -858,7 +945,10 @@ function update() {
       if (dist <= 4) {
         player.targetX = null;
         player.targetY = null;
-        if (player.pendingDay) {
+        if (player.pendingAction === 'lion') {
+          player.pendingAction = null;
+          startLionWelcome();
+        } else if (player.pendingDay) {
           const targetDay = player.pendingDay;
           player.pendingDay = null;
           startDayDialogue(targetDay);
@@ -888,15 +978,33 @@ function update() {
   const desiredCamY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H * 0.52));
   camY += (desiredCamY - camY) * 0.08;
 
-  // Paper Lion follows Anya smoothly
-  const ldx = player.x - player.dir * 16 - lion.x;
-  const ldy = player.y + 3 - lion.y;
-  if (Math.hypot(ldx, ldy) > 4) {
-    lion.x += ldx * 0.09;
-    lion.y += ldy * 0.09;
+  // Paper Lion waits at lookout until greeted, then follows Anya smoothly
+  if (state.metLion) {
+    const ldx = player.x - player.dir * 16 - lion.x;
+    const ldy = player.y + 3 - lion.y;
+    if (Math.hypot(ldx, ldy) > 4) {
+      lion.x += ldx * 0.09;
+      lion.y += ldy * 0.09;
+    }
   }
 
-  // Proximity to nearest station lantern
+  // Flying Ladybug animation:
+  // Before Day 1 is completed -> circles & sings around Station 1!
+  // After Day 1 is completed  -> flutters behind Anya as a clickable companion!
+  if (isDayCompleted(1)) {
+    const targetBugX = player.x - player.dir * 26 + Math.cos(tick * 0.07) * 8;
+    const targetBugY = player.y - 16 + Math.sin(tick * 0.11) * 5;
+    ladybug.x += (targetBugX - ladybug.x) * 0.08;
+    ladybug.y += (targetBugY - ladybug.y) * 0.08;
+  } else {
+    const s1 = ADVENT_DAYS[0];
+    ladybug.x = s1.x + Math.cos(tick * 0.055) * 16;
+    ladybug.y = s1.y - 18 + Math.sin(tick * 0.11) * 6;
+  }
+
+  // Proximity to waiting Paper Lion or nearest station lantern
+  nearLion = !state.metLion && Math.hypot(player.x - lion.x, player.y - lion.y) < 30;
+
   nearDay = null;
   let bestDist = 30;
   for (const d of ADVENT_DAYS) {
@@ -907,7 +1015,10 @@ function update() {
     }
   }
 
-  if (nearDay && canMove) {
+  if (nearLion && canMove) {
+    interactLabelEl.textContent = 'Поговорить с Бумажным львом';
+    interactHintEl.classList.remove('hidden');
+  } else if (nearDay && canMove) {
     const unlocked = isDayUnlocked(nearDay);
     interactLabelEl.textContent = unlocked
       ? `Станция ${nearDay.day}: ${nearDay.locationName}`
@@ -933,6 +1044,9 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         advanceDialogue();
       }
+    } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      e.preventDefault();
+      startLionWelcome();
     } else if (nearDay && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startDayDialogue(nearDay);
@@ -963,14 +1077,37 @@ canvas.addEventListener('pointerdown', (e) => {
   const gy = (e.clientY - offsetY) / scale + camY;
   if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
 
+  // 1. Click on companion Ladybug (after Day 1 is done) -> stops background music, plays riff + funny fact!
+  if (isDayCompleted(1) && Math.hypot(gx - ladybug.x, gy - ladybug.y) < 18) {
+    interactWithCompanionLadybug();
+    return;
+  }
+
+  // 2. Click on waiting Paper Lion before greeting him
+  if (!state.metLion && Math.hypot(gx - lion.x, gy - (lion.y - 6)) < 22) {
+    if (Math.hypot(player.x - lion.x, player.y - lion.y) < 32) {
+      startLionWelcome();
+    } else {
+      player.targetX = lion.x - 16;
+      player.targetY = lion.y;
+      player.pendingAction = 'lion';
+      player.pendingDay = null;
+    }
+    return;
+  }
+
+  // 3. Click on a station lantern (or hovering Ladybug at Station 1)
   for (const d of ADVENT_DAYS) {
-    if (Math.hypot(gx - d.x, gy - (d.y - 10)) < 24) {
-      if (Math.hypot(player.x - d.x, player.y - d.y) < 32) {
+    const clickedBugAtS1 =
+      d.day === 1 && !isDayCompleted(1) && Math.hypot(gx - ladybug.x, gy - ladybug.y) < 18;
+    if (clickedBugAtS1 || Math.hypot(gx - d.x, gy - (d.y - 10)) < 24) {
+      if (Math.hypot(player.x - d.x, player.y - d.y) < 34) {
         startDayDialogue(d);
       } else {
         player.targetX = d.x;
         player.targetY = Math.min(WORLD_H - 18, d.y + 8);
         player.pendingDay = d;
+        player.pendingAction = null;
       }
       return;
     }
@@ -979,6 +1116,7 @@ canvas.addEventListener('pointerdown', (e) => {
   player.targetX = Math.max(20, Math.min(VIEW_W - 20, gx));
   player.targetY = Math.max(126, Math.min(WORLD_H - 18, gy));
   player.pendingDay = null;
+  player.pendingAction = null;
 });
 
 // Buttons
@@ -1016,8 +1154,11 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   state.completedDays = [];
-  player.x = 184;
-  player.y = 146;
+  state.metLion = false;
+  player.x = 152;
+  player.y = 148;
+  lion.x = 206;
+  lion.y = 148;
   saveState();
   renderAlbum();
   updateHUD();
