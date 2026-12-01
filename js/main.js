@@ -1,0 +1,1028 @@
+import { ADVENT_CONFIG, ADVENT_DAYS } from './days.js';
+import { sound } from './audio.js';
+import {
+  drawAnyaSprite,
+  drawPaperLionSprite,
+  drawBuilding,
+  drawPineTree,
+  drawWoodenFence,
+  drawSnowBench,
+  drawSignpost,
+  drawPortrait,
+} from './sprites.js';
+
+const STORAGE_KEY = 'paper_lion_advent_v1';
+const urlParams = new URLSearchParams(window.location.search);
+const isDevUrl = urlParams.get('dev') === '1';
+
+// Persistent state
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return {
+    completedDays: [],
+    chosenTheme: 'parchment',
+    playerX: 184,
+    playerY: 146,
+  };
+}
+
+function saveState() {
+  try {
+    state.playerX = Math.round(player.x);
+    state.playerY = Math.round(player.y);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore
+  }
+}
+
+const state = loadState();
+let devUnlockAll = false;
+
+// Canvas & tall vertical world (top-to-bottom stations!)
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const VIEW_W = 480;
+const VIEW_H = 270;
+const WORLD_H = 590;
+
+const player = {
+  x: state.playerX || 184,
+  y: state.playerY || 146,
+  speed: 1.5,
+  dir: 1,
+  walkFrame: 0,
+  walkTimer: 0,
+  targetX: null,
+  targetY: null,
+  pendingDay: null,
+};
+
+const lion = {
+  x: player.x - 16,
+  y: player.y + 4,
+};
+
+let camY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H * 0.48));
+
+// Snowflakes & chimney smoke
+const snowflakes = Array.from({ length: 76 }, () => ({
+  x: Math.random() * VIEW_W,
+  y: Math.random() * VIEW_H,
+  r: Math.random() > 0.72 ? 2 : 1,
+  vy: 0.22 + Math.random() * 0.42,
+  vx: (Math.random() - 0.5) * 0.22,
+}));
+
+const smokePuffs = Array.from({ length: 10 }, (_, i) => ({
+  x: 404,
+  y: 230 - i * 6,
+  life: i / 10,
+}));
+
+const ambientStars = Array.from({ length: 42 }, () => ({
+  x: Math.floor(Math.random() * VIEW_W),
+  y: Math.floor(Math.random() * 76),
+  phase: Math.random() * Math.PI * 2,
+}));
+
+// Scenic pine trees framing the winding snowy road
+const trees = [
+  { x: 24, y: 124 }, { x: 52, y: 138 }, { x: 420, y: 126 }, { x: 454, y: 146 },
+  { x: 34, y: 196 }, { x: 296, y: 184 }, { x: 438, y: 204 },
+  { x: 38, y: 282 }, { x: 248, y: 274 }, { x: 456, y: 286 },
+  { x: 28, y: 362 }, { x: 266, y: 346 }, { x: 436, y: 360 },
+  { x: 46, y: 438 }, { x: 246, y: 424 }, { x: 448, y: 438 },
+  { x: 32, y: 516 }, { x: 264, y: 510 }, { x: 452, y: 526 },
+  { x: 86, y: 556 }, { x: 214, y: 562 },
+];
+
+const keys = {};
+let tick = 0;
+let activeDialogue = null;
+let nearDay = null;
+let gameStarted = false;
+
+// Typewriter state
+let typewriterFull = '';
+let typewriterIdx = 0;
+let typewriterTimer = null;
+
+// UI elements
+const starsCountEl = document.getElementById('stars-count');
+const interactHintEl = document.getElementById('interact-hint');
+const interactLabelEl = document.getElementById('interact-label');
+const introOverlay = document.getElementById('intro-overlay');
+const dialogueLayer = document.getElementById('dialogue-layer');
+const portraitCanvas = document.getElementById('portrait-canvas');
+const speakerNameEl = document.getElementById('speaker-name');
+const dialogueDayTagEl = document.getElementById('dialogue-day-tag');
+const dialogueTextEl = document.getElementById('dialogue-text');
+const dialogueInteractiveEl = document.getElementById('dialogue-interactive');
+const btnNextDialogue = document.getElementById('btn-next-dialogue');
+const albumModal = document.getElementById('album-modal');
+const albumGrid = document.getElementById('album-grid');
+const btnOpenSiteFromAlbum = document.getElementById('btn-open-site-from-album');
+const btnResetProgress = document.getElementById('btn-reset-progress');
+const siteModal = document.getElementById('site-modal');
+const siteShell = document.getElementById('site-shell');
+const siteThemeSwitcher = document.getElementById('site-theme-switcher');
+const rewardToast = document.getElementById('reward-toast');
+const rewardTitleEl = document.getElementById('reward-title');
+const rewardSubEl = document.getElementById('reward-sub');
+const btnMusic = document.getElementById('btn-music');
+const musicLabel = document.getElementById('music-label');
+const btnDevUnlock = document.getElementById('btn-dev-unlock');
+
+if (isDevUrl) {
+  btnDevUnlock.classList.remove('hidden');
+  btnResetProgress.classList.remove('hidden');
+}
+
+// Helpers: Real calendar unlocking starting Dec 1
+function isDayUnlocked(dayObj) {
+  if (devUnlockAll) return true;
+  const start = new Date(`${ADVENT_CONFIG.startDate}T00:00:00`);
+  const unlockDate = new Date(start.getTime() + (dayObj.day - 1) * 86400000);
+  const now = new Date();
+  return now >= unlockDate;
+}
+
+function isDayCompleted(dayNum) {
+  return state.completedDays.includes(dayNum);
+}
+
+function updateHUD() {
+  starsCountEl.textContent = `${state.completedDays.length} / ${ADVENT_DAYS.length}`;
+  const finaleDone = isDayCompleted(ADVENT_DAYS.length);
+  btnOpenSiteFromAlbum.classList.toggle('hidden', !finaleDone && !devUnlockAll);
+}
+
+function showRewardToast(title, sub) {
+  rewardTitleEl.textContent = title;
+  rewardSubEl.textContent = sub;
+  rewardToast.classList.remove('hidden');
+  window.clearTimeout(showRewardToast._t);
+  showRewardToast._t = window.setTimeout(() => {
+    rewardToast.classList.add('hidden');
+  }, 4500);
+}
+
+function completeDay(dayObj) {
+  const already = isDayCompleted(dayObj.day);
+  if (!already) {
+    state.completedDays.push(dayObj.day);
+    saveState();
+    sound.playStarUnlocked();
+    showRewardToast(`★ ${dayObj.reward.title}`, dayObj.reward.badge);
+  }
+  updateHUD();
+}
+
+// Site Prototype Modal
+function applySiteTheme(theme) {
+  state.chosenTheme = theme;
+  saveState();
+  siteShell.classList.remove('theme-parchment', 'theme-ink', 'theme-anderson');
+  siteShell.classList.add(`theme-${theme}`);
+  siteThemeSwitcher.value = theme;
+}
+
+function openSitePrototype() {
+  applySiteTheme(state.chosenTheme || 'parchment');
+  siteModal.classList.remove('hidden');
+}
+
+// Album Modal
+function renderAlbum() {
+  albumGrid.innerHTML = '';
+  for (const d of ADVENT_DAYS) {
+    const done = isDayCompleted(d.day);
+    const unlocked = isDayUnlocked(d);
+    const card = document.createElement('div');
+    card.className = `album-card${done ? '' : ' locked'}`;
+    if (done) {
+      card.innerHTML = `
+        <div class="album-card-top">
+          <span>СТАНЦИЯ ${d.day} · ${d.dateLabel.toUpperCase()}</span>
+          <span>★</span>
+        </div>
+        <h3>${d.reward.title}</h3>
+        <p>${d.reward.note}</p>
+        <div class="album-badge">${d.reward.badge}</div>
+      `;
+    } else if (unlocked) {
+      card.innerHTML = `
+        <div class="album-card-top">
+          <span>СТАНЦИЯ ${d.day} · ${d.dateLabel.toUpperCase()}</span>
+          <span>✨ ОТКРЫТА</span>
+        </div>
+        <h3>${d.locationName}</h3>
+        <p>Фонарь №${d.day} уже горит на тропе — подойди к нему, чтобы открыть эту карточку.</p>
+      `;
+    } else {
+      card.innerHTML = `
+        <div class="album-card-top">
+          <span>СТАНЦИЯ ${d.day} · ${d.dateLabel.toUpperCase()}</span>
+          <span>🔒</span>
+        </div>
+        <h3>Секретная станция</h3>
+        <p>Откроется ${d.dateLabel}. Возвращайся каждый день!</p>
+      `;
+    }
+    albumGrid.appendChild(card);
+  }
+  updateHUD();
+}
+
+// Typewriter helper
+function startTypewriter(text) {
+  stopTypewriter();
+  typewriterFull = text;
+  typewriterIdx = 0;
+  dialogueTextEl.textContent = '';
+  typewriterTimer = window.setInterval(() => {
+    typewriterIdx += 2;
+    if (typewriterIdx >= typewriterFull.length) {
+      dialogueTextEl.textContent = typewriterFull;
+      stopTypewriter();
+    } else {
+      dialogueTextEl.textContent = typewriterFull.slice(0, typewriterIdx);
+    }
+  }, 18);
+}
+
+function stopTypewriter() {
+  if (typewriterTimer) {
+    clearInterval(typewriterTimer);
+    typewriterTimer = null;
+  }
+}
+
+function isTyping() {
+  return typewriterTimer !== null;
+}
+
+function finishTypewriter() {
+  stopTypewriter();
+  dialogueTextEl.textContent = typewriterFull;
+}
+
+// Dialogue & Mini-task engine
+function startDayDialogue(dayObj) {
+  if (!isDayUnlocked(dayObj)) {
+    sound.playWrong();
+    openSimpleMessage(
+      dayObj,
+      'lion',
+      'Бумажный лев',
+      `Фонарь Станции №${dayObj.day} зажжётся ${dayObj.dateLabel}! Заглядывай сюда каждый день — дорога будет открываться шаг за шагом.`
+    );
+    return;
+  }
+
+  sound.playChime();
+  activeDialogue = {
+    dayObj,
+    phase: 'intro',
+    step: 0,
+    taskDone: false,
+  };
+  dialogueLayer.classList.remove('hidden');
+  renderDialogueStep();
+}
+
+function openSimpleMessage(dayObj, speaker, name, text) {
+  activeDialogue = {
+    dayObj,
+    phase: 'simple',
+    step: 0,
+    simpleLines: [{ speaker, name, text }],
+  };
+  dialogueLayer.classList.remove('hidden');
+  renderDialogueStep();
+}
+
+function closeDialogue() {
+  stopTypewriter();
+  activeDialogue = null;
+  dialogueLayer.classList.add('hidden');
+  dialogueInteractiveEl.innerHTML = '';
+}
+
+function renderDialogueStep() {
+  if (!activeDialogue) return;
+  const { dayObj, phase, step } = activeDialogue;
+
+  dialogueDayTagEl.textContent = `СТАНЦИЯ ${dayObj.day} · ${dayObj.dateLabel} · ${dayObj.locationName}`;
+  dialogueInteractiveEl.innerHTML = '';
+  btnNextDialogue.classList.remove('hidden');
+
+  if (phase === 'simple') {
+    const line = activeDialogue.simpleLines[0];
+    drawPortrait(portraitCanvas, line.speaker);
+    speakerNameEl.textContent = line.name;
+    startTypewriter(line.text);
+    btnNextDialogue.textContent = 'Понятно';
+    return;
+  }
+
+  if (phase === 'intro') {
+    const line = dayObj.intro[step];
+    drawPortrait(portraitCanvas, line.speaker);
+    speakerNameEl.textContent = line.name;
+    startTypewriter(line.text);
+    btnNextDialogue.textContent = 'Дальше ▸';
+    return;
+  }
+
+  if (phase === 'task') {
+    renderTask(dayObj);
+    return;
+  }
+
+  if (phase === 'outro') {
+    const line = dayObj.outro[step];
+    drawPortrait(portraitCanvas, line.speaker);
+    speakerNameEl.textContent = line.name;
+    startTypewriter(line.text);
+    btnNextDialogue.textContent =
+      step === dayObj.outro.length - 1 ? 'Зажечь звезду ★' : 'Дальше ▸';
+  }
+}
+
+function renderTask(dayObj) {
+  const task = dayObj.task;
+  btnNextDialogue.classList.add('hidden');
+  stopTypewriter();
+
+  if (task.type === 'choice') {
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Твой ход';
+    dialogueTextEl.textContent = task.prompt;
+
+    const feedbackEl = document.createElement('div');
+    feedbackEl.className = 'feedback-line hidden';
+
+    task.options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        feedbackEl.textContent = opt.reply;
+        feedbackEl.classList.remove('hidden');
+        if (opt.correct) {
+          btn.classList.add('correct');
+          sound.playChime();
+          dialogueInteractiveEl.querySelectorAll('.choice-btn').forEach((b) => (b.disabled = true));
+          activeDialogue.taskDone = true;
+          btnNextDialogue.classList.remove('hidden');
+          btnNextDialogue.textContent = 'Продолжить ▸';
+        } else {
+          btn.classList.add('wrong');
+          sound.playWrong();
+        }
+      });
+      dialogueInteractiveEl.appendChild(btn);
+    });
+    dialogueInteractiveEl.appendChild(feedbackEl);
+  } else if (task.type === 'redpen') {
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Шеф-редактор';
+    dialogueTextEl.textContent = task.prompt;
+
+    const card = document.createElement('div');
+    card.className = 'redpen-card';
+    const feedbackEl = document.createElement('div');
+    feedbackEl.className = 'feedback-line hidden';
+
+    let remaining = task.segments.filter((s) => s.cliche).length;
+
+    task.segments.forEach((seg) => {
+      if (seg.text) {
+        card.appendChild(document.createTextNode(seg.text));
+      } else {
+        const span = document.createElement('span');
+        span.className = 'cliche-word';
+        span.textContent = seg.cliche;
+        span.title = 'Кликни, чтобы поправить';
+        span.addEventListener('click', () => {
+          if (span.classList.contains('fixed')) return;
+          span.classList.add('fixed');
+          span.textContent = seg.replacement;
+          sound.playChime();
+          remaining--;
+          if (remaining === 0) {
+            feedbackEl.textContent = task.doneReply;
+            feedbackEl.classList.remove('hidden');
+            activeDialogue.taskDone = true;
+            btnNextDialogue.classList.remove('hidden');
+            btnNextDialogue.textContent = 'Сдать в печать ▸';
+          }
+        });
+        card.appendChild(span);
+      }
+    });
+
+    dialogueInteractiveEl.appendChild(card);
+    dialogueInteractiveEl.appendChild(feedbackEl);
+  } else if (task.type === 'theme_pick') {
+    drawPortrait(portraitCanvas, 'lion');
+    speakerNameEl.textContent = 'Бумажный лев';
+    dialogueTextEl.textContent = task.prompt;
+
+    const feedbackEl = document.createElement('div');
+    feedbackEl.className = 'feedback-line hidden';
+
+    task.options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        applySiteTheme(opt.value);
+        dialogueInteractiveEl.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('correct'));
+        btn.classList.add('correct');
+        sound.playChime();
+        feedbackEl.textContent = opt.reply;
+        feedbackEl.classList.remove('hidden');
+        activeDialogue.taskDone = true;
+        btnNextDialogue.classList.remove('hidden');
+        btnNextDialogue.textContent = 'Сохранить выбор ▸';
+      });
+      dialogueInteractiveEl.appendChild(btn);
+    });
+    dialogueInteractiveEl.appendChild(feedbackEl);
+  } else if (task.type === 'finale_button') {
+    drawPortrait(portraitCanvas, 'lion');
+    speakerNameEl.textContent = 'Маяк Бумажного льва';
+    dialogueTextEl.textContent = 'Все огни собрались в одной точке. Готова открыть финал?';
+
+    const btn = document.createElement('button');
+    btn.className = 'btn-primary';
+    btn.textContent = task.buttonLabel;
+    btn.addEventListener('click', () => {
+      completeDay(dayObj);
+      closeDialogue();
+      openSitePrototype();
+    });
+    dialogueInteractiveEl.appendChild(btn);
+  }
+}
+
+function advanceDialogue() {
+  if (!activeDialogue) return;
+
+  if (isTyping()) {
+    finishTypewriter();
+    return;
+  }
+
+  const { dayObj, phase, step } = activeDialogue;
+
+  if (phase === 'simple') {
+    closeDialogue();
+    return;
+  }
+
+  if (phase === 'intro') {
+    if (step + 1 < dayObj.intro.length) {
+      activeDialogue.step++;
+      renderDialogueStep();
+    } else {
+      activeDialogue.phase = 'task';
+      renderDialogueStep();
+    }
+    return;
+  }
+
+  if (phase === 'task') {
+    if (!activeDialogue.taskDone) return;
+    if (dayObj.outro && dayObj.outro.length > 0) {
+      activeDialogue.phase = 'outro';
+      activeDialogue.step = 0;
+      renderDialogueStep();
+    } else {
+      completeDay(dayObj);
+      closeDialogue();
+    }
+    return;
+  }
+
+  if (phase === 'outro') {
+    if (step + 1 < dayObj.outro.length) {
+      activeDialogue.step++;
+      renderDialogueStep();
+    } else {
+      completeDay(dayObj);
+      closeDialogue();
+    }
+  }
+}
+
+// Helper: draw a shaded cobblestone path segment
+function drawPathSegment(x1, y1, x2, y2, width = 18) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Snow-pressed edge shadow
+  ctx.strokeStyle = '#9bb0d4';
+  ctx.lineWidth = width + 4;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  // Main slate-blue cobblestone road
+  ctx.strokeStyle = '#6c7a9c';
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  // Subtle center snow/stone highlight
+  ctx.strokeStyle = '#8b99ba';
+  ctx.lineWidth = width - 8;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// World rendering (with smooth vertical camera)
+function renderWorld() {
+  ctx.imageSmoothingEnabled = false;
+  ctx.save();
+  ctx.translate(0, -Math.round(camY));
+
+  // 1. Deep twilight winter sky at the top of the cliff
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 114);
+  skyGrad.addColorStop(0, '#080e24');
+  skyGrad.addColorStop(0.55, '#142045');
+  skyGrad.addColorStop(1, '#293b69');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, VIEW_W, 114);
+
+  // Soft glowing moon halo + crescent moon (To the Moon tribute!)
+  const moonGlow = ctx.createRadialGradient(54, 34, 4, 54, 34, 44);
+  moonGlow.addColorStop(0, 'rgba(255, 244, 196, 0.32)');
+  moonGlow.addColorStop(1, 'rgba(255, 244, 196, 0)');
+  ctx.fillStyle = moonGlow;
+  ctx.beginPath();
+  ctx.arc(54, 34, 44, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff5cc';
+  ctx.beginPath();
+  ctx.arc(54, 34, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#101a3b';
+  ctx.beginPath();
+  ctx.arc(59, 31, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ambient twinkling stars
+  for (const s of ambientStars) {
+    const a = 0.25 + 0.55 * Math.abs(Math.sin(tick * 0.03 + s.phase));
+    ctx.fillStyle = `rgba(225, 236, 255, ${a})`;
+    ctx.fillRect(s.x, s.y, 1, 1);
+  }
+
+  // Advent constellation stars (light up as stations are completed!)
+  for (const d of ADVENT_DAYS) {
+    const done = isDayCompleted(d.day);
+    if (done) {
+      const pulse = 0.7 + 0.3 * Math.sin(tick * 0.08 + d.day);
+      ctx.fillStyle = `rgba(255, 224, 130, ${pulse * 0.42})`;
+      ctx.fillRect(d.starX - 3, d.starY - 3, 7, 7);
+      ctx.fillStyle = '#fff6cc';
+      ctx.fillRect(d.starX - 2, d.starY, 5, 1);
+      ctx.fillRect(d.starX, d.starY - 2, 1, 5);
+    } else {
+      ctx.fillStyle = 'rgba(180, 196, 230, 0.25)';
+      ctx.fillRect(d.starX, d.starY, 1, 1);
+    }
+  }
+
+  // Distant layered snowy mountain & pine silhouette ridge
+  ctx.fillStyle = '#1b294d';
+  ctx.beginPath();
+  ctx.moveTo(0, 106);
+  ctx.lineTo(70, 82);
+  ctx.lineTo(148, 96);
+  ctx.lineTo(234, 74);
+  ctx.lineTo(318, 94);
+  ctx.lineTo(408, 78);
+  ctx.lineTo(480, 98);
+  ctx.lineTo(480, 116);
+  ctx.lineTo(0, 116);
+  ctx.closePath();
+  ctx.fill();
+
+  // 2. Shaded snowy terrain (top to bottom)
+  const snowGrad = ctx.createLinearGradient(0, 106, 0, WORLD_H);
+  snowGrad.addColorStop(0, '#d8e6fa');
+  snowGrad.addColorStop(0.5, '#c9daf2');
+  snowGrad.addColorStop(1, '#b9cde8');
+  ctx.fillStyle = snowGrad;
+  ctx.fillRect(0, 106, VIEW_W, WORLD_H - 106);
+
+  // Subtle snowdrifts & shadows for depth
+  ctx.fillStyle = '#eef5ff';
+  const drifts = [
+    [16, 152, 68, 6], [308, 156, 84, 6], [220, 212, 72, 5],
+    [40, 326, 62, 5], [372, 344, 70, 6], [86, 444, 68, 5],
+    [280, 470, 80, 6], [62, 540, 90, 6],
+  ];
+  for (const [dx, dy, dw, dh] of drifts) {
+    ctx.fillRect(dx, dy, dw, dh);
+  }
+  ctx.fillStyle = '#aec2e3';
+  ctx.fillRect(0, 106, VIEW_W, 5);
+
+  // 3. Winding top-to-bottom snowy road connecting all 7 stations!
+  const waypoints = [
+    [184, 146],
+    [248, 152],
+    [248, 192],
+    [136, 228],
+    [136, 266],
+    [342, 298],
+    [342, 336],
+    [146, 368],
+    [146, 404],
+    [336, 434],
+    [336, 468],
+    [164, 496],
+    [248, 536],
+    [344, 538],
+  ];
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    drawPathSegment(
+      waypoints[i][0],
+      waypoints[i][1],
+      waypoints[i + 1][0],
+      waypoints[i + 1][1]
+    );
+  }
+
+  // Lookout wooden fence & cozy bench at Station 1 (Top!)
+  drawWoodenFence(ctx, 132, 114, 15);
+  drawSnowBench(ctx, 206, 126);
+  drawSignpost(ctx, 274, 142);
+
+  // Extra fence near Marta & Lev snowy clearing
+  drawWoodenFence(ctx, 362, 412, 5);
+
+  // 4. Cozy buildings along the descent
+  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[1]), tick);
+  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[2]), tick);
+  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[3]), tick);
+  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[5]), tick);
+  drawBuilding(
+    ctx,
+    'lighthouse',
+    384,
+    472,
+    isDayCompleted(7) || isDayUnlocked(ADVENT_DAYS[6]),
+    tick
+  );
+
+  // Animated chimney smoke from Night Editorial Office
+  for (const p of smokePuffs) {
+    const a = (1 - p.life) * 0.32;
+    const r = 2 + p.life * 4;
+    ctx.fillStyle = `rgba(225, 235, 252, ${a})`;
+    ctx.fillRect(Math.round(p.x - r / 2), Math.round(p.y - r / 2), Math.round(r), Math.round(r));
+  }
+
+  // 5. Layered pine trees
+  for (const t of trees) {
+    drawPineTree(ctx, t.x, t.y);
+  }
+
+  // 6. Station Lanterns (top to bottom)
+  for (const d of ADVENT_DAYS) {
+    const done = isDayCompleted(d.day);
+    const unlocked = isDayUnlocked(d);
+    const pulse = Math.sin(tick * 0.08 + d.day * 1.3);
+
+    // Warm golden light pool on the snow
+    if (unlocked || done) {
+      const radius = done ? 22 : 20 + pulse * 3;
+      const grad = ctx.createRadialGradient(d.x, d.y - 6, 1, d.x, d.y - 6, radius);
+      if (done) {
+        grad.addColorStop(0, 'rgba(165, 236, 188, 0.58)');
+        grad.addColorStop(1, 'rgba(165, 236, 188, 0)');
+      } else {
+        grad.addColorStop(0, 'rgba(255, 218, 122, 0.78)');
+        grad.addColorStop(1, 'rgba(255, 218, 122, 0)');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y - 6, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Wrought-iron lantern post
+    ctx.fillStyle = '#1e2538';
+    ctx.fillRect(d.x - 1, d.y - 12, 2, 13);
+    ctx.fillRect(d.x - 3, d.y, 6, 2);
+
+    // Lantern glass
+    ctx.fillStyle = done ? '#a5e8b8' : unlocked ? '#ffe38f' : '#65708c';
+    ctx.fillRect(d.x - 3, d.y - 16, 6, 6);
+    ctx.fillStyle = '#181e30';
+    ctx.fillRect(d.x - 4, d.y - 17, 8, 1);
+    ctx.fillRect(d.x - 4, d.y - 10, 8, 1);
+
+    // Station badge above lantern
+    const badgeText = done ? `★ ${d.day}` : unlocked ? `${d.day} дек` : `🔒 ${d.day}`;
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    const bw = Math.max(24, badgeText.length * 6 + 6);
+    ctx.fillStyle = 'rgba(10, 16, 36, 0.84)';
+    ctx.fillRect(Math.round(d.x - bw / 2), d.y - 29, bw, 10);
+    ctx.fillStyle = done ? '#a5e8b8' : unlocked ? '#f7d584' : '#8d99b8';
+    ctx.fillText(badgeText, d.x, d.y - 22);
+  }
+
+  // Click destination ripple
+  if (player.targetX !== null && player.targetY !== null) {
+    ctx.strokeStyle = 'rgba(244, 207, 122, 0.65)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(player.targetX, player.targetY, 4 + Math.sin(tick * 0.2) * 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 7. Characters (depth-sorted)
+  if (lion.y < player.y) {
+    drawPaperLionSprite(ctx, lion.x, lion.y, tick);
+    drawAnyaSprite(ctx, player.x, player.y, player.walkFrame, player.dir);
+  } else {
+    drawAnyaSprite(ctx, player.x, player.y, player.walkFrame, player.dir);
+    drawPaperLionSprite(ctx, lion.x, lion.y, tick);
+  }
+
+  ctx.restore();
+
+  // 8. Screen-space gentle falling snow & subtle winter twilight vignette
+  ctx.fillStyle = 'rgba(242, 248, 255, 0.88)';
+  for (const f of snowflakes) {
+    ctx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
+  }
+
+  const vig = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.42, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.65);
+  vig.addColorStop(0, 'rgba(8, 12, 28, 0)');
+  vig.addColorStop(1, 'rgba(8, 12, 28, 0.42)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+}
+
+// Game update loop
+function update() {
+  tick++;
+
+  // Snowflakes
+  for (const f of snowflakes) {
+    f.y += f.vy;
+    f.x += f.vx + Math.sin(tick * 0.02 + f.y * 0.04) * 0.14;
+    if (f.y > VIEW_H) {
+      f.y = -2;
+      f.x = Math.random() * VIEW_W;
+    }
+    if (f.x < 0) f.x = VIEW_W;
+    if (f.x > VIEW_W) f.x = 0;
+  }
+
+  // Chimney smoke
+  for (const p of smokePuffs) {
+    p.life += 0.008;
+    p.y -= 0.22;
+    p.x += Math.sin(tick * 0.04 + p.life * 6) * 0.12;
+    if (p.life >= 1) {
+      p.life = 0;
+      p.x = 410;
+      p.y = 228;
+    }
+  }
+
+  const canMove =
+    gameStarted &&
+    !activeDialogue &&
+    albumModal.classList.contains('hidden') &&
+    siteModal.classList.contains('hidden');
+
+  if (canMove) {
+    let dx = 0;
+    let dy = 0;
+
+    if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+    if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+    if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+    if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      player.targetX = null;
+      player.targetY = null;
+      player.pendingDay = null;
+      const len = Math.hypot(dx, dy);
+      dx = (dx / len) * player.speed;
+      dy = (dy / len) * player.speed;
+    } else if (player.targetX !== null && player.targetY !== null) {
+      const distX = player.targetX - player.x;
+      const distY = player.targetY - player.y;
+      const dist = Math.hypot(distX, distY);
+      if (dist <= 4) {
+        player.targetX = null;
+        player.targetY = null;
+        if (player.pendingDay) {
+          const targetDay = player.pendingDay;
+          player.pendingDay = null;
+          startDayDialogue(targetDay);
+        }
+      } else {
+        dx = (distX / dist) * player.speed;
+        dy = (distY / dist) * player.speed;
+      }
+    }
+
+    if (dx !== 0 || dy !== 0) {
+      if (Math.abs(dx) > 0.1) player.dir = dx > 0 ? 1 : -1;
+      player.x = Math.max(20, Math.min(VIEW_W - 20, player.x + dx));
+      player.y = Math.max(126, Math.min(WORLD_H - 18, player.y + dy));
+
+      player.walkTimer++;
+      if (player.walkTimer % 7 === 0) {
+        player.walkFrame = (player.walkFrame + 1) % 4;
+      }
+      if (tick % 45 === 0) saveState();
+    } else {
+      player.walkFrame = 0;
+    }
+  }
+
+  // Smooth To the Moon camera follow
+  const desiredCamY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H * 0.52));
+  camY += (desiredCamY - camY) * 0.08;
+
+  // Paper Lion follows Anya smoothly
+  const ldx = player.x - player.dir * 16 - lion.x;
+  const ldy = player.y + 3 - lion.y;
+  if (Math.hypot(ldx, ldy) > 4) {
+    lion.x += ldx * 0.09;
+    lion.y += ldy * 0.09;
+  }
+
+  // Proximity to nearest station lantern
+  nearDay = null;
+  let bestDist = 30;
+  for (const d of ADVENT_DAYS) {
+    const dist = Math.hypot(player.x - d.x, player.y - d.y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      nearDay = d;
+    }
+  }
+
+  if (nearDay && canMove) {
+    const unlocked = isDayUnlocked(nearDay);
+    interactLabelEl.textContent = unlocked
+      ? `Станция ${nearDay.day}: ${nearDay.locationName}`
+      : `Станция ${nearDay.day} (откроется ${nearDay.dateLabel})`;
+    interactHintEl.classList.remove('hidden');
+  } else {
+    interactHintEl.classList.add('hidden');
+  }
+}
+
+function loop() {
+  update();
+  renderWorld();
+  requestAnimationFrame(loop);
+}
+
+// Input handlers
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') && gameStarted) {
+    if (activeDialogue) {
+      if (isTyping() || !btnNextDialogue.classList.contains('hidden')) {
+        e.preventDefault();
+        advanceDialogue();
+      }
+    } else if (nearDay && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      e.preventDefault();
+      startDayDialogue(nearDay);
+    }
+  }
+  if (e.code === 'Escape') {
+    if (activeDialogue) closeDialogue();
+    albumModal.classList.add('hidden');
+    siteModal.classList.add('hidden');
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+// Click / tap on map (accounts for letterbox + vertical camera!)
+canvas.addEventListener('pointerdown', (e) => {
+  if (!gameStarted || activeDialogue) return;
+  const rect = canvas.getBoundingClientRect();
+  const scale = Math.min(rect.width / VIEW_W, rect.height / VIEW_H);
+  const drawW = VIEW_W * scale;
+  const drawH = VIEW_H * scale;
+  const offsetX = rect.left + (rect.width - drawW) / 2;
+  const offsetY = rect.top + (rect.height - drawH) / 2;
+
+  const gx = (e.clientX - offsetX) / scale;
+  const gy = (e.clientY - offsetY) / scale + camY;
+  if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
+
+  for (const d of ADVENT_DAYS) {
+    if (Math.hypot(gx - d.x, gy - (d.y - 10)) < 24) {
+      if (Math.hypot(player.x - d.x, player.y - d.y) < 32) {
+        startDayDialogue(d);
+      } else {
+        player.targetX = d.x;
+        player.targetY = Math.min(WORLD_H - 18, d.y + 8);
+        player.pendingDay = d;
+      }
+      return;
+    }
+  }
+
+  player.targetX = Math.max(20, Math.min(VIEW_W - 20, gx));
+  player.targetY = Math.max(126, Math.min(WORLD_H - 18, gy));
+  player.pendingDay = null;
+});
+
+// Buttons
+document.getElementById('btn-start').addEventListener('click', () => {
+  gameStarted = true;
+  introOverlay.classList.add('hidden');
+  sound.startMusic();
+  musicLabel.textContent = 'Музыка: ВКЛ';
+});
+
+btnNextDialogue.addEventListener('click', advanceDialogue);
+document.getElementById('btn-close-dialogue').addEventListener('click', closeDialogue);
+
+document.getElementById('btn-album').addEventListener('click', () => {
+  renderAlbum();
+  albumModal.classList.remove('hidden');
+});
+
+document.getElementById('btn-close-album').addEventListener('click', () => {
+  albumModal.classList.add('hidden');
+});
+
+btnOpenSiteFromAlbum.addEventListener('click', () => {
+  albumModal.classList.add('hidden');
+  openSitePrototype();
+});
+
+document.getElementById('btn-close-site').addEventListener('click', () => {
+  siteModal.classList.add('hidden');
+});
+
+siteThemeSwitcher.addEventListener('change', (e) => {
+  applySiteTheme(e.target.value);
+});
+
+btnResetProgress.addEventListener('click', () => {
+  state.completedDays = [];
+  player.x = 184;
+  player.y = 146;
+  saveState();
+  renderAlbum();
+  updateHUD();
+});
+
+btnMusic.addEventListener('click', () => {
+  const playing = sound.toggleMusic();
+  musicLabel.textContent = playing ? 'Музыка: ВКЛ' : 'Музыка: ВЫКЛ';
+});
+
+btnDevUnlock.addEventListener('click', () => {
+  devUnlockAll = !devUnlockAll;
+  btnDevUnlock.classList.toggle('active', devUnlockAll);
+  updateHUD();
+});
+
+// Boot
+applySiteTheme(state.chosenTheme || 'parchment');
+updateHUD();
+loop();

@@ -1,0 +1,548 @@
+// Richer To the Moon / RPG Maker XP inspired pixel-art sprites, buildings & portraits
+
+export function drawAnyaSprite(ctx, x, y, walkFrame, dir = 1) {
+  const px = Math.round(x);
+  const py = Math.round(y);
+  const bob = walkFrame % 2 === 1 ? -1 : 0;
+
+  ctx.save();
+  ctx.translate(px, py);
+
+  // Soft elliptical shadow on snow
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.38)';
+  ctx.fillRect(-5, 2, 10, 3);
+  ctx.fillRect(-4, 1, 8, 1);
+
+  // Boots
+  ctx.fillStyle = '#231d26';
+  const leftStep = walkFrame === 1 ? -1 : 0;
+  const rightStep = walkFrame === 3 ? -1 : 0;
+  ctx.fillRect(-3, 0 + leftStep, 2, 3);
+  ctx.fillRect(1, 0 + rightStep, 2, 3);
+
+  // Cozy dark winter coat with subtle highlight & hemline
+  ctx.fillStyle = '#1f2336';
+  ctx.fillRect(-5, -9 + bob, 10, 10);
+  ctx.fillStyle = '#2f3550';
+  ctx.fillRect(-4, -8 + bob, 8, 8);
+  ctx.fillStyle = '#3d4566';
+  ctx.fillRect(-3, -8 + bob, 2, 7);
+
+  // Warm patterned scarf (subtle nod to photo 1's terracotta/ochre pattern)
+  ctx.fillStyle = '#c8643c';
+  ctx.fillRect(-4, -10 + bob, 8, 3);
+  ctx.fillStyle = '#ebba66';
+  ctx.fillRect(-2, -10 + bob, 2, 2);
+  ctx.fillRect(2, -9 + bob, 2, 3);
+
+  // Flowing golden-chestnut / auburn hair (back layer)
+  ctx.fillStyle = '#6b3e24';
+  ctx.fillRect(-6, -18 + bob, 12, 11);
+  ctx.fillStyle = '#8f5934';
+  ctx.fillRect(-6, -16 + bob, 2, 9);
+  ctx.fillRect(4, -16 + bob, 2, 9);
+
+  // Face
+  ctx.fillStyle = '#f5d4be';
+  ctx.fillRect(-4, -17 + bob, 8, 7);
+
+  // Rosy cheeks in winter
+  ctx.fillStyle = 'rgba(226, 128, 118, 0.48)';
+  ctx.fillRect(-4, -13 + bob, 2, 1);
+  ctx.fillRect(2, -13 + bob, 2, 1);
+
+  // Hazel eyes
+  ctx.fillStyle = '#3b2519';
+  const eyeShift = dir > 0 ? 1 : 0;
+  ctx.fillRect(-3 + eyeShift, -15 + bob, 1, 2);
+  ctx.fillRect(1 + eyeShift, -15 + bob, 1, 2);
+
+  // Top & side hair bangs (warm chestnut with golden sheen)
+  ctx.fillStyle = '#854f2d';
+  ctx.fillRect(-5, -19 + bob, 10, 3);
+  ctx.fillStyle = '#b5784a';
+  ctx.fillRect(-3, -19 + bob, 5, 1);
+  ctx.fillRect(-5, -17 + bob, 2, 4);
+  ctx.fillRect(3, -17 + bob, 2, 3);
+
+  ctx.restore();
+}
+
+export function drawPaperLionSprite(ctx, x, y, tick) {
+  const px = Math.round(x);
+  const py = Math.round(y);
+  const hop = Math.abs(Math.sin(tick * 0.12)) > 0.72 ? -1 : 0;
+
+  ctx.save();
+  ctx.translate(px, py);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.32)';
+  ctx.fillRect(-4, 1, 8, 2);
+
+  // Paper body (origami warm ivory/ochre)
+  ctx.fillStyle = '#f5e7cc';
+  ctx.fillRect(-4, -5 + hop, 8, 5);
+  ctx.fillStyle = '#e5cfa5';
+  ctx.fillRect(-3, -4 + hop, 6, 3);
+
+  // Origami mane (terracotta gold)
+  ctx.fillStyle = '#d98c45';
+  ctx.fillRect(-5, -9 + hop, 10, 6);
+  ctx.fillStyle = '#f2bc64';
+  ctx.fillRect(-4, -8 + hop, 8, 4);
+
+  // Face
+  ctx.fillStyle = '#fcf4e3';
+  ctx.fillRect(-3, -8 + hop, 6, 4);
+
+  // Tiny eyes & nose
+  ctx.fillStyle = '#2d221c';
+  ctx.fillRect(-2, -7 + hop, 1, 1);
+  ctx.fillRect(1, -7 + hop, 1, 1);
+  ctx.fillStyle = '#c45b3e';
+  ctx.fillRect(0, -6 + hop, 1, 1);
+
+  // Tiny origami tail
+  ctx.fillStyle = '#d98c45';
+  ctx.fillRect(4, -5 + hop, 2, 2);
+
+  ctx.restore();
+}
+
+export function drawWoodenFence(ctx, x, y, count = 4) {
+  ctx.save();
+  ctx.translate(x, y);
+  for (let i = 0; i < count; i++) {
+    const px = i * 12;
+    // Shadow
+    ctx.fillStyle = 'rgba(26, 38, 68, 0.28)';
+    ctx.fillRect(px, 6, 12, 2);
+    // Horizontal rails
+    if (i < count - 1) {
+      ctx.fillStyle = '#5c4333';
+      ctx.fillRect(px + 2, 1, 10, 2);
+      ctx.fillRect(px + 2, 4, 10, 2);
+    }
+    // Post
+    ctx.fillStyle = '#4a3528';
+    ctx.fillRect(px, -2, 3, 9);
+    ctx.fillStyle = '#6e513e';
+    ctx.fillRect(px, -2, 1, 8);
+    // Snow cap on post
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(px - 1, -3, 5, 2);
+  }
+  ctx.restore();
+}
+
+export function drawSnowBench(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(26, 38, 68, 0.3)';
+  ctx.fillRect(-10, 5, 20, 3);
+  // Legs
+  ctx.fillStyle = '#2d3348';
+  ctx.fillRect(-8, 1, 2, 5);
+  ctx.fillRect(6, 1, 2, 5);
+  // Wooden slats
+  ctx.fillStyle = '#6b4b38';
+  ctx.fillRect(-10, -4, 20, 3);
+  ctx.fillStyle = '#855f47';
+  ctx.fillRect(-10, 0, 20, 3);
+  // Snow dusting
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-9, -5, 18, 2);
+  ctx.fillRect(-8, -1, 12, 1);
+  ctx.restore();
+}
+
+export function drawSignpost(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(26, 38, 68, 0.3)';
+  ctx.fillRect(-3, 2, 6, 2);
+  ctx.fillStyle = '#573d2d';
+  ctx.fillRect(-1, -11, 2, 14);
+  ctx.fillStyle = '#7c5942';
+  ctx.fillRect(-7, -10, 14, 5);
+  ctx.fillStyle = '#4a3325';
+  ctx.fillRect(-5, -8, 10, 1);
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-7, -11, 14, 1);
+  ctx.restore();
+}
+
+export function drawBuilding(ctx, type, x, y, lit, tick) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (type === 'cinema') {
+    // Ground snow shadow
+    ctx.fillStyle = 'rgba(24, 36, 66, 0.32)';
+    ctx.fillRect(-4, 54, 82, 6);
+
+    // Кинотеатр «Сноб»
+    ctx.fillStyle = '#262038';
+    ctx.fillRect(0, 12, 74, 44);
+    ctx.fillStyle = '#362e4d';
+    ctx.fillRect(2, 14, 70, 40);
+    // Subtle brick/panel texture
+    ctx.fillStyle = '#2d2642';
+    for (let ry = 18; ry < 52; ry += 6) {
+      ctx.fillRect(3, ry, 68, 1);
+    }
+
+    // Thick snow roof with shadow underside
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(-3, 6, 80, 7);
+    ctx.fillStyle = '#b4c8e8';
+    ctx.fillRect(-3, 12, 80, 3);
+
+    // Marquee sign
+    ctx.fillStyle = '#181426';
+    ctx.fillRect(10, 18, 54, 13);
+    for (let i = 0; i < 9; i++) {
+      const blink = lit && (Math.floor(tick / 18) + i) % 2 === 0;
+      ctx.fillStyle = blink ? '#fff5c2' : (lit ? '#e0a24b' : '#554c40');
+      ctx.fillRect(12 + i * 6, 19, 2, 2);
+      ctx.fillRect(12 + i * 6, 28, 2, 2);
+    }
+
+    // Poster boxes & warm entrance
+    ctx.fillStyle = lit ? '#f2b863' : '#4a435a';
+    ctx.fillRect(12, 35, 14, 15);
+    ctx.fillStyle = '#1a1626';
+    ctx.fillRect(32, 36, 14, 20);
+    ctx.fillStyle = lit ? '#ffe2a3' : '#3a354a';
+    ctx.fillRect(35, 39, 8, 9);
+    ctx.fillStyle = lit ? '#de785c' : '#4a435a';
+    ctx.fillRect(52, 35, 12, 15);
+  } else if (type === 'editorial') {
+    ctx.fillStyle = 'rgba(24, 36, 66, 0.32)';
+    ctx.fillRect(-4, 50, 76, 6);
+
+    // Ночная редакция
+    ctx.fillStyle = '#1f2b45';
+    ctx.fillRect(0, 10, 68, 42);
+    ctx.fillStyle = '#2c3c5e';
+    ctx.fillRect(2, 12, 64, 38);
+
+    // Chimney
+    ctx.fillStyle = '#404d73';
+    ctx.fillRect(50, -2, 8, 12);
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(49, -3, 10, 2);
+
+    // Snow roof
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(-3, 5, 74, 6);
+    ctx.fillStyle = '#b4c8e8';
+    ctx.fillRect(-3, 10, 74, 2);
+
+    // Warm desk-lamp windows
+    const winCol = lit ? '#ffe094' : '#3b4a6b';
+    ctx.fillStyle = winCol;
+    ctx.fillRect(10, 19, 14, 12);
+    ctx.fillRect(44, 19, 14, 12);
+    if (lit) {
+      // Soft amber sill glow
+      ctx.fillStyle = 'rgba(255, 224, 148, 0.25)';
+      ctx.fillRect(8, 31, 18, 4);
+      ctx.fillRect(42, 31, 18, 4);
+    }
+    ctx.fillStyle = '#1f2b45';
+    ctx.fillRect(16, 19, 2, 12);
+    ctx.fillRect(10, 24, 14, 2);
+    ctx.fillRect(50, 19, 2, 12);
+    ctx.fillRect(44, 24, 14, 2);
+
+    // Door
+    ctx.fillStyle = '#182036';
+    ctx.fillRect(29, 34, 11, 18);
+    ctx.fillStyle = '#e5aa52';
+    ctx.fillRect(37, 42, 2, 2);
+  } else if (type === 'bookshop') {
+    ctx.fillStyle = 'rgba(24, 36, 66, 0.32)';
+    ctx.fillRect(-4, 54, 82, 6);
+
+    // Книжная лавка «Бумажный лев»
+    ctx.fillStyle = '#452a28';
+    ctx.fillRect(0, 12, 74, 44);
+    ctx.fillStyle = '#5e3a36';
+    ctx.fillRect(2, 14, 70, 40);
+
+    // Snow-capped roof
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(-3, 6, 80, 6);
+    ctx.fillStyle = '#b8cce8';
+    ctx.fillRect(-3, 11, 80, 3);
+
+    // Warm bookstore display window with colorful tiny books
+    ctx.fillStyle = lit ? '#ffe4a6' : '#4a3d3b';
+    ctx.fillRect(8, 22, 34, 22);
+    if (lit) {
+      const bookColors = ['#c95b45', '#3d7068', '#d99a48', '#566494', '#b84a62'];
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = bookColors[i % bookColors.length];
+        ctx.fillRect(11 + i * 5, 34, 3, 8);
+        ctx.fillStyle = bookColors[(i + 2) % bookColors.length];
+        ctx.fillRect(11 + i * 5, 25, 3, 7);
+      }
+      ctx.fillStyle = 'rgba(255, 228, 166, 0.24)';
+      ctx.fillRect(6, 44, 38, 4);
+    }
+
+    // Golden Paper Lion sign above door
+    ctx.fillStyle = '#f2be63';
+    ctx.fillRect(52, 20, 10, 8);
+    ctx.fillStyle = '#5e3a36';
+    ctx.fillRect(54, 22, 6, 4);
+
+    // Door
+    ctx.fillStyle = '#2d1c1b';
+    ctx.fillRect(50, 32, 14, 24);
+    ctx.fillStyle = lit ? '#ffe094' : '#4a3d3b';
+    ctx.fillRect(53, 35, 8, 9);
+  } else if (type === 'coffee') {
+    ctx.fillStyle = 'rgba(24, 36, 66, 0.3)';
+    ctx.fillRect(-3, 46, 64, 5);
+
+    // Кофейня на углу
+    ctx.fillStyle = '#293836';
+    ctx.fillRect(0, 12, 58, 36);
+    ctx.fillStyle = '#384c49';
+    ctx.fillRect(2, 14, 54, 32);
+
+    // Striped awning
+    for (let i = 0; i < 7; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#c85b49' : '#f5ebd8';
+      ctx.fillRect(2 + i * 8, 20, 8, 5);
+    }
+
+    // Snow roof
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(-2, 7, 62, 5);
+    ctx.fillStyle = '#b4c8e8';
+    ctx.fillRect(-2, 11, 62, 2);
+
+    // Window & door
+    ctx.fillStyle = lit ? '#ffe3a3' : '#33403e';
+    ctx.fillRect(8, 28, 22, 13);
+    ctx.fillStyle = '#1d2625';
+    ctx.fillRect(36, 28, 12, 20);
+  } else if (type === 'lighthouse') {
+    // Маяк Бумажного льва (To the Moon tribute!)
+    ctx.fillStyle = '#222f4f';
+    ctx.fillRect(-20, 48, 64, 20);
+    ctx.fillStyle = '#dce8fa';
+    ctx.fillRect(-22, 43, 68, 7);
+    ctx.fillStyle = '#b0c5e6';
+    ctx.fillRect(-22, 48, 68, 2);
+
+    // Lighthouse tower with shading
+    ctx.fillStyle = '#ebe3d5';
+    ctx.fillRect(2, 12, 20, 34);
+    ctx.fillStyle = '#cfc5b4';
+    ctx.fillRect(16, 12, 6, 34);
+    ctx.fillStyle = '#c85b49';
+    ctx.fillRect(2, 18, 20, 6);
+    ctx.fillRect(2, 30, 20, 6);
+
+    // Lantern room
+    ctx.fillStyle = '#182038';
+    ctx.fillRect(0, 6, 24, 7);
+    ctx.fillStyle = lit ? '#fff4b8' : '#535e78';
+    ctx.fillRect(4, 7, 16, 5);
+
+    // Dome roof
+    ctx.fillStyle = '#c85b49';
+    ctx.fillRect(3, 2, 18, 4);
+    ctx.fillRect(8, 0, 8, 2);
+
+    // Soft rotating lighthouse beam when lit
+    if (lit) {
+      const pulse = 0.24 + 0.1 * Math.sin(tick * 0.06);
+      ctx.fillStyle = `rgba(255, 240, 174, ${pulse})`;
+      ctx.beginPath();
+      ctx.moveTo(12, 9);
+      ctx.lineTo(-110, -22);
+      ctx.lineTo(-110, 42);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+export function drawPineTree(ctx, x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (scale !== 1) ctx.scale(scale, scale);
+
+  // Soft snow shadow under tree
+  ctx.fillStyle = 'rgba(24, 38, 68, 0.34)';
+  ctx.fillRect(-9, 3, 18, 4);
+
+  // Trunk
+  ctx.fillStyle = '#473024';
+  ctx.fillRect(-2, -1, 4, 6);
+
+  // Deep shadow evergreen tiers (RPG Maker XP layered pine feel)
+  ctx.fillStyle = '#15312e';
+  ctx.fillRect(-10, -7, 20, 7);
+  ctx.fillRect(-8, -13, 16, 7);
+  ctx.fillRect(-6, -19, 12, 7);
+  ctx.fillRect(-3, -24, 6, 6);
+
+  // Lit teal-green left foliage
+  ctx.fillStyle = '#214d46';
+  ctx.fillRect(-9, -7, 14, 5);
+  ctx.fillRect(-7, -13, 11, 5);
+  ctx.fillRect(-5, -19, 8, 5);
+  ctx.fillRect(-2, -23, 3, 4);
+
+  // Plump snow-draped boughs
+  ctx.fillStyle = '#b4c9e8';
+  ctx.fillRect(-9, -7, 18, 2);
+  ctx.fillRect(-7, -13, 14, 2);
+  ctx.fillRect(-5, -19, 10, 2);
+
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-8, -8, 15, 2);
+  ctx.fillRect(-6, -14, 11, 2);
+  ctx.fillRect(-4, -20, 7, 2);
+  ctx.fillRect(-2, -25, 4, 2);
+
+  ctx.restore();
+}
+
+export function drawPortrait(canvas, speaker) {
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 64, 64);
+
+  // Starry midnight backdrop (echoing photo 3!)
+  ctx.fillStyle = '#121933';
+  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillStyle = '#f4cf7a';
+  ctx.fillRect(8, 10, 2, 2);
+  ctx.fillRect(52, 12, 2, 2);
+  ctx.fillRect(14, 24, 1, 1);
+  ctx.fillRect(50, 28, 2, 2);
+  ctx.fillStyle = '#dbe8ff';
+  ctx.fillRect(46, 8, 1, 1);
+  ctx.fillRect(12, 16, 1, 1);
+
+  if (speaker === 'anya') {
+    // Shoulders / cozy dark sweater + warm scarf
+    ctx.fillStyle = '#23273a';
+    ctx.fillRect(14, 48, 36, 16);
+    ctx.fillStyle = '#c8643c';
+    ctx.fillRect(20, 46, 24, 6);
+    ctx.fillStyle = '#ebba66';
+    ctx.fillRect(24, 47, 4, 4);
+    ctx.fillRect(36, 47, 4, 4);
+
+    // Long golden-chestnut hair (back)
+    ctx.fillStyle = '#6b3e24';
+    ctx.fillRect(14, 14, 36, 38);
+    ctx.fillStyle = '#8f5934';
+    ctx.fillRect(16, 16, 32, 34);
+
+    // Neck & face
+    ctx.fillStyle = '#e8c0a8';
+    ctx.fillRect(28, 40, 8, 8);
+    ctx.fillStyle = '#f5d5c0';
+    ctx.fillRect(20, 18, 24, 24);
+    ctx.fillRect(22, 42, 20, 2);
+
+    // Side-parted hair bangs & warm highlights
+    ctx.fillStyle = '#7c4c2c';
+    ctx.fillRect(18, 12, 28, 8);
+    ctx.fillStyle = '#b07446';
+    ctx.fillRect(22, 13, 16, 3);
+    ctx.fillStyle = '#7c4c2c';
+    ctx.fillRect(18, 18, 5, 16);
+    ctx.fillRect(41, 18, 5, 14);
+
+    // Eyebrows
+    ctx.fillStyle = '#704429';
+    ctx.fillRect(23, 25, 6, 2);
+    ctx.fillRect(35, 25, 6, 2);
+
+    // Warm hazel eyes
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(24, 28, 5, 4);
+    ctx.fillRect(35, 28, 5, 4);
+    ctx.fillStyle = '#4a2f1e';
+    ctx.fillRect(26, 28, 3, 4);
+    ctx.fillRect(37, 28, 3, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(26, 28, 1, 1);
+    ctx.fillRect(37, 28, 1, 1);
+
+    // Subtle blush & gentle ironic smile
+    ctx.fillStyle = 'rgba(224, 126, 114, 0.42)';
+    ctx.fillRect(22, 34, 4, 2);
+    ctx.fillRect(38, 34, 4, 2);
+    ctx.fillStyle = '#c47b6c';
+    ctx.fillRect(28, 37, 8, 2);
+    ctx.fillRect(36, 36, 2, 1);
+  } else if (speaker === 'lion') {
+    // Origami Paper Lion portrait
+    ctx.fillStyle = '#d98c45';
+    ctx.fillRect(12, 14, 40, 38);
+    ctx.fillStyle = '#f2bc64';
+    ctx.fillRect(16, 18, 32, 30);
+    // Paper fold ears
+    ctx.fillStyle = '#e5cfa5';
+    ctx.fillRect(16, 12, 8, 8);
+    ctx.fillRect(40, 12, 8, 8);
+    // Face
+    ctx.fillStyle = '#fcf4e3';
+    ctx.fillRect(20, 22, 24, 22);
+    // Eyes & nose
+    ctx.fillStyle = '#2d221c';
+    ctx.fillRect(24, 28, 4, 4);
+    ctx.fillRect(36, 28, 4, 4);
+    ctx.fillStyle = '#c45b3e';
+    ctx.fillRect(30, 34, 4, 3);
+    ctx.fillStyle = '#2d221c';
+    ctx.fillRect(28, 38, 8, 2);
+  } else if (speaker === 'boss') {
+    // Cute pixel Procrastination Boss
+    ctx.fillStyle = '#5a4378';
+    ctx.fillRect(14, 20, 36, 28);
+    ctx.fillRect(18, 14, 28, 38);
+    ctx.fillStyle = '#755a99';
+    ctx.fillRect(18, 20, 28, 24);
+    ctx.fillStyle = '#ffdf7a';
+    ctx.fillRect(22, 28, 6, 4);
+    ctx.fillRect(36, 28, 6, 4);
+    ctx.fillStyle = '#20152e';
+    ctx.fillRect(24, 29, 2, 2);
+    ctx.fillRect(38, 29, 2, 2);
+    ctx.fillStyle = '#20152e';
+    ctx.fillRect(27, 38, 10, 3);
+  } else {
+    // Colleague / Agent Watts silhouette
+    ctx.fillStyle = '#2d3b59';
+    ctx.fillRect(14, 46, 36, 18);
+    ctx.fillStyle = '#e6c9a8';
+    ctx.fillRect(22, 18, 20, 24);
+    ctx.fillStyle = '#332924';
+    ctx.fillRect(20, 12, 24, 10);
+    // Glasses
+    ctx.fillStyle = '#f4cf7a';
+    ctx.fillRect(22, 27, 8, 5);
+    ctx.fillRect(34, 27, 8, 5);
+    ctx.fillRect(30, 29, 4, 1);
+    ctx.fillStyle = '#1b2238';
+    ctx.fillRect(24, 28, 4, 3);
+    ctx.fillRect(36, 28, 4, 3);
+    ctx.fillStyle = '#996452';
+    ctx.fillRect(28, 37, 8, 2);
+  }
+}

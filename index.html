@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Бумажный лев — Новогодний адвент для Ани</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header id="hud">
+      <div class="hud-left">
+        <div class="hud-title">
+          <span class="lion-badge">🦁</span>
+          <span>Ночь Бумажного льва</span>
+        </div>
+        <div class="hud-progress" id="progress-pill" title="Пройденные станции">
+          <span class="star-icon">★</span>
+          <span id="stars-count">0 / 7</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="hud-btn" id="btn-album" title="Альбом воспоминаний и наград">
+          📖 <span>Альбом</span>
+        </button>
+        <button class="hud-btn" id="btn-music" title="Включить или выключить музыку">
+          🎵 <span id="music-label">Музыка</span>
+        </button>
+        <!-- Shown only when ?dev=1 is in URL -->
+        <button class="hud-btn hud-btn-subtle hidden" id="btn-dev-unlock" title="Dev-режим: открыть все станции">
+          🔓 <span>Dev: Все дни</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main id="game-stage">
+      <canvas id="game-canvas" width="480" height="270"></canvas>
+
+      <!-- Floating interaction prompt -->
+      <div id="interact-hint" class="hidden">
+        <span class="key-cap">Space</span> или кликни — <span id="interact-label">Осмотреть</span>
+      </div>
+
+      <!-- Subtle bottom controls hint -->
+      <div id="controls-tip">
+        Идти: <strong>WASD / Стрелки</strong> или <strong>клик по тропе</strong> · Станция: <strong>Space / клик по фонарю</strong>
+      </div>
+
+      <!-- Title / Day 1 Announcement Overlay -->
+      <div id="intro-overlay" class="overlay">
+        <div class="intro-card">
+          <div class="intro-eyebrow">1 ДЕКАБРЯ · АДВЕНТ-ИГРА ДЛЯ АНИ</div>
+          <h1>Ночь Бумажного льва</h1>
+          <p class="intro-subtitle">
+            Раз уж ты делаешь для меня адвент-календарь — я решил сделать ответный.
+            В этом маленьком заснеженном городке <strong>каждый день сверху вниз будет открываться новая станция</strong>:
+            с мини-задачкой про нас, парой снобских шуток и маленькими наградами, которые складываются в один большой новогодний секрет.
+          </p>
+          <div class="intro-today-pill">✨ Сегодня открыта Станция №1 — 1 декабря</div>
+          <div class="intro-actions">
+            <button id="btn-start" class="btn-primary">Начать прогулку</button>
+          </div>
+          <p class="intro-note">Лучше со звуком — внутри тихое пианино в духе <em>To the Moon</em>. Прогресс сохраняется автоматически.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- To the Moon style Dialogue / Task Modal -->
+    <div id="dialogue-layer" class="hidden">
+      <div class="dialogue-box">
+        <div class="dialogue-portrait-wrap">
+          <canvas id="portrait-canvas" width="64" height="64"></canvas>
+          <div id="speaker-name">Аня</div>
+        </div>
+        <div class="dialogue-body">
+          <div class="dialogue-header">
+            <span id="dialogue-day-tag">СТАНЦИЯ 1</span>
+            <button id="btn-close-dialogue" class="icon-close" title="Закрыть">✕</button>
+          </div>
+          <div id="dialogue-text"></div>
+          <div id="dialogue-interactive"></div>
+          <div id="dialogue-footer">
+            <button id="btn-next-dialogue" class="btn-pixel">Дальше ▸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reward Toast -->
+    <div id="reward-toast" class="hidden">
+      <div class="reward-star">★</div>
+      <div>
+        <div class="reward-title" id="reward-title">Звезда зажжена!</div>
+        <div class="reward-sub" id="reward-sub">Новая карточка добавлена в Альбом</div>
+      </div>
+    </div>
+
+    <!-- Album / Collectibles Modal -->
+    <div id="album-modal" class="overlay hidden">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">КОЛЛЕКЦИЯ ДЕКАБРЯ</div>
+            <h2>Альбом воспоминаний и наград</h2>
+          </div>
+          <button class="icon-close" id="btn-close-album">✕</button>
+        </div>
+        <div id="album-grid" class="album-grid"></div>
+        <div class="modal-footer-bar">
+          <button id="btn-open-site-from-album" class="btn-primary hidden">✨ Открыть прототип сайта «Бумажный лев»</button>
+          <button id="btn-reset-progress" class="btn-ghost hidden">Сбросить прогресс (Dev)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finale: Paper Lion Website Prototype Modal -->
+    <div id="site-modal" class="overlay hidden">
+      <div id="site-shell" class="site-shell theme-parchment">
+        <div class="site-topbar">
+          <div class="site-topbar-badge">🎁 ПОДАРОК · ЖИВОЙ ПРОТОТИП САЙТА (СОБРАН ИЗ ТВОИХ ВЫБОРОВ В ИГРЕ)</div>
+          <div class="site-topbar-actions">
+            <select id="site-theme-switcher" title="Переключить настроение сайта">
+              <option value="parchment">Тёплый пергамент</option>
+              <option value="ink">Ночная тушь</option>
+              <option value="anderson">Уэс Андерсон</option>
+            </select>
+            <button class="icon-close" id="btn-close-site">✕</button>
+          </div>
+        </div>
+
+        <div class="site-scroll">
+          <nav class="pl-nav">
+            <div class="pl-brand">
+              <span class="pl-logo">🦁</span>
+              <span>БУМАЖНЫЙ ЛЕВ</span>
+            </div>
+            <div class="pl-links">
+              <a href="#pl-about">О канале</a>
+              <a href="#pl-picks">Избранное</a>
+              <a href="#pl-contact">Проекты</a>
+            </div>
+          </nav>
+
+          <section class="pl-hero">
+            <div class="pl-issue">СПЕЦВЫПУСК · ЗИМА 2026/2027</div>
+            <h1 class="pl-h1">Книжная иллюстрация,<br />в которую хочется войти</h1>
+            <p class="pl-lead" id="pl-lead-text">
+              Авторский проект Ани о детской книге, визуальных историях, редких художниках и хорошем вкусе — без скучных лекций и дешёвого глянца.
+            </p>
+            <div class="pl-hero-actions">
+              <a class="pl-btn-main" href="#pl-picks">Читать подборки</a>
+              <a class="pl-btn-outline" href="https://t.me/paper_lion" target="_blank" rel="noopener">Telegram @paper_lion ↗</a>
+            </div>
+          </section>
+
+          <section class="pl-grid-section" id="pl-picks">
+            <div class="pl-section-head">
+              <h2>Избранные рубрики</h2>
+              <span>Здесь легко встанут твои лучшие посты из Telegram</span>
+            </div>
+            <div class="pl-cards">
+              <article class="pl-card">
+                <div class="pl-card-tag">ИЛЛЮСТРАТОРЫ</div>
+                <h3>Как бумага и фактура рассказывают историю лучше слов</h3>
+                <p>Разбор книжных разворотов, где воздух на странице важнее текста — и почему дети считывают это мгновенно.</p>
+              </article>
+              <article class="pl-card">
+                <div class="pl-card-tag">ПОЛКА МЕСЯЦА</div>
+                <h3>Пять зимних книг, которые хочется подарить взрослым снобам</h3>
+                <p>От северной графики до тихих французских альбомов: книги, которые выглядят как маленькие выставки.</p>
+              </article>
+              <article class="pl-card">
+                <div class="pl-card-tag">КИНО × КНИГА</div>
+                <h3>Почему кадры любимых фильмов устроены как детские книжки</h3>
+                <p>Симметрия, цвет и ритм — как визуальный язык кино перекликается с большой книжной иллюстрацией.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="pl-letter-section" id="pl-about">
+            <div class="pl-letter-box">
+              <div class="pl-letter-eyebrow">НОВОГОДНЯЯ ЗАПИСКА ОТ АВТОРА ИГРЫ</div>
+              <h3>Аня, с наступающим!</h3>
+              <p>
+                Я знаю, что начать делать свой сайт — самая нудная и прокрастинируемая задача на свете.
+                Поэтому я решил украсть у тебя страх чистого листа и собрать первый черновик прямо внутри нашей игры.
+              </p>
+              <p>
+                Если этот каркас тебе понравится — мы легко наполним его твоими настоящими текстами, картинками и прикрутим домен.
+                А если захочешь всё переделать по-своему — я всё равно рядом и помогу. Спасибо, что ты есть, за наш снобизм,
+                чувство юмора и за то, как круто с тобой дружить и работать.
+              </p>
+              <div class="pl-signature">— Твой коллега по Sigmund Corp. ✨</div>
+            </div>
+          </section>
+
+          <footer class="pl-footer" id="pl-contact">
+            <div>© Бумажный лев · Прототип собран с теплом в декабре 2026</div>
+            <div>Telegram @paper_lion · Сотрудничество · Редактура</div>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
