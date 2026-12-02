@@ -3,12 +3,16 @@ import {
   ADVENT_DAYS,
   LION_WELCOME_DIALOGUE,
   LADYBUG_FACTS,
+  MAP_EASTER_EGGS,
 } from './days.js';
 import { sound } from './audio.js';
+import { mountCoffeeGame } from './coffeeGame.js';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
   drawLadybugSprite,
+  drawPigeonPuddle,
+  drawPanelka,
   drawBuilding,
   drawPineTree,
   drawWoodenFence,
@@ -109,8 +113,8 @@ const ambientStars = Array.from({ length: 42 }, () => ({
 
 // Scenic pine trees framing the winding snowy road
 const trees = [
-  { x: 24, y: 124 }, { x: 52, y: 138 }, { x: 420, y: 126 }, { x: 454, y: 146 },
-  { x: 34, y: 196 }, { x: 296, y: 184 }, { x: 438, y: 204 },
+  { x: 24, y: 124 }, { x: 52, y: 138 }, { x: 458, y: 132 },
+  { x: 34, y: 196 }, { x: 296, y: 184 },
   { x: 38, y: 282 }, { x: 248, y: 274 }, { x: 456, y: 286 },
   { x: 28, y: 362 }, { x: 266, y: 346 }, { x: 436, y: 360 },
   { x: 46, y: 438 }, { x: 246, y: 424 }, { x: 448, y: 438 },
@@ -121,8 +125,10 @@ const trees = [
 const keys = {};
 let tick = 0;
 let activeDialogue = null;
+let activeMiniGameCleanup = null;
 let nearDay = null;
 let nearLion = false;
+let nearEasterEgg = null;
 let gameStarted = false;
 
 // Typewriter state
@@ -344,16 +350,36 @@ function startDayDialogue(dayObj) {
   renderDialogueStep();
 }
 
-function openSimpleMessage(dayObj, speaker, name, text, tagOverride = null) {
+function openSimpleMessage(dayObj, speaker, name, text, tagOverride = null, media = null) {
   activeDialogue = {
     dayObj,
     phase: 'simple',
     step: 0,
     tagOverride,
+    media,
     simpleLines: [{ speaker, name, text }],
   };
   dialogueLayer.classList.remove('hidden');
   renderDialogueStep();
+}
+
+function openEasterEgg(egg) {
+  sound.playChime();
+  openSimpleMessage(
+    null,
+    egg.speaker,
+    egg.name,
+    egg.text,
+    egg.tag,
+    egg.image
+      ? {
+          image: egg.image,
+          fullImage: egg.fullImage || egg.image,
+          caption: egg.imageCaption || egg.label,
+          title: egg.tag,
+        }
+      : null
+  );
 }
 
 function startLionWelcome() {
@@ -383,6 +409,10 @@ function interactWithCompanionLadybug() {
 
 function closeDialogue() {
   stopTypewriter();
+  if (activeMiniGameCleanup) {
+    activeMiniGameCleanup();
+    activeMiniGameCleanup = null;
+  }
   activeDialogue = null;
   dialogueLayer.classList.add('hidden');
   dialogueInteractiveEl.innerHTML = '';
@@ -416,6 +446,19 @@ function renderDialogueStep() {
     drawPortrait(portraitCanvas, line.speaker);
     speakerNameEl.textContent = line.name;
     startTypewriter(line.text);
+    if (activeDialogue.media) {
+      const m = activeDialogue.media;
+      const row = document.createElement('div');
+      row.className = 'easter-art-row';
+      row.innerHTML = `
+        <img class="easter-art-thumb" src="${m.image}" alt="${m.title}" title="Нажми, чтобы увеличить" />
+        <div class="easter-art-caption">🔍 ${m.caption}</div>
+      `;
+      row.querySelector('.easter-art-thumb').addEventListener('click', () => {
+        openLightbox(m.fullImage, m.title, line.text);
+      });
+      dialogueInteractiveEl.appendChild(row);
+    }
     btnNextDialogue.textContent = 'Понятно';
     return;
   }
@@ -494,6 +537,19 @@ function renderTask(dayObj) {
       dialogueInteractiveEl.appendChild(btn);
     });
     dialogueInteractiveEl.appendChild(feedbackEl);
+  } else if (task.type === 'coffee_catch') {
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Электроника ☕';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountCoffeeGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Забрать справку и звезду ★';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -798,11 +854,15 @@ function renderWorld() {
   // Extra fence near Marta & Lev snowy clearing
   drawWoodenFence(ctx, 362, 412, 5);
 
+  // Background map Easter eggs: Pigeon in puddle (between Station 1 and 2) & Husky Panelka on the side!
+  drawPigeonPuddle(ctx, 210, 194, tick);
+  drawPanelka(ctx, 384, 134, tick);
+
   // 4. Cozy buildings along the descent
-  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[1]), tick);
-  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[2]), tick);
-  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[3]), tick);
-  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[5]), tick);
+  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[2]), tick);
+  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[3]), tick);
+  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[4]), tick);
+  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[6]), tick);
   drawBuilding(
     ctx,
     'lighthouse',
@@ -978,6 +1038,10 @@ function update() {
         if (player.pendingAction === 'lion') {
           player.pendingAction = null;
           startLionWelcome();
+        } else if (player.pendingAction && player.pendingAction.easterEgg) {
+          const egg = player.pendingAction.easterEgg;
+          player.pendingAction = null;
+          openEasterEgg(egg);
         } else if (player.pendingDay) {
           const targetDay = player.pendingDay;
           player.pendingDay = null;
@@ -1032,7 +1096,7 @@ function update() {
     ladybug.y = s1.y - 18 + Math.sin(tick * 0.11) * 6;
   }
 
-  // Proximity to waiting Paper Lion or nearest station lantern
+  // Proximity to waiting Paper Lion, station lantern, or background Easter egg
   nearLion = !state.metLion && Math.hypot(player.x - lion.x, player.y - lion.y) < 30;
 
   nearDay = null;
@@ -1045,6 +1109,14 @@ function update() {
     }
   }
 
+  nearEasterEgg = null;
+  for (const egg of MAP_EASTER_EGGS) {
+    if (Math.hypot(player.x - egg.x, player.y - egg.y) < egg.radius + 14) {
+      nearEasterEgg = egg;
+      break;
+    }
+  }
+
   if (nearLion && canMove) {
     interactLabelEl.textContent = 'Поговорить с Бумажным львом';
     interactHintEl.classList.remove('hidden');
@@ -1053,6 +1125,9 @@ function update() {
     interactLabelEl.textContent = unlocked
       ? `Станция ${nearDay.day}: ${nearDay.locationName}`
       : `Станция ${nearDay.day} (откроется ${nearDay.dateLabel})`;
+    interactHintEl.classList.remove('hidden');
+  } else if (nearEasterEgg && canMove) {
+    interactLabelEl.textContent = nearEasterEgg.label;
     interactHintEl.classList.remove('hidden');
   } else {
     interactHintEl.classList.add('hidden');
@@ -1080,6 +1155,9 @@ window.addEventListener('keydown', (e) => {
     } else if (nearDay && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startDayDialogue(nearDay);
+    } else if (nearEasterEgg && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      e.preventDefault();
+      openEasterEgg(nearEasterEgg);
     }
   }
   if (e.code === 'Escape') {
@@ -1130,7 +1208,23 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // 3. Click on a station lantern (or hovering Ladybug at Station 1)
+  // 3. Click on a background Easter egg (Pigeon in puddle, Husky Panelka)
+  for (const egg of MAP_EASTER_EGGS) {
+    const hitY = egg.id === 'panelka' ? egg.y - 24 : egg.y;
+    if (Math.hypot(gx - egg.x, gy - hitY) < egg.radius) {
+      if (Math.hypot(player.x - egg.x, player.y - egg.y) < egg.radius + 20) {
+        openEasterEgg(egg);
+      } else {
+        player.targetX = Math.max(20, Math.min(VIEW_W - 20, egg.x - 16));
+        player.targetY = Math.min(WORLD_H - 18, egg.y + 8);
+        player.pendingAction = { easterEgg: egg };
+        player.pendingDay = null;
+      }
+      return;
+    }
+  }
+
+  // 4. Click on a station lantern (or hovering Ladybug at Station 1)
   for (const d of ADVENT_DAYS) {
     const clickedBugAtS1 =
       d.day === 1 && !isDayCompleted(1) && Math.hypot(gx - ladybug.x, gy - ladybug.y) < 18;

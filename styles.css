@@ -482,6 +482,116 @@ html, body {
   background: rgba(244, 207, 122, 0.1);
 }
 
+/* Easter Egg clickable 8-bit image inside dialogue */
+.easter-art-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.easter-art-thumb {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid rgba(244, 207, 122, 0.48);
+  background: #0b1022;
+  image-rendering: pixelated;
+  cursor: zoom-in;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.easter-art-thumb:hover {
+  transform: scale(1.04);
+  border-color: var(--gold);
+}
+
+.easter-art-caption {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Retro Soviet Elektronika LCD Coffee Game */
+.lcd-console {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #2b272c 0%, #1c191f 100%);
+  border: 2px solid #594f47;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.lcd-brand-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.lcd-screen {
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 320 / 164;
+  margin: 0 auto;
+  display: block;
+  border-radius: 8px;
+  border: 3px solid #424a3c;
+  background: #c5d1b2;
+  image-rendering: pixelated;
+}
+
+.lcd-quip {
+  text-align: center;
+  font-size: 12px;
+  color: var(--gold-soft);
+  min-height: 18px;
+}
+
+.lcd-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lcd-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lcd-btn {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 139, 90, 0.55);
+  background: linear-gradient(180deg, #522929 0%, #381b1b 100%);
+  color: #fcebd6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+}
+
+.lcd-btn small {
+  opacity: 0.65;
+  font-weight: 400;
+}
+
+.lcd-btn.active,
+.lcd-btn:active {
+  background: linear-gradient(180deg, #c85842 0%, #963c2b 100%);
+  border-color: var(--gold);
+  transform: scale(0.98);
+}
+
 #dialogue-footer {
   display: flex;
   justify-content: flex-end;

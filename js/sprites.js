@@ -229,6 +229,124 @@ export function drawSignpost(ctx, x, y) {
   ctx.restore();
 }
 
+export function drawPigeonPuddle(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Deep navy-indigo puddle (matching the drawing!)
+  ctx.fillStyle = '#1d164a';
+  ctx.fillRect(-14, -4, 28, 9);
+  ctx.fillRect(-11, -7, 22, 15);
+  ctx.fillRect(-7, -9, 14, 18);
+
+  // Subtle animated water ripples
+  const rippleShift = Math.floor(tick / 20) % 2;
+  ctx.fillStyle = '#3c347a';
+  ctx.fillRect(-8 + rippleShift, 3, 6, 1);
+  ctx.fillRect(2 - rippleShift, 4, 5, 1);
+  ctx.fillRect(-10, -3, 2, 1);
+
+  // Pink pigeon feet standing in the puddle
+  ctx.fillStyle = '#e88b76';
+  ctx.fillRect(-3, 0, 1, 3);
+  ctx.fillRect(-4, 2, 3, 1);
+  ctx.fillRect(0, 0, 1, 3);
+  ctx.fillRect(-1, 2, 3, 1);
+
+  // White-grey pigeon body (gentle head bob)
+  const bob = Math.floor(tick / 24) % 2;
+  ctx.fillStyle = '#d9dce6';
+  ctx.fillRect(-5, -4, 10, 5);
+  ctx.fillRect(4, -3, 5, 3); // tail
+  ctx.fillStyle = '#aeb4c4';
+  ctx.fillRect(1, -3, 4, 2); // wing stripe
+  ctx.fillRect(6, -2, 3, 2);
+
+  // Iridescent green/lavender neck sheen
+  ctx.fillStyle = '#8abf9e';
+  ctx.fillRect(-6, -6 + bob, 3, 2);
+
+  // Head, yellow eye & tiny beak
+  ctx.fillStyle = '#e6e9f2';
+  ctx.fillRect(-8, -8 + bob, 5, 4);
+  ctx.fillStyle = '#f2b84b';
+  ctx.fillRect(-7, -7 + bob, 2, 2);
+  ctx.fillStyle = '#181824';
+  ctx.fillRect(-7, -7 + bob, 1, 1);
+  ctx.fillStyle = '#4a4a5e';
+  ctx.fillRect(-9, -6 + bob, 1, 1);
+
+  ctx.restore();
+}
+
+export function drawPanelka(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Snow shadow under concrete block
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.36)';
+  ctx.fillRect(-4, 72, 76, 6);
+
+  // Post-Soviet concrete panel block (панелька в духе треков Хаски!)
+  ctx.fillStyle = '#535b6e';
+  ctx.fillRect(0, 4, 68, 70);
+  ctx.fillStyle = '#646d82';
+  ctx.fillRect(2, 6, 64, 66);
+
+  // Concrete panel grid seams
+  ctx.fillStyle = '#474f61';
+  for (let py = 18; py < 72; py += 14) {
+    ctx.fillRect(2, py, 64, 1);
+  }
+  for (let px = 18; px < 66; px += 16) {
+    ctx.fillRect(px, 6, 1, 66);
+  }
+
+  // Thick snow roof + antenna on top
+  ctx.fillStyle = '#3c4354';
+  ctx.fillRect(14, -6, 1, 10);
+  ctx.fillRect(10, -4, 9, 1);
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-2, 1, 72, 5);
+  ctx.fillStyle = '#b4c8e8';
+  ctx.fillRect(-2, 5, 72, 2);
+
+  // Apartment windows (some dark, some warm amber, one moody TV-blue)
+  const windows = [
+    [6, 10, '#ffe094'], [22, 10, '#2a3245'], [38, 10, '#2a3245'], [54, 10, '#ffd478'],
+    [6, 24, '#2a3245'], [22, 24, '#7aa4e8'], [38, 24, '#ffe094'], [54, 24, '#2a3245'],
+    [6, 38, '#ffe094'], [22, 38, '#2a3245'],
+    [6, 52, '#2a3245'], [22, 52, '#ffd478'],
+  ];
+  for (const [wx, wy, col] of windows) {
+    ctx.fillStyle = '#202636';
+    ctx.fillRect(wx - 1, wy - 1, 10, 9);
+    ctx.fillStyle = col;
+    ctx.fillRect(wx, wy, 8, 7);
+    ctx.fillStyle = '#202636';
+    ctx.fillRect(wx + 3, wy, 1, 7);
+  }
+
+  // Bright red-and-yellow pixel poster "Топ-6% Хаски" pasted on the concrete wall!
+  const pulse = Math.sin(tick * 0.08) * 0.15 + 0.85;
+  ctx.fillStyle = '#18141c';
+  ctx.fillRect(36, 36, 26, 32);
+  ctx.fillStyle = `rgba(232, 34, 28, ${pulse.toFixed(2)})`;
+  ctx.fillRect(37, 37, 24, 30);
+  // Yellow "6%" / "ХАСКИ" header stripes on poster
+  ctx.fillStyle = '#ffe93b';
+  ctx.fillRect(39, 39, 20, 3);
+  ctx.fillRect(41, 44, 16, 4);
+  // Silhouette in white/black balaclava at bottom of poster
+  ctx.fillStyle = '#f2ede6';
+  ctx.fillRect(44, 50, 10, 10);
+  ctx.fillStyle = '#261e1c';
+  ctx.fillRect(46, 52, 6, 6);
+  ctx.fillRect(40, 60, 18, 7);
+
+  ctx.restore();
+}
+
 export function drawBuilding(ctx, type, x, y, lit, tick) {
   ctx.save();
   ctx.translate(x, y);
