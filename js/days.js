@@ -65,7 +65,44 @@ export const MAP_EASTER_EGGS = [
     fullImage: 'assets/husky-top6-full.jpg',
     imageCaption: 'Топ-6% слушателей Хаски (нажми, чтобы открыть постер)',
   },
+  {
+    id: 'dafoe',
+    label: 'Осмотреть монумент',
+    x: 84,
+    y: 314,
+    radius: 30,
+    speaker: 'anya',
+    name: 'Аня',
+    tag: 'ПАСХАЛКА · МОНУМЕНТ',
+    text: 'О, это Уиллем Дефо, хочу себе такое лицо',
+    image: 'assets/dafoe-8bit.png',
+    fullImage: 'assets/dafoe-full.jpg',
+    imageCaption: 'Монумент Уиллему Дефо (нажми, чтобы рассмотреть)',
+  },
 ];
+
+// Интерактивный «маленький» забор посередине удлинённой дороги между 2 и 3 декабря
+export const TINY_FENCE = {
+  x: 214,
+  y: 282,
+  intro: [
+    {
+      speaker: 'colleague',
+      name: 'Никита',
+      text: 'Так, стоп! Чтобы срезать дорогу к третьей станции, нужно перелезть через этот… ну, честно говоря, совсем маленький забор. Помнишь, как в жизни ты стояла перед таким два часа и собиралась с духом?',
+    },
+    {
+      speaker: 'lion',
+      name: 'Бумажный лев',
+      text: 'Но в нашей игре у тебя суперсила! Жми кнопку — и перемахнём через него за секунду.',
+    },
+  ],
+  afterClimb: {
+    speaker: 'anya',
+    name: 'Аня',
+    text: 'Да и чего, этот забор всего лишь… это было слишком легко!',
+  },
+};
 
 export const ADVENT_DAYS = [
   {
@@ -201,8 +238,8 @@ export const ADVENT_DAYS = [
     day: 3,
     dateLabel: '3 декабря',
     locationName: 'Кинотеатр «Сноб»',
-    x: 248,
-    y: 262,
+    x: 288,
+    y: 342,
     starX: 196,
     starY: 36,
     intro: [
@@ -244,8 +281,8 @@ export const ADVENT_DAYS = [
     day: 4,
     dateLabel: '4 декабря',
     locationName: 'Ночная редакция',
-    x: 342,
-    y: 294,
+    x: 350,
+    y: 404,
     starX: 244,
     starY: 22,
     intro: [
@@ -298,7 +335,7 @@ export const ADVENT_DAYS = [
     dateLabel: '5 декабря',
     locationName: 'Книжная лавка «Бумажный лев»',
     x: 146,
-    y: 364,
+    y: 462,
     starX: 292,
     starY: 34,
     intro: [
@@ -353,7 +390,7 @@ export const ADVENT_DAYS = [
     dateLabel: '6 декабря',
     locationName: 'Снежная поляна',
     x: 336,
-    y: 430,
+    y: 522,
     starX: 340,
     starY: 22,
     intro: [
@@ -401,7 +438,7 @@ export const ADVENT_DAYS = [
     dateLabel: '7 декабря',
     locationName: 'Кофейня и тропа к маяку',
     x: 164,
-    y: 492,
+    y: 582,
     starX: 388,
     starY: 34,
     intro: [
@@ -444,7 +481,7 @@ export const ADVENT_DAYS = [
     dateLabel: '8 декабря',
     locationName: 'Маяк Бумажного льва',
     x: 344,
-    y: 534,
+    y: 626,
     starX: 436,
     starY: 24,
     isFinale: true,

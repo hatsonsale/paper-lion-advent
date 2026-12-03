@@ -4,6 +4,7 @@ import {
   LION_WELCOME_DIALOGUE,
   LADYBUG_FACTS,
   MAP_EASTER_EGGS,
+  TINY_FENCE,
 } from './days.js';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
@@ -13,6 +14,8 @@ import {
   drawLadybugSprite,
   drawPigeonPuddle,
   drawPanelka,
+  drawTinyRoadFence,
+  drawDafoeMonument,
   drawBuilding,
   drawPineTree,
   drawWoodenFence,
@@ -37,6 +40,7 @@ function loadState() {
     completedDays: [],
     chosenTheme: 'parchment',
     metLion: false,
+    climbedFence: false,
     playerX: 152,
     playerY: 148,
   };
@@ -60,7 +64,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const VIEW_W = 480;
 const VIEW_H = 270;
-const WORLD_H = 590;
+const WORLD_H = 680;
 
 const player = {
   x: state.playerX || 152,
@@ -115,11 +119,12 @@ const ambientStars = Array.from({ length: 42 }, () => ({
 const trees = [
   { x: 24, y: 124 }, { x: 52, y: 138 }, { x: 458, y: 132 },
   { x: 34, y: 196 }, { x: 296, y: 184 },
-  { x: 38, y: 282 }, { x: 248, y: 274 }, { x: 456, y: 286 },
-  { x: 28, y: 362 }, { x: 266, y: 346 }, { x: 436, y: 360 },
-  { x: 46, y: 438 }, { x: 246, y: 424 }, { x: 448, y: 438 },
-  { x: 32, y: 516 }, { x: 264, y: 510 }, { x: 452, y: 526 },
-  { x: 86, y: 556 }, { x: 214, y: 562 },
+  { x: 34, y: 274 }, { x: 332, y: 270 }, { x: 454, y: 276 },
+  { x: 28, y: 382 }, { x: 244, y: 392 }, { x: 452, y: 374 },
+  { x: 34, y: 462 }, { x: 266, y: 454 }, { x: 438, y: 460 },
+  { x: 46, y: 534 }, { x: 246, y: 524 }, { x: 448, y: 538 },
+  { x: 32, y: 606 }, { x: 264, y: 602 }, { x: 452, y: 616 },
+  { x: 86, y: 646 }, { x: 214, y: 652 },
 ];
 
 const keys = {};
@@ -128,7 +133,9 @@ let activeDialogue = null;
 let activeMiniGameCleanup = null;
 let nearDay = null;
 let nearLion = false;
+let nearFence = false;
 let nearEasterEgg = null;
+let fenceHop = null; // { startX, startY, endX, endY, frame, total }
 let gameStarted = false;
 
 // Typewriter state
@@ -394,6 +401,46 @@ function startLionWelcome() {
   renderDialogueStep();
 }
 
+function startFenceDialogue() {
+  if (state.climbedFence) {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      TINY_FENCE.afterClimb.speaker,
+      TINY_FENCE.afterClimb.name,
+      TINY_FENCE.afterClimb.text,
+      'ЛЕГЕНДАРНЫЙ МАЛЕНЬКИЙ ЗАБОР'
+    );
+    return;
+  }
+  sound.playChime();
+  activeDialogue = {
+    dayObj: null,
+    phase: 'fence_intro',
+    step: 0,
+    simpleLines: TINY_FENCE.intro,
+  };
+  dialogueLayer.classList.remove('hidden');
+  renderDialogueStep();
+}
+
+function triggerFenceHop() {
+  closeDialogue();
+  sound.playChime();
+  player.targetX = null;
+  player.targetY = null;
+  player.pendingDay = null;
+  player.pendingAction = null;
+  fenceHop = {
+    startX: player.x,
+    startY: player.y,
+    endX: TINY_FENCE.x,
+    endY: TINY_FENCE.y + 18,
+    frame: 0,
+    total: 22,
+  };
+}
+
 function interactWithCompanionLadybug() {
   sound.playLadybugRiff();
   const fact = LADYBUG_FACTS[ladybug.factIdx % LADYBUG_FACTS.length];
@@ -432,6 +479,29 @@ function renderDialogueStep() {
     startTypewriter(line.text);
     btnNextDialogue.textContent =
       step === activeDialogue.simpleLines.length - 1 ? 'Пошли к Станции №1 ▸' : 'Дальше ▸';
+    return;
+  }
+
+  if (phase === 'fence_intro') {
+    dialogueDayTagEl.textContent = 'ПРЕПЯТСТВИЕ НА ДОРОГЕ';
+    dialogueInteractiveEl.innerHTML = '';
+    const line = activeDialogue.simpleLines[step];
+    drawPortrait(portraitCanvas, line.speaker);
+    speakerNameEl.textContent = line.name;
+    startTypewriter(line.text);
+    const isLast = step === activeDialogue.simpleLines.length - 1;
+    if (isLast) {
+      btnNextDialogue.classList.add('hidden');
+      const climbBtn = document.createElement('button');
+      climbBtn.className = 'btn-primary';
+      climbBtn.style.alignSelf = 'flex-start';
+      climbBtn.textContent = '🪜 Перелезть через забор (0.5 сек)';
+      climbBtn.addEventListener('click', triggerFenceHop);
+      dialogueInteractiveEl.appendChild(climbBtn);
+    } else {
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Дальше ▸';
+    }
     return;
   }
 
@@ -655,6 +725,16 @@ function advanceDialogue() {
     return;
   }
 
+  if (phase === 'fence_intro') {
+    if (step + 1 < activeDialogue.simpleLines.length) {
+      activeDialogue.step++;
+      renderDialogueStep();
+    } else {
+      triggerFenceHop();
+    }
+    return;
+  }
+
   if (phase === 'simple') {
     closeDialogue();
     return;
@@ -820,22 +900,25 @@ function renderWorld() {
   ctx.fillStyle = '#aec2e3';
   ctx.fillRect(0, 106, VIEW_W, 5);
 
-  // 3. Winding top-to-bottom snowy road connecting all 7 stations!
+  // 3. Winding top-to-bottom snowy road (longer scenic stretch between Day 2 and Day 3 with the Tiny Fence!)
   const waypoints = [
     [152, 148],
     [288, 152],
     [248, 192],
     [136, 228],
-    [136, 266],
-    [342, 298],
-    [342, 336],
-    [146, 368],
-    [146, 404],
-    [336, 434],
-    [336, 468],
-    [164, 496],
-    [248, 536],
-    [344, 538],
+    [154, 256],
+    [214, 282], // Tiny Fence sits right here!
+    [214, 316],
+    [288, 344], // Station 3
+    [350, 404], // Station 4
+    [342, 434],
+    [146, 464], // Station 5
+    [146, 496],
+    [336, 524], // Station 6
+    [336, 558],
+    [164, 584], // Station 7
+    [248, 626],
+    [344, 628], // Station 8 (Lighthouse)
   ];
   for (let i = 0; i < waypoints.length - 1; i++) {
     drawPathSegment(
@@ -852,22 +935,24 @@ function renderWorld() {
   drawSignpost(ctx, 274, 142);
 
   // Extra fence near Marta & Lev snowy clearing
-  drawWoodenFence(ctx, 362, 412, 5);
+  drawWoodenFence(ctx, 362, 504, 5);
 
-  // Background map Easter eggs: Pigeon in puddle (between Station 1 and 2) & Husky Panelka on the side!
+  // Background map Easter eggs: Pigeon in puddle, Husky Panelka, Willem Dafoe Monument & Tiny Road Fence!
   drawPigeonPuddle(ctx, 210, 194, tick);
   drawPanelka(ctx, 384, 134, tick);
+  drawTinyRoadFence(ctx, TINY_FENCE.x, TINY_FENCE.y, state.climbedFence, tick);
+  drawDafoeMonument(ctx, 84, 314, tick);
 
   // 4. Cozy buildings along the descent
-  drawBuilding(ctx, 'cinema', 52, 166, isDayUnlocked(ADVENT_DAYS[2]), tick);
-  drawBuilding(ctx, 'editorial', 356, 232, isDayUnlocked(ADVENT_DAYS[3]), tick);
-  drawBuilding(ctx, 'bookshop', 56, 304, isDayUnlocked(ADVENT_DAYS[4]), tick);
-  drawBuilding(ctx, 'coffee', 88, 434, isDayUnlocked(ADVENT_DAYS[6]), tick);
+  drawBuilding(ctx, 'cinema', 308, 286, isDayUnlocked(ADVENT_DAYS[2]), tick);
+  drawBuilding(ctx, 'editorial', 362, 342, isDayUnlocked(ADVENT_DAYS[3]), tick);
+  drawBuilding(ctx, 'bookshop', 56, 402, isDayUnlocked(ADVENT_DAYS[4]), tick);
+  drawBuilding(ctx, 'coffee', 88, 524, isDayUnlocked(ADVENT_DAYS[6]), tick);
   drawBuilding(
     ctx,
     'lighthouse',
     384,
-    472,
+    562,
     isDayCompleted(ADVENT_DAYS.length) || isDayUnlocked(ADVENT_DAYS[ADVENT_DAYS.length - 1]),
     tick
   );
@@ -940,12 +1025,15 @@ function renderWorld() {
     ctx.stroke();
   }
 
-  // 7. Characters (depth-sorted)
+  // 7. Characters (depth-sorted, with parabolic hop arc when climbing the tiny fence!)
+  const jumpOffset = fenceHop
+    ? Math.round(Math.sin((fenceHop.frame / fenceHop.total) * Math.PI) * 18)
+    : 0;
   if (lion.y < player.y) {
     drawPaperLionSprite(ctx, lion.x, lion.y, tick);
-    drawAnyaSprite(ctx, player.x, player.y, player.walkFrame, player.dir);
+    drawAnyaSprite(ctx, player.x, player.y - jumpOffset, player.walkFrame, player.dir);
   } else {
-    drawAnyaSprite(ctx, player.x, player.y, player.walkFrame, player.dir);
+    drawAnyaSprite(ctx, player.x, player.y - jumpOffset, player.walkFrame, player.dir);
     drawPaperLionSprite(ctx, lion.x, lion.y, tick);
   }
 
@@ -1001,13 +1089,35 @@ function update() {
     p.x += Math.sin(tick * 0.04 + p.life * 6) * 0.12;
     if (p.life >= 1) {
       p.life = 0;
-      p.x = 410;
-      p.y = 228;
+      p.x = 416;
+      p.y = 338;
+    }
+  }
+
+  // Effortless 0.5-second hop over the legendary tiny fence!
+  if (fenceHop) {
+    fenceHop.frame++;
+    const t = Math.min(1, fenceHop.frame / fenceHop.total);
+    player.x = fenceHop.startX + (fenceHop.endX - fenceHop.startX) * t;
+    player.y = fenceHop.startY + (fenceHop.endY - fenceHop.startY) * t;
+    if (fenceHop.frame >= fenceHop.total) {
+      fenceHop = null;
+      state.climbedFence = true;
+      saveState();
+      sound.playStarUnlocked();
+      openSimpleMessage(
+        null,
+        TINY_FENCE.afterClimb.speaker,
+        TINY_FENCE.afterClimb.name,
+        TINY_FENCE.afterClimb.text,
+        'ЛЕГЕНДАРНЫЙ МАЛЕНЬКИЙ ЗАБОР'
+      );
     }
   }
 
   const canMove =
     gameStarted &&
+    !fenceHop &&
     !activeDialogue &&
     albumModal.classList.contains('hidden') &&
     siteModal.classList.contains('hidden');
@@ -1038,6 +1148,9 @@ function update() {
         if (player.pendingAction === 'lion') {
           player.pendingAction = null;
           startLionWelcome();
+        } else if (player.pendingAction === 'fence') {
+          player.pendingAction = null;
+          startFenceDialogue();
         } else if (player.pendingAction && player.pendingAction.easterEgg) {
           const egg = player.pendingAction.easterEgg;
           player.pendingAction = null;
@@ -1055,8 +1168,14 @@ function update() {
 
     if (dx !== 0 || dy !== 0) {
       if (Math.abs(dx) > 0.1) player.dir = dx > 0 ? 1 : -1;
-      player.x = Math.max(20, Math.min(VIEW_W - 20, player.x + dx));
-      player.y = Math.max(126, Math.min(WORLD_H - 18, player.y + dy));
+      const nextX = Math.max(20, Math.min(VIEW_W - 20, player.x + dx));
+      let nextY = Math.max(126, Math.min(WORLD_H - 18, player.y + dy));
+      // Gentle block at the Tiny Fence until she climbs it!
+      if (!state.climbedFence && player.y <= TINY_FENCE.y - 8 && nextY > TINY_FENCE.y - 8) {
+        nextY = TINY_FENCE.y - 8;
+      }
+      player.x = nextX;
+      player.y = nextY;
 
       player.walkTimer++;
       if (player.walkTimer % 7 === 0) {
@@ -1096,8 +1215,9 @@ function update() {
     ladybug.y = s1.y - 18 + Math.sin(tick * 0.11) * 6;
   }
 
-  // Proximity to waiting Paper Lion, station lantern, or background Easter egg
+  // Proximity to waiting Paper Lion, Tiny Road Fence, station lantern, or background Easter egg
   nearLion = !state.metLion && Math.hypot(player.x - lion.x, player.y - lion.y) < 30;
+  nearFence = Math.hypot(player.x - TINY_FENCE.x, player.y - TINY_FENCE.y) < 32;
 
   nearDay = null;
   let bestDist = 30;
@@ -1119,6 +1239,9 @@ function update() {
 
   if (nearLion && canMove) {
     interactLabelEl.textContent = 'Поговорить с Бумажным львом';
+    interactHintEl.classList.remove('hidden');
+  } else if (nearFence && !state.climbedFence && canMove) {
+    interactLabelEl.textContent = 'Перелезть через «огромный» забор';
     interactHintEl.classList.remove('hidden');
   } else if (nearDay && canMove) {
     const unlocked = isDayUnlocked(nearDay);
@@ -1152,6 +1275,9 @@ window.addEventListener('keydown', (e) => {
     } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startLionWelcome();
+    } else if (nearFence && !state.climbedFence && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      e.preventDefault();
+      startFenceDialogue();
     } else if (nearDay && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startDayDialogue(nearDay);
@@ -1203,6 +1329,19 @@ canvas.addEventListener('pointerdown', (e) => {
       player.targetX = lion.x - 16;
       player.targetY = lion.y;
       player.pendingAction = 'lion';
+      player.pendingDay = null;
+    }
+    return;
+  }
+
+  // 2.5. Click on the Tiny Road Fence between Station 2 and Station 3
+  if (Math.hypot(gx - TINY_FENCE.x, gy - TINY_FENCE.y) < 28) {
+    if (Math.hypot(player.x - TINY_FENCE.x, player.y - TINY_FENCE.y) < 36) {
+      startFenceDialogue();
+    } else {
+      player.targetX = TINY_FENCE.x;
+      player.targetY = TINY_FENCE.y - 12;
+      player.pendingAction = 'fence';
       player.pendingDay = null;
     }
     return;
@@ -1293,6 +1432,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 btnResetProgress.addEventListener('click', () => {
   state.completedDays = [];
   state.metLion = false;
+  state.climbedFence = false;
   player.x = 152;
   player.y = 148;
   lion.x = 206;

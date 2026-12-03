@@ -347,6 +347,111 @@ export function drawPanelka(ctx, x, y, tick) {
   ctx.restore();
 }
 
+export function drawTinyRoadFence(ctx, x, y, climbed, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Subtle shadow on snow
+  ctx.fillStyle = 'rgba(20, 32, 62, 0.32)';
+  ctx.fillRect(-20, 4, 40, 3);
+
+  // Hilariously tiny low fence stretching across the road
+  const postXs = [-18, -6, 6, 18];
+  // Horizontal rail
+  ctx.fillStyle = '#5c4232';
+  ctx.fillRect(-18, -3, 38, 2);
+  ctx.fillRect(-18, 1, 38, 2);
+
+  for (const px of postXs) {
+    ctx.fillStyle = '#473124';
+    ctx.fillRect(px, -6, 3, 10);
+    ctx.fillStyle = '#755641';
+    ctx.fillRect(px, -6, 1, 9);
+    // Tiny snow cap
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(px - 1, -7, 5, 2);
+  }
+
+  // Gentle glowing indicator before Anya climbs it
+  if (!climbed) {
+    const bob = Math.round(Math.sin(tick * 0.1) * 2);
+    ctx.fillStyle = 'rgba(10, 16, 36, 0.85)';
+    ctx.fillRect(-22, -21 + bob, 44, 10);
+    ctx.fillStyle = '#f7d584';
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ЗАБОР!', 0, -14 + bob);
+  }
+
+  ctx.restore();
+}
+
+export function drawDafoeMonument(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Shadow on snow
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.36)';
+  ctx.fillRect(-16, 14, 32, 5);
+
+  // Solemn stone pedestal (2 tiers)
+  ctx.fillStyle = '#5a6378';
+  ctx.fillRect(-14, 8, 28, 7);
+  ctx.fillStyle = '#747f96';
+  ctx.fillRect(-12, -4, 24, 13);
+  ctx.fillStyle = '#8b97b0';
+  ctx.fillRect(-11, -3, 18, 10);
+
+  // Golden plaque on pedestal
+  ctx.fillStyle = '#d9b15f';
+  ctx.fillRect(-6, 1, 12, 4);
+  ctx.fillStyle = '#5c4620';
+  ctx.fillRect(-4, 2, 8, 1);
+
+  // Sculpted stone bust of Willem Dafoe (expressive cheekbones & iconic grin!)
+  // Shoulders
+  ctx.fillStyle = '#9aa5bc';
+  ctx.fillRect(-9, -11, 18, 7);
+  ctx.fillStyle = '#b4bfd4';
+  ctx.fillRect(-8, -10, 14, 5);
+
+  // Head
+  ctx.fillStyle = '#a8b3c9';
+  ctx.fillRect(-6, -24, 12, 13);
+  ctx.fillStyle = '#c5cfe3';
+  ctx.fillRect(-5, -23, 10, 11);
+
+  // Swept-back stone hair + snow dusting
+  ctx.fillStyle = '#7e89a1';
+  ctx.fillRect(-7, -26, 14, 4);
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-5, -27, 10, 2);
+
+  // Iconic expressive brow, deep-set eyes, sculpted cheekbones & knowing grin
+  ctx.fillStyle = '#4f586e';
+  ctx.fillRect(-4, -20, 3, 1);
+  ctx.fillRect(1, -20, 3, 1);
+  ctx.fillRect(-3, -18, 2, 2);
+  ctx.fillRect(2, -18, 2, 2);
+  // Cheekbone shadows
+  ctx.fillStyle = '#8d98b0';
+  ctx.fillRect(-5, -16, 2, 2);
+  ctx.fillRect(3, -16, 2, 2);
+  // Iconic wide grin
+  ctx.fillStyle = '#4f586e';
+  ctx.fillRect(-3, -14, 6, 1);
+  ctx.fillRect(-4, -15, 1, 1);
+  ctx.fillRect(3, -15, 1, 1);
+
+  // Subtle museum sparkle
+  if (Math.floor(tick / 28) % 2 === 0) {
+    ctx.fillStyle = '#fff3b8';
+    ctx.fillRect(8, -25, 2, 2);
+  }
+
+  ctx.restore();
+}
+
 export function drawBuilding(ctx, type, x, y, lit, tick) {
   ctx.save();
   ctx.translate(x, y);
