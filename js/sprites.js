@@ -351,36 +351,43 @@ export function drawTinyRoadFence(ctx, x, y, climbed, tick) {
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
 
-  // Subtle shadow on snow
-  ctx.fillStyle = 'rgba(20, 32, 62, 0.32)';
-  ctx.fillRect(-20, 4, 40, 3);
+  // Dramatic heavy shadow on snow
+  ctx.fillStyle = 'rgba(14, 22, 46, 0.45)';
+  ctx.fillRect(-30, 4, 60, 5);
 
-  // Hilariously tiny low fence stretching across the road
-  const postXs = [-18, -6, 6, 18];
-  // Horizontal rail
-  ctx.fillStyle = '#5c4232';
-  ctx.fillRect(-18, -3, 38, 2);
-  ctx.fillRect(-18, 1, 38, 2);
+  // Hilariously GIANT, towering "impenetrable" fortress-fence across the path!
+  // Thick stone/wood base wall
+  ctx.fillStyle = '#3a2a24';
+  ctx.fillRect(-28, -24, 56, 29);
+  ctx.fillStyle = '#523b31';
+  ctx.fillRect(-26, -22, 52, 25);
 
+  // Heavy horizontal iron/wood beams
+  ctx.fillStyle = '#261c19';
+  ctx.fillRect(-28, -18, 56, 3);
+  ctx.fillRect(-28, -8, 56, 3);
+
+  // Tall vertical spiked posts
+  const postXs = [-26, -16, -6, 4, 14, 24];
   for (const px of postXs) {
-    ctx.fillStyle = '#473124';
-    ctx.fillRect(px, -6, 3, 10);
-    ctx.fillStyle = '#755641';
-    ctx.fillRect(px, -6, 1, 9);
-    // Tiny snow cap
+    ctx.fillStyle = '#2e201b';
+    ctx.fillRect(px, -31, 4, 36);
+    ctx.fillStyle = '#6b4e3f';
+    ctx.fillRect(px + 1, -30, 1, 34);
+    // Pointy top + snow cap
     ctx.fillStyle = '#eef5ff';
-    ctx.fillRect(px - 1, -7, 5, 2);
+    ctx.fillRect(px, -33, 4, 2);
   }
 
-  // Gentle glowing indicator before Anya climbs it
+  // Dramatic warning badge before Anya vaults over it
   if (!climbed) {
     const bob = Math.round(Math.sin(tick * 0.1) * 2);
-    ctx.fillStyle = 'rgba(10, 16, 36, 0.85)';
-    ctx.fillRect(-22, -21 + bob, 44, 10);
-    ctx.fillStyle = '#f7d584';
+    ctx.fillStyle = 'rgba(10, 16, 36, 0.9)';
+    ctx.fillRect(-30, -47 + bob, 60, 10);
+    ctx.fillStyle = '#ff9d76';
     ctx.font = '6px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('ЗАБОР!', 0, -14 + bob);
+    ctx.fillText('ЗАБОРИЩЕ!', 0, -40 + bob);
   }
 
   ctx.restore();

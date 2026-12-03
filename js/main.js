@@ -496,7 +496,7 @@ function renderDialogueStep() {
       const climbBtn = document.createElement('button');
       climbBtn.className = 'btn-primary';
       climbBtn.style.alignSelf = 'flex-start';
-      climbBtn.textContent = '🪜 Перелезть через забор (0.5 сек)';
+      climbBtn.textContent = '🪜 Попытаться перелезть';
       climbBtn.addEventListener('click', triggerFenceHop);
       dialogueInteractiveEl.appendChild(climbBtn);
     } else {
@@ -1041,7 +1041,7 @@ function renderWorld() {
 
   // 7. Characters (depth-sorted, with parabolic hop arc when climbing the tiny fence!)
   const jumpOffset = fenceHop
-    ? Math.round(Math.sin((fenceHop.frame / fenceHop.total) * Math.PI) * 18)
+    ? Math.round(Math.sin((fenceHop.frame / fenceHop.total) * Math.PI) * 34)
     : 0;
   if (lion.y < player.y) {
     drawPaperLionSprite(ctx, lion.x, lion.y, tick);
