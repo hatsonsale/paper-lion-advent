@@ -780,12 +780,73 @@ html, body {
   color: #4a3a2e;
 }
 
+/* Fullscreen mode for large mini-games (Wardrobe Mahjong) */
+#dialogue-layer.fullscreen-mode {
+  align-items: center;
+  padding: 14px;
+  background: rgba(6, 9, 20, 0.86);
+}
+
+#dialogue-layer.fullscreen-mode .dialogue-box {
+  max-width: 960px;
+  width: 96vw;
+  max-height: 94vh;
+  overflow-y: auto;
+}
+
+#dialogue-layer.fullscreen-mode .dialogue-portrait-wrap {
+  display: none;
+}
+
+.mj-board-wrap {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.mj-board-large {
+  width: 562px;
+  height: 344px;
+  flex-shrink: 0;
+}
+
+.mj-tile-lg {
+  width: 78px;
+  height: 68px;
+}
+
+.mj-tile-lg .mj-icon {
+  font-size: 26px;
+}
+
+.mj-tile-lg .mj-name {
+  font-size: 10px;
+}
+
+.mj-tile.z-2 {
+  z-index: 9;
+  box-shadow: 5px 8px 0 #664e32, 0 14px 24px rgba(0, 0, 0, 0.68);
+}
+
+.mj-tile.hinted {
+  border: 2px solid #7fe0a2;
+  box-shadow: 3px 5px 0 #488f61, 0 0 18px rgba(127, 224, 162, 0.9);
+  animation: pulseHint 0.9s ease-in-out infinite;
+}
+
+@keyframes pulseHint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
 .mj-quip {
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--gold-soft);
-  min-height: 34px;
+  min-height: 36px;
 }
 
 #dialogue-footer {

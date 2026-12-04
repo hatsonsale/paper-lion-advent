@@ -474,6 +474,7 @@ function closeDialogue() {
     activeMiniGameCleanup = null;
   }
   activeDialogue = null;
+  dialogueLayer.classList.remove('fullscreen-mode');
   dialogueLayer.classList.add('hidden');
   dialogueInteractiveEl.innerHTML = '';
 }
@@ -561,6 +562,7 @@ function renderDialogueStep() {
   }
 
   if (phase === 'outro') {
+    dialogueLayer.classList.remove('fullscreen-mode');
     const line = dayObj.outro[step];
     drawPortrait(portraitCanvas, line.speaker);
     speakerNameEl.textContent = line.name;
@@ -647,6 +649,7 @@ function renderTask(dayObj) {
       btnNextDialogue.textContent = 'Забрать звезду на вершине ★';
     });
   } else if (task.type === 'wardrobe_mahjong') {
+    dialogueLayer.classList.add('fullscreen-mode');
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Примерочная 🧣';
     dialogueTextEl.textContent = task.prompt;
