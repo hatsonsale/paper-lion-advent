@@ -11,6 +11,7 @@ import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
 import { mountMahjongGame } from './mahjongGame.js';
+import { mountWallWashGame } from './wallWashGame.js';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -692,6 +693,19 @@ function renderTask(dayObj) {
       activeDialogue.taskDone = true;
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Забрать индульгенцию ★';
+    });
+  } else if (task.type === 'wall_wash') {
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Свежий ремонт 🫧';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountWallWashGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Забрать звезду чистоты ★';
     });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');

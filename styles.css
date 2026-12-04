@@ -849,6 +849,51 @@ html, body {
   min-height: 36px;
 }
 
+/* 8-bit PowerWash Wall Scrubbing Console */
+.wash-console {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #1b243c 0%, #12182b 100%);
+  border: 2px solid rgba(154, 214, 245, 0.45);
+}
+
+.wash-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.wash-screen {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 420 / 240;
+  margin: 0 auto;
+  display: block;
+  border-radius: 10px;
+  border: 2px solid rgba(244, 207, 122, 0.42);
+  background: #f7f4ec;
+  image-rendering: pixelated;
+  cursor: none;
+  touch-action: none;
+}
+
+.wash-quip {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--gold-soft);
+  min-height: 32px;
+}
+
 #dialogue-footer {
   display: flex;
   justify-content: flex-end;
