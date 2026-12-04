@@ -4,6 +4,7 @@ import {
   LION_WELCOME_DIALOGUE,
   LADYBUG_FACTS,
   MAP_EASTER_EGGS,
+  SNOW_ACTIVITIES,
   TINY_FENCE,
 } from './days.js';
 import { sound } from './audio.js';
@@ -18,6 +19,8 @@ import {
   drawPanelka,
   drawTinyRoadFence,
   drawDafoeMonument,
+  drawSnowmanSpot,
+  drawSnowAngelSpot,
   drawBuilding,
   drawPineTree,
   drawWoodenFence,
@@ -43,6 +46,8 @@ function loadState() {
     chosenTheme: 'parchment',
     metLion: false,
     climbedFence: false,
+    builtSnowman: false,
+    madeAngel: false,
     playerX: 152,
     playerY: 148,
   };
@@ -147,6 +152,7 @@ let activeMiniGameCleanup = null;
 let nearDay = null;
 let nearLion = false;
 let nearFence = false;
+let nearSnowActivity = null; // 'snowman' | 'angel' | null
 let nearEasterEgg = null;
 let fenceHop = null; // { startX, startY, endX, endY, frame, total }
 let gameStarted = false;
@@ -412,6 +418,31 @@ function startLionWelcome() {
   };
   dialogueLayer.classList.remove('hidden');
   renderDialogueStep();
+}
+
+function interactSnowActivity(kind) {
+  const cfg = SNOW_ACTIVITIES[kind];
+  if (kind === 'snowman') {
+    if (!state.builtSnowman) {
+      state.builtSnowman = true;
+      saveState();
+      sound.playStarUnlocked();
+      openSimpleMessage(null, 'anya', 'Аня', cfg.buildText, 'ЗИМНЯЯ ЗАБАВА · СНЕГОВИК ⛄');
+    } else {
+      sound.playChime();
+      openSimpleMessage(null, 'anya', 'Аня', cfg.afterText, 'СНЕГОВИК ⛄');
+    }
+  } else if (kind === 'angel') {
+    if (!state.madeAngel) {
+      state.madeAngel = true;
+      saveState();
+      sound.playStarUnlocked();
+      openSimpleMessage(null, 'anya', 'Аня', cfg.buildText, 'ЗИМНЯЯ ЗАБАВА · СНЕЖНЫЙ АНГЕЛ ❄️');
+    } else {
+      sound.playChime();
+      openSimpleMessage(null, 'anya', 'Аня', cfg.afterText, 'СНЕЖНЫЙ АНГЕЛ ❄️');
+    }
+  }
 }
 
 function startFenceDialogue() {
@@ -979,11 +1010,13 @@ function renderWorld() {
   // Extra fence near Marta & Lev snowy clearing
   drawWoodenFence(ctx, 362, 504, 5);
 
-  // Background map Easter eggs: Pigeon in puddle, Husky Panelka, Willem Dafoe Monument & Tiny Road Fence!
+  // Background map Easter eggs & interactive snow activities!
   drawPigeonPuddle(ctx, 210, 194, tick);
   drawPanelka(ctx, 384, 134, tick);
   drawTinyRoadFence(ctx, TINY_FENCE.x, TINY_FENCE.y, state.climbedFence, tick);
   drawDafoeMonument(ctx, 84, 314, tick);
+  drawSnowAngelSpot(ctx, SNOW_ACTIVITIES.angel.x, SNOW_ACTIVITIES.angel.y, state.madeAngel, tick);
+  drawSnowmanSpot(ctx, SNOW_ACTIVITIES.snowman.x, SNOW_ACTIVITIES.snowman.y, state.builtSnowman, tick);
 
   // 4. Cozy buildings along the descent
   drawBuilding(ctx, 'cinema', 308, 286, isDayUnlocked(ADVENT_DAYS[2]), tick);
@@ -1218,6 +1251,10 @@ function update() {
         } else if (player.pendingAction === 'fence') {
           player.pendingAction = null;
           startFenceDialogue();
+        } else if (player.pendingAction === 'snowman' || player.pendingAction === 'angel') {
+          const kind = player.pendingAction;
+          player.pendingAction = null;
+          interactSnowActivity(kind);
         } else if (player.pendingAction && player.pendingAction.easterEgg) {
           const egg = player.pendingAction.easterEgg;
           player.pendingAction = null;
@@ -1304,6 +1341,13 @@ function update() {
     }
   }
 
+  nearSnowActivity = null;
+  if (Math.hypot(player.x - SNOW_ACTIVITIES.snowman.x, player.y - SNOW_ACTIVITIES.snowman.y) < 34) {
+    nearSnowActivity = 'snowman';
+  } else if (Math.hypot(player.x - SNOW_ACTIVITIES.angel.x, player.y - SNOW_ACTIVITIES.angel.y) < 34) {
+    nearSnowActivity = 'angel';
+  }
+
   if (nearLion && canMove) {
     interactLabelEl.textContent = 'Поговорить с Бумажным львом';
     interactHintEl.classList.remove('hidden');
@@ -1315,6 +1359,11 @@ function update() {
     interactLabelEl.textContent = unlocked
       ? `Станция ${nearDay.day}: ${nearDay.locationName}`
       : `Станция ${nearDay.day} (откроется ${nearDay.dateLabel})`;
+    interactHintEl.classList.remove('hidden');
+  } else if (nearSnowActivity && canMove) {
+    const cfg = SNOW_ACTIVITIES[nearSnowActivity];
+    const done = nearSnowActivity === 'snowman' ? state.builtSnowman : state.madeAngel;
+    interactLabelEl.textContent = done ? cfg.labelAfter : cfg.labelBefore;
     interactHintEl.classList.remove('hidden');
   } else if (nearEasterEgg && canMove) {
     interactLabelEl.textContent = nearEasterEgg.label;
@@ -1348,6 +1397,9 @@ window.addEventListener('keydown', (e) => {
     } else if (nearDay && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startDayDialogue(nearDay);
+    } else if (nearSnowActivity && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      e.preventDefault();
+      interactSnowActivity(nearSnowActivity);
     } else if (nearEasterEgg && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       openEasterEgg(nearEasterEgg);
@@ -1412,6 +1464,22 @@ canvas.addEventListener('pointerdown', (e) => {
       player.pendingDay = null;
     }
     return;
+  }
+
+  // 2.7. Click on Snowman or Snow Angel spots
+  for (const kind of ['snowman', 'angel']) {
+    const spot = SNOW_ACTIVITIES[kind];
+    if (Math.hypot(gx - spot.x, gy - spot.y) < spot.radius) {
+      if (Math.hypot(player.x - spot.x, player.y - spot.y) < 38) {
+        interactSnowActivity(kind);
+      } else {
+        player.targetX = spot.x;
+        player.targetY = Math.min(WORLD_H - 18, spot.y + 12);
+        player.pendingAction = kind;
+        player.pendingDay = null;
+      }
+      return;
+    }
   }
 
   // 3. Click on a background Easter egg (Pigeon in puddle, Husky Panelka)
@@ -1500,6 +1568,8 @@ btnResetProgress.addEventListener('click', () => {
   state.completedDays = [];
   state.metLion = false;
   state.climbedFence = false;
+  state.builtSnowman = false;
+  state.madeAngel = false;
   player.x = 152;
   player.y = 148;
   lion.x = 206;

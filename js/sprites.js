@@ -65,6 +65,19 @@ export function drawAnyaSprite(ctx, x, y, walkFrame, dir = 1) {
   ctx.fillRect(-5, -17 + bob, 2, 4);
   ctx.fillRect(3, -17 + bob, 2, 3);
 
+  // Cute New Year Santa hat!
+  ctx.fillStyle = '#f5f7ff';
+  ctx.fillRect(-5, -21 + bob, 10, 2); // fluffy white brim
+  ctx.fillStyle = '#cf3434';
+  ctx.fillRect(-4, -24 + bob, 8, 3);
+  ctx.fillRect(-2, -26 + bob, 5, 2);
+  ctx.fillStyle = '#e84848';
+  ctx.fillRect(-3, -24 + bob, 4, 2);
+  ctx.fillStyle = '#cf3434';
+  ctx.fillRect(3, -25 + bob, 2, 2); // drooping tip
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(4, -24 + bob, 2, 2); // white pom-pom
+
   ctx.restore();
 }
 
@@ -459,6 +472,137 @@ export function drawDafoeMonument(ctx, x, y, tick) {
   ctx.restore();
 }
 
+export function drawSnowmanSpot(ctx, x, y, built, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  if (!built) {
+    // Sparkling snow pile inviting Anya to build a snowman
+    ctx.fillStyle = '#b6cae8';
+    ctx.fillRect(-10, -2, 20, 6);
+    ctx.fillStyle = '#f2f7ff';
+    ctx.fillRect(-8, -5, 16, 6);
+    ctx.fillRect(-5, -7, 10, 3);
+
+    const bob = Math.round(Math.sin(tick * 0.1) * 2);
+    ctx.fillStyle = 'rgba(10, 16, 36, 0.82)';
+    ctx.fillRect(-26, -21 + bob, 52, 9);
+    ctx.fillStyle = '#ffe8a8';
+    ctx.font = '5px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('СНЕГОВИК?', 0, -14 + bob);
+  } else {
+    // Built cozy pixel snowman!
+    ctx.fillStyle = 'rgba(20, 32, 62, 0.34)';
+    ctx.fillRect(-9, 2, 18, 4);
+
+    // Bottom snowball
+    ctx.fillStyle = '#d4e2f7';
+    ctx.fillRect(-7, -7, 14, 10);
+    ctx.fillStyle = '#f5f9ff';
+    ctx.fillRect(-6, -8, 12, 9);
+
+    // Stick arms
+    ctx.fillStyle = '#5c402d';
+    ctx.fillRect(-11, -13, 5, 1);
+    ctx.fillRect(-12, -14, 2, 1);
+    ctx.fillRect(6, -13, 5, 1);
+    ctx.fillRect(10, -14, 2, 1);
+
+    // Middle snowball + buttons
+    ctx.fillStyle = '#d4e2f7';
+    ctx.fillRect(-5, -15, 10, 8);
+    ctx.fillStyle = '#f5f9ff';
+    ctx.fillRect(-4, -15, 8, 7);
+    ctx.fillStyle = '#25283a';
+    ctx.fillRect(-1, -13, 2, 1);
+    ctx.fillRect(-1, -10, 2, 1);
+
+    // Cozy terracotta scarf
+    ctx.fillStyle = '#c85b42';
+    ctx.fillRect(-5, -16, 10, 2);
+    ctx.fillRect(2, -15, 2, 4);
+
+    // Head + eyes + carrot nose
+    ctx.fillStyle = '#f5f9ff';
+    ctx.fillRect(-4, -22, 8, 6);
+    ctx.fillStyle = '#1b1d2b';
+    ctx.fillRect(-2, -20, 1, 1);
+    ctx.fillRect(1, -20, 1, 1);
+    ctx.fillStyle = '#e87a38';
+    ctx.fillRect(0, -19, 3, 1);
+
+    // Cute tiny red bucket/hat
+    ctx.fillStyle = '#36466b';
+    ctx.fillRect(-4, -24, 8, 2);
+    ctx.fillRect(-3, -27, 6, 3);
+  }
+
+  ctx.restore();
+}
+
+export function drawSnowAngelSpot(ctx, x, y, made, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  if (!made) {
+    // Pristine sparkling snow patch inviting Anya to make a snow angel
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(-13, -7, 26, 14);
+    ctx.fillStyle = '#d5e4fa';
+    ctx.fillRect(-11, -5, 22, 10);
+
+    if (Math.floor(tick / 16) % 2 === 0) {
+      ctx.fillStyle = '#fff5b8';
+      ctx.fillRect(-7, -3, 2, 2);
+      ctx.fillRect(6, 2, 2, 2);
+    }
+
+    const bob = Math.round(Math.sin(tick * 0.1 + 1.2) * 2);
+    ctx.fillStyle = 'rgba(10, 16, 36, 0.82)';
+    ctx.fillRect(-22, -20 + bob, 44, 9);
+    ctx.fillStyle = '#ffe8a8';
+    ctx.font = '5px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('АНГЕЛ?', 0, -13 + bob);
+  } else {
+    // Pressed-in snow angel silhouette with shaded snow wings & halo!
+    // Outer raised snow rim
+    ctx.fillStyle = '#f2f7ff';
+    ctx.fillRect(-15, -9, 30, 19);
+
+    // Shaded indented wings (soft icy blue)
+    ctx.fillStyle = '#9bb4db';
+    // Left wing
+    ctx.fillRect(-13, -4, 9, 8);
+    ctx.fillRect(-11, -6, 6, 3);
+    ctx.fillRect(-10, 3, 5, 3);
+    // Right wing
+    ctx.fillRect(4, -4, 9, 8);
+    ctx.fillRect(5, -6, 6, 3);
+    ctx.fillRect(5, 3, 5, 3);
+    // Head + body/dress imprint
+    ctx.fillRect(-3, -8, 6, 5);
+    ctx.fillRect(-3, -2, 6, 6);
+    ctx.fillRect(-5, 4, 10, 5);
+
+    // Deeper inner snow shadow
+    ctx.fillStyle = '#849ec9';
+    ctx.fillRect(-11, -2, 6, 4);
+    ctx.fillRect(5, -2, 6, 4);
+    ctx.fillRect(-2, -6, 4, 2);
+    ctx.fillRect(-2, 0, 4, 6);
+
+    // Cute tiny golden pixel halo floating slightly above!
+    if (Math.floor(tick / 20) % 2 === 0) {
+      ctx.fillStyle = '#ffe599';
+      ctx.fillRect(-3, -11, 6, 1);
+    }
+  }
+
+  ctx.restore();
+}
+
 export function drawBuilding(ctx, type, x, y, lit, tick) {
   ctx.save();
   ctx.translate(x, y);
@@ -752,6 +896,22 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillStyle = '#7c4c2c';
     ctx.fillRect(18, 18, 5, 16);
     ctx.fillRect(41, 18, 5, 14);
+
+    // Cute New Year Santa hat on Anya's portrait!
+    ctx.fillStyle = '#f5f7ff';
+    ctx.fillRect(16, 11, 32, 5);
+    ctx.fillStyle = '#d9e3f5';
+    ctx.fillRect(16, 15, 32, 1);
+    ctx.fillStyle = '#c93232';
+    ctx.fillRect(19, 5, 25, 6);
+    ctx.fillRect(24, 2, 16, 4);
+    ctx.fillStyle = '#e64949';
+    ctx.fillRect(21, 6, 15, 4);
+    // Drooping tip & pom-pom on right
+    ctx.fillStyle = '#c93232';
+    ctx.fillRect(43, 6, 6, 5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(46, 10, 6, 6);
 
     // Eyebrows
     ctx.fillStyle = '#704429';
