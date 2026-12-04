@@ -9,6 +9,7 @@ import {
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
+import { mountMahjongGame } from './mahjongGame.js';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -95,13 +96,24 @@ const ladybug = {
 
 let camY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H * 0.48));
 
-// Snowflakes & chimney smoke
-const snowflakes = Array.from({ length: 76 }, () => ({
+// Wild December 4 blizzard / snowstorm particles (multi-layered wind-driven snow + wind streaks!)
+const snowflakes = Array.from({ length: 210 }, () => {
+  const depth = Math.random(); // 0 = far, 1 = close heavy flake
+  return {
+    x: Math.random() * VIEW_W,
+    y: Math.random() * VIEW_H,
+    r: depth > 0.78 ? 2 : 1,
+    vy: 0.75 + depth * 1.45,
+    vx: -(1.2 + depth * 1.8),
+    alpha: 0.45 + depth * 0.5,
+  };
+});
+
+const windStreaks = Array.from({ length: 14 }, () => ({
   x: Math.random() * VIEW_W,
   y: Math.random() * VIEW_H,
-  r: Math.random() > 0.72 ? 2 : 1,
-  vy: 0.22 + Math.random() * 0.42,
-  vx: (Math.random() - 0.5) * 0.22,
+  len: 14 + Math.random() * 24,
+  speed: 3.4 + Math.random() * 2.4,
 }));
 
 const smokePuffs = Array.from({ length: 10 }, (_, i) => ({
@@ -634,6 +646,19 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Забрать звезду на вершине ★';
     });
+  } else if (task.type === 'wardrobe_mahjong') {
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Примерочная 🧣';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountMahjongGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Забрать индульгенцию ★';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -1067,15 +1092,30 @@ function renderWorld() {
 
   ctx.restore();
 
-  // 8. Screen-space gentle falling snow & subtle winter twilight vignette
-  ctx.fillStyle = 'rgba(242, 248, 255, 0.88)';
+  // 8. Screen-space WILD BLIZZARD / ПУРГА (diagonal snowstorm + gusting wind streaks + frosty haze)
   for (const f of snowflakes) {
+    ctx.fillStyle = `rgba(242, 248, 255, ${f.alpha.toFixed(2)})`;
     ctx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
   }
 
+  // Fast diagonal blizzard wind gusts
+  ctx.strokeStyle = 'rgba(226, 240, 255, 0.18)';
+  ctx.lineWidth = 1;
+  for (const w of windStreaks) {
+    ctx.beginPath();
+    ctx.moveTo(w.x, w.y);
+    ctx.lineTo(w.x - w.len, w.y + w.len * 0.42);
+    ctx.stroke();
+  }
+
+  // Subtle frosty blizzard mist & winter twilight vignette
+  const mistPulse = 0.05 + 0.04 * Math.sin(tick * 0.03);
+  ctx.fillStyle = `rgba(215, 232, 255, ${mistPulse.toFixed(3)})`;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
   const vig = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.42, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.65);
   vig.addColorStop(0, 'rgba(8, 12, 28, 0)');
-  vig.addColorStop(1, 'rgba(8, 12, 28, 0.42)');
+  vig.addColorStop(1, 'rgba(8, 12, 28, 0.44)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 }
@@ -1084,16 +1124,26 @@ function renderWorld() {
 function update() {
   tick++;
 
-  // Snowflakes
+  // Wild blizzard snow update with gusting wind
+  const gust = Math.sin(tick * 0.025) * 0.65;
   for (const f of snowflakes) {
     f.y += f.vy;
-    f.x += f.vx + Math.sin(tick * 0.02 + f.y * 0.04) * 0.14;
+    f.x += f.vx - gust;
     if (f.y > VIEW_H) {
       f.y = -2;
       f.x = Math.random() * VIEW_W;
     }
-    if (f.x < 0) f.x = VIEW_W;
-    if (f.x > VIEW_W) f.x = 0;
+    if (f.x < -4) f.x = VIEW_W + 2;
+    if (f.x > VIEW_W + 4) f.x = -2;
+  }
+
+  for (const w of windStreaks) {
+    w.x -= w.speed + Math.abs(gust);
+    w.y += w.speed * 0.42;
+    if (w.x < -40 || w.y > VIEW_H + 20) {
+      w.x = Math.random() * (VIEW_W + 80);
+      w.y = -15 - Math.random() * 40;
+    }
   }
 
   // Chimney smoke

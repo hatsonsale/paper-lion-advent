@@ -674,6 +674,120 @@ html, body {
   background: rgba(244, 207, 122, 0.28);
 }
 
+/* Cozy 2-layer Wardrobe Mahjong */
+.mj-console {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #1b223b 0%, #111629 100%);
+  border: 2px solid rgba(244, 207, 122, 0.42);
+}
+
+.mj-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  color: var(--gold);
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.mj-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mj-shuffle-btn {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(244, 207, 122, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold-soft);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mj-shuffle-btn:hover {
+  border-color: var(--gold);
+  background: rgba(244, 207, 122, 0.16);
+}
+
+.mj-board {
+  position: relative;
+  width: 316px;
+  height: 218px;
+  margin: 0 auto;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 45%, rgba(45, 58, 96, 0.65) 0%, rgba(16, 22, 42, 0.85) 100%);
+  border: 1px solid rgba(244, 207, 122, 0.2);
+}
+
+.mj-tile {
+  position: absolute;
+  width: 66px;
+  height: 58px;
+  border-radius: 9px;
+  border: 1px solid #d4c4a1;
+  background: linear-gradient(180deg, #fffaf0 0%, #f2e5cb 100%);
+  box-shadow: 3px 4px 0 #8a7352, 0 6px 12px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  color: #2c221b;
+}
+
+.mj-tile.z-1 {
+  z-index: 5;
+  box-shadow: 4px 6px 0 #7a6142, 0 10px 18px rgba(0, 0, 0, 0.58);
+}
+
+.mj-tile.free:hover {
+  transform: translateY(-2px);
+  border-color: #c8643c;
+  box-shadow: 3px 6px 0 #8a7352, 0 0 14px rgba(244, 207, 122, 0.55);
+}
+
+.mj-tile.selected {
+  transform: translateY(-3px);
+  border: 2px solid #d95b38;
+  background: linear-gradient(180deg, #fff5dc 0%, #ffe0a8 100%);
+  box-shadow: 3px 6px 0 #a14328, 0 0 18px rgba(244, 207, 122, 0.85);
+}
+
+.mj-tile.blocked {
+  filter: brightness(0.66) saturate(0.7);
+  cursor: not-allowed;
+}
+
+.mj-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.mj-name {
+  font-size: 9px;
+  font-weight: 600;
+  color: #4a3a2e;
+}
+
+.mj-quip {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--gold-soft);
+  min-height: 34px;
+}
+
 #dialogue-footer {
   display: flex;
   justify-content: flex-end;
