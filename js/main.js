@@ -12,6 +12,7 @@ import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
 import { mountMahjongGame } from './mahjongGame.js';
 import { mountWallWashGame } from './wallWashGame.js';
+import { mountCinemaQuizGame } from './cinemaQuizGame.js';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -707,6 +708,24 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Забрать звезду чистоты ★';
     });
+  } else if (task.type === 'cinema_quiz') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Кинотеатр «Сноб» 🎬';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountCinemaQuizGame(
+      dialogueInteractiveEl,
+      () => {
+        activeDialogue.taskDone = true;
+        btnNextDialogue.classList.remove('hidden');
+        btnNextDialogue.textContent = 'Забрать билет киносноба ★';
+      },
+      (src, title, fact) => openLightbox(src, title, fact)
+    );
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
