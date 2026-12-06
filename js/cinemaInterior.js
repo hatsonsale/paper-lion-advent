@@ -309,21 +309,86 @@ function drawLobbyRoom(ctx, scene, tick) {
     ctx.fillText('ПОПКОРН!', 98, 20 + bob);
   }
 
-  // 3. CENTER: 3 Glowing Framed Movie Posters on wall!
-  const posters = [
-    { x: 204, bg: '#263859', fg: '#f4cf7a' },
-    { x: 236, bg: '#59232e', fg: '#ffe0a3' },
-    { x: 268, bg: '#1e423e', fg: '#a5e8b8' },
-  ];
-  for (const p of posters) {
-    ctx.fillStyle = '#d4a657';
-    ctx.fillRect(p.x - 2, 42, 24, 34);
-    ctx.fillStyle = p.bg;
-    ctx.fillRect(p.x, 44, 20, 30);
-    ctx.fillStyle = p.fg;
-    ctx.fillRect(p.x + 4, 50, 12, 12);
-    ctx.fillRect(p.x + 3, 66, 14, 3);
+  // 3. CENTER: 3 Recognizable Iconic Pixel Movie Posters (Jaws, Grand Budapest Hotel, The Matrix)!
+  // Poster 1: JAWS (x=196, y=38, 26x38)
+  ctx.fillStyle = '#d4a657';
+  ctx.fillRect(194, 36, 30, 42);
+  ctx.fillStyle = '#d9e8f5'; // bright sky strip
+  ctx.fillRect(196, 38, 26, 9);
+  ctx.fillStyle = '#d9322c'; // iconic red JAWS title bar
+  ctx.fillRect(199, 40, 20, 4);
+  ctx.fillStyle = '#1b4978'; // deep ocean blue
+  ctx.fillRect(196, 47, 26, 29);
+  ctx.fillStyle = '#133457';
+  ctx.fillRect(196, 58, 26, 18);
+  // Tiny swimmer silhouette on surface
+  ctx.fillStyle = '#f2c8b0';
+  ctx.fillRect(206, 46, 6, 2);
+  // Iconic huge shark nose & red jaws rising from below!
+  ctx.fillStyle = '#6f849c';
+  ctx.fillRect(201, 62, 16, 14);
+  ctx.fillRect(203, 57, 12, 6);
+  ctx.fillRect(206, 53, 6, 4);
+  ctx.fillStyle = '#e8edf2'; // white belly
+  ctx.fillRect(204, 64, 10, 12);
+  ctx.fillStyle = '#c42b2b'; // open jaws
+  ctx.fillRect(204, 59, 10, 4);
+  ctx.fillStyle = '#ffffff'; // tiny teeth
+  ctx.fillRect(205, 59, 1, 1);
+  ctx.fillRect(208, 59, 1, 1);
+  ctx.fillRect(211, 59, 1, 1);
+
+  // Poster 2: THE GRAND BUDAPEST HOTEL (x=234, y=38, 26x38)
+  ctx.fillStyle = '#d4a657';
+  ctx.fillRect(232, 36, 30, 42);
+  ctx.fillStyle = '#a8cce8'; // pastel sky
+  ctx.fillRect(234, 38, 26, 14);
+  ctx.fillStyle = '#f2f7fc'; // snowy mountains
+  ctx.fillRect(234, 48, 26, 8);
+  ctx.fillStyle = '#f7d972'; // yellow title bar at top
+  ctx.fillRect(237, 40, 20, 3);
+  // Iconic symmetrical pink hotel facade + purple domes!
+  ctx.fillStyle = '#5c416e'; // purple mansard roof & spires
+  ctx.fillRect(237, 53, 20, 4);
+  ctx.fillRect(245, 49, 4, 4);
+  ctx.fillStyle = '#e896a8'; // signature Wes Anderson pink facade
+  ctx.fillRect(236, 57, 22, 19);
+  ctx.fillStyle = '#c94c5c'; // red awning & center entrance
+  ctx.fillRect(243, 68, 8, 8);
+  // Symmetrical tiny hotel windows
+  ctx.fillStyle = '#fff3cf';
+  for (const wx of [238, 242, 246, 250, 254]) {
+    ctx.fillRect(wx, 59, 2, 3);
+    ctx.fillRect(wx, 64, 2, 3);
   }
+
+  // Poster 3: THE MATRIX (x=272, y=38, 26x38)
+  ctx.fillStyle = '#d4a657';
+  ctx.fillRect(270, 36, 30, 42);
+  ctx.fillStyle = '#070f0a'; // pitch black matrix backdrop
+  ctx.fillRect(272, 38, 26, 38);
+  // Glowing vertical green digital rain code streaks!
+  const rainCols = [274, 277, 281, 285, 289, 293, 296];
+  for (let i = 0; i < rainCols.length; i++) {
+    const rx = rainCols[i];
+    const drop = (Math.floor(tick / 10) + i * 5) % 24;
+    ctx.fillStyle = '#1b6e35';
+    ctx.fillRect(rx, 40, 1, 32);
+    ctx.fillStyle = '#47e878';
+    ctx.fillRect(rx, 40 + drop, 1, 5);
+    ctx.fillStyle = '#c4ffd6';
+    ctx.fillRect(rx, 45 + drop, 1, 2);
+  }
+  // Neo silhouette in dark trenchcoat + sunglasses
+  ctx.fillStyle = '#0d1410';
+  ctx.fillRect(281, 56, 8, 20);
+  ctx.fillStyle = '#d4d9cf';
+  ctx.fillRect(283, 50, 4, 5);
+  ctx.fillStyle = '#050806';
+  ctx.fillRect(283, 52, 4, 1); // sunglasses
+  // Green MATRIX title bar
+  ctx.fillStyle = '#5ef289';
+  ctx.fillRect(276, 41, 18, 2);
 
   // 4. RIGHT: Grand Velvet Doors to "ЗАЛ №1"
   ctx.fillStyle = '#d4a657';
