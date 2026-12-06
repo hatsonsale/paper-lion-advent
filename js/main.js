@@ -14,6 +14,16 @@ import { mountMahjongGame } from './mahjongGame.js';
 import { mountWallWashGame } from './wallWashGame.js';
 import { mountCinemaQuizGame } from './cinemaQuizGame.js';
 import {
+  createCinemaScene,
+  enterCinemaLobby,
+  enterCinemaHall,
+  updateCinemaScene,
+  renderCinemaScene,
+  handleCinemaClick,
+  CINEMA_POPCORN,
+  CINEMA_DRINKS,
+} from './cinemaInterior.js';
+import {
   drawAnyaSprite,
   drawPaperLionSprite,
   drawLadybugSprite,
@@ -158,6 +168,7 @@ let nearSnowActivity = null; // 'snowman' | 'angel' | null
 let nearEasterEgg = null;
 let fenceHop = null; // { startX, startY, endX, endY, frame, total }
 let gameStarted = false;
+const cinemaScene = createCinemaScene();
 
 // Typewriter state
 let typewriterFull = '';
@@ -367,6 +378,20 @@ function startDayDialogue(dayObj) {
     return;
   }
 
+  // Station 6 (6 декабря) enters the walkable interior of Кинотеатр «Сноб»!
+  if (dayObj.day === 6 && !cinemaScene.active) {
+    sound.playChime();
+    enterCinemaLobby(cinemaScene);
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'Добро пожаловать в Кинотеатр «Сноб»! Сначала подойди к стойке кинобара слева за попкорном и напитком, а потом заходи в двери «ЗАЛ №1» справа!',
+      'КИНОТЕАТР «СНОБ» · ФОЙЕ'
+    );
+    return;
+  }
+
   sound.playChime();
   activeDialogue = {
     dayObj,
@@ -444,6 +469,157 @@ function interactSnowActivity(kind) {
       sound.playChime();
       openSimpleMessage(null, 'anya', 'Аня', cfg.afterText, 'СНЕЖНЫЙ АНГЕЛ ❄️');
     }
+  }
+}
+
+function openCinemaBarDialogue() {
+  sound.playChime();
+  activeDialogue = {
+    dayObj: null,
+    phase: 'cinema_bar',
+    barStep: 'popcorn',
+  };
+  dialogueLayer.classList.remove('hidden');
+  renderCinemaBarStep();
+}
+
+function renderCinemaBarStep() {
+  if (!activeDialogue || activeDialogue.phase !== 'cinema_bar') return;
+  dialogueInteractiveEl.innerHTML = '';
+  btnNextDialogue.classList.add('hidden');
+  drawPortrait(portraitCanvas, 'anya');
+
+  if (activeDialogue.barStep === 'popcorn') {
+    dialogueDayTagEl.textContent = 'КИНОБАР · ПОПКОРН';
+    speakerNameEl.textContent = 'Аня у бара 🍿';
+    dialogueTextEl.textContent = 'Что возьмём похрустеть на сеанс?';
+    CINEMA_POPCORN.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = p.label;
+      btn.addEventListener('click', () => {
+        cinemaScene.popcorn = p;
+        sound.playChime();
+        activeDialogue.barStep = 'drink';
+        renderCinemaBarStep();
+      });
+      dialogueInteractiveEl.appendChild(btn);
+    });
+  } else {
+    dialogueDayTagEl.textContent = 'КИНОБАР · НАПИТОК';
+    speakerNameEl.textContent = 'Аня у бара 🥤';
+    dialogueTextEl.textContent = `Отлично, берём с ${cinemaScene.popcorn.note}! А что попить?`;
+    CINEMA_DRINKS.forEach((d) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = d.label;
+      btn.addEventListener('click', () => {
+        cinemaScene.drink = d;
+        sound.playChime();
+        closeDialogue();
+        openSimpleMessage(
+          null,
+          'lion',
+          'Бумажный лев',
+          `Идеальный набор: с ${cinemaScene.popcorn.note} и ${cinemaScene.drink.note}! Пошли к дверям «ЗАЛ №1» справа — сеанс вот-вот начнётся!`,
+          'КИНОБАР · ГОТОВО'
+        );
+      });
+      dialogueInteractiveEl.appendChild(btn);
+    });
+  }
+}
+
+function startCinemaScreeningFromHall() {
+  const day6 = ADVENT_DAYS.find((d) => d.day === 6);
+  if (!day6) return;
+  activeDialogue = {
+    dayObj: day6,
+    phase: 'task',
+    step: 0,
+    taskDone: false,
+  };
+  dialogueLayer.classList.remove('hidden');
+  renderDialogueStep();
+}
+
+function handleCinemaHotspot(id) {
+  if (id === 'bar') {
+    openCinemaBarDialogue();
+  } else if (id === 'posters') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'На афишах — только элитная программа: «Маньяк», «Одиссея» Нолана, «Увидеть всё» от A24… и, конечно, «Сумерки» в синем цветокоре!',
+      'АФИШИ КИНОТЕАТРА'
+    );
+  } else if (id === 'hall_door') {
+    if (!cinemaScene.popcorn || !cinemaScene.drink) {
+      sound.playWrong();
+      openSimpleMessage(
+        null,
+        'lion',
+        'Бумажный лев',
+        'Стой-стой! А попкорн и напиток?! Сначала подойди к стойке кинобара слева — без них в зал не пускают!',
+        'КИНОТЕАТР «СНОБ»'
+      );
+      return;
+    }
+    sound.playChime();
+    enterCinemaHall(cinemaScene);
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'Ого, почти аншлаг! Вон в среднем ряду осталось ровно 3 свободных кресла — для тебя, меня и Бумажного льва. Пошли садиться!',
+      'ЗАЛ №1'
+    );
+  } else if (id === 'exit') {
+    sound.playChime();
+    cinemaScene.active = false;
+  } else if (id === 'back_lobby') {
+    sound.playChime();
+    enterCinemaLobby(cinemaScene);
+  } else if (id === 'sweaty') {
+    sound.playWrong();
+    openSimpleMessage(
+      null,
+      'anya',
+      'Аня',
+      'Фух… от этого мужика реально за три метра пахнет потом! Ну конечно, свободные места остались строго рядом с ним.',
+      'ЗАЛ №1 · СОСЕД'
+    );
+  } else if (id === 'seats') {
+    cinemaScene.seated = true;
+    sound.playChime();
+    activeDialogue = {
+      dayObj: null,
+      phase: 'cinema_seated',
+      step: 0,
+    };
+    dialogueLayer.classList.remove('hidden');
+    dialogueDayTagEl.textContent = 'ЗАЛ №1 · СВЕТ ГАСНЕТ';
+    dialogueInteractiveEl.innerHTML = '';
+    btnNextDialogue.classList.add('hidden');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Аня';
+    startTypewriter(
+      `Мы с Никитой и Львом уселись с ${cinemaScene.popcorn.note} и ${cinemaScene.drink.note}… и прямо слева от меня сидит ТОТ САМЫЙ мужик, от которого мощно пахнет потом. Классика похода в кино! Ладно, свет гаснет — смотрим 7 кадров!`
+    );
+    const goBtn = document.createElement('button');
+    goBtn.type = 'button';
+    goBtn.className = 'btn-primary';
+    goBtn.style.alignSelf = 'flex-start';
+    goBtn.textContent = '🎬 Начать сеанс (7 кадров)';
+    goBtn.addEventListener('click', () => {
+      closeDialogue();
+      startCinemaScreeningFromHall();
+    });
+    dialogueInteractiveEl.appendChild(goBtn);
   }
 }
 
@@ -724,7 +900,8 @@ function renderTask(dayObj) {
         btnNextDialogue.classList.remove('hidden');
         btnNextDialogue.textContent = 'Забрать билет киносноба ★';
       },
-      (src, title, fact) => openLightbox(src, title, fact)
+      (src, title, fact) => openLightbox(src, title, fact),
+      { skipPreShow: true }
     );
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
@@ -877,6 +1054,10 @@ function advanceDialogue() {
     } else {
       completeDay(dayObj);
       closeDialogue();
+      if (dayObj.day === 6 && cinemaScene.active) {
+        cinemaScene.active = false;
+        cinemaScene.seated = false;
+      }
     }
   }
 }
@@ -915,8 +1096,12 @@ function drawPathSegment(x1, y1, x2, y2, width = 18) {
   ctx.restore();
 }
 
-// World rendering (with smooth vertical camera)
+// World rendering (with smooth vertical camera, or indoor Cinema Snob scene!)
 function renderWorld() {
+  if (cinemaScene.active) {
+    renderCinemaScene(ctx, cinemaScene, tick);
+    return;
+  }
   ctx.imageSmoothingEnabled = false;
   ctx.save();
   ctx.translate(0, -Math.round(camY));
@@ -1040,9 +1225,6 @@ function renderWorld() {
   drawSnowBench(ctx, 206, 126);
   drawSignpost(ctx, 274, 142);
 
-  // Extra fence near Marta & Lev snowy clearing
-  drawWoodenFence(ctx, 362, 504, 5);
-
   // Background map Easter eggs & interactive snow activities!
   drawPigeonPuddle(ctx, 210, 194, tick);
   drawPanelka(ctx, 384, 134, tick);
@@ -1051,10 +1233,10 @@ function renderWorld() {
   drawSnowAngelSpot(ctx, SNOW_ACTIVITIES.angel.x, SNOW_ACTIVITIES.angel.y, state.madeAngel, tick);
   drawSnowmanSpot(ctx, SNOW_ACTIVITIES.snowman.x, SNOW_ACTIVITIES.snowman.y, state.builtSnowman, tick);
 
-  // 4. Cozy buildings along the descent
-  drawBuilding(ctx, 'cinema', 308, 286, isDayUnlocked(ADVENT_DAYS[2]), tick);
+  // 4. Cozy buildings along the descent (Cinema Snob stands right at Station 6!)
   drawBuilding(ctx, 'editorial', 362, 342, isDayUnlocked(ADVENT_DAYS[3]), tick);
   drawBuilding(ctx, 'bookshop', 56, 402, isDayUnlocked(ADVENT_DAYS[4]), tick);
+  drawBuilding(ctx, 'cinema', 356, 464, isDayUnlocked(ADVENT_DAYS[5]), tick);
   drawBuilding(ctx, 'coffee', 88, 524, isDayUnlocked(ADVENT_DAYS[6]), tick);
   drawBuilding(
     ctx,
@@ -1193,6 +1375,24 @@ function renderWorld() {
 function update() {
   tick++;
 
+  const canMove =
+    gameStarted &&
+    !fenceHop &&
+    !activeDialogue &&
+    albumModal.classList.contains('hidden') &&
+    siteModal.classList.contains('hidden');
+
+  if (cinemaScene.active) {
+    updateCinemaScene(cinemaScene, keys, canMove, tick, handleCinemaHotspot);
+    if (cinemaScene.nearSpot && canMove) {
+      interactLabelEl.textContent = cinemaScene.nearSpot.label;
+      interactHintEl.classList.remove('hidden');
+    } else {
+      interactHintEl.classList.add('hidden');
+    }
+    return;
+  }
+
   // Wild blizzard snow update with gusting wind
   const gust = Math.sin(tick * 0.025) * 0.65;
   for (const f of snowflakes) {
@@ -1247,13 +1447,6 @@ function update() {
       );
     }
   }
-
-  const canMove =
-    gameStarted &&
-    !fenceHop &&
-    !activeDialogue &&
-    albumModal.classList.contains('hidden') &&
-    siteModal.classList.contains('hidden');
 
   if (canMove) {
     let dx = 0;
@@ -1421,6 +1614,11 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         advanceDialogue();
       }
+    } else if (cinemaScene.active && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      if (cinemaScene.nearSpot) {
+        e.preventDefault();
+        handleCinemaHotspot(cinemaScene.nearSpot.id);
+      }
     } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startLionWelcome();
@@ -1464,7 +1662,15 @@ canvas.addEventListener('pointerdown', (e) => {
   const offsetY = rect.top + (rect.height - drawH) / 2;
 
   const gx = (e.clientX - offsetX) / scale;
-  const gy = (e.clientY - offsetY) / scale + camY;
+  const gyScreen = (e.clientY - offsetY) / scale;
+  if (cinemaScene.active) {
+    if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
+      handleCinemaClick(cinemaScene, gx, gyScreen, handleCinemaHotspot);
+    }
+    return;
+  }
+
+  const gy = gyScreen + camY;
   if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
 
   // 1. Click on companion Ladybug (after Day 1 is done) -> stops background music, plays riff + funny fact!

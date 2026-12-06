@@ -123,6 +123,58 @@ export function drawPaperLionSprite(ctx, x, y, tick) {
   ctx.restore();
 }
 
+export function drawNikitaSprite(ctx, x, y, walkFrame, dir = 1) {
+  const px = Math.round(x);
+  const py = Math.round(y);
+  const bob = walkFrame % 2 === 1 ? -1 : 0;
+
+  ctx.save();
+  ctx.translate(px, py);
+
+  // Soft shadow
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.36)';
+  ctx.fillRect(-5, 2, 10, 3);
+
+  // Sneakers/boots
+  ctx.fillStyle = '#252630';
+  const leftStep = walkFrame === 1 ? -1 : 0;
+  const rightStep = walkFrame === 3 ? -1 : 0;
+  ctx.fillRect(-3, 0 + leftStep, 2, 3);
+  ctx.fillRect(1, 0 + rightStep, 2, 3);
+
+  // Cozy light-grey hoodie (matching Nikita's photo!)
+  ctx.fillStyle = '#9aa1ad';
+  ctx.fillRect(-5, -9 + bob, 10, 10);
+  ctx.fillStyle = '#c8cdd6';
+  ctx.fillRect(-4, -8 + bob, 8, 8);
+  // Hood collar & tiny drawstrings
+  ctx.fillStyle = '#d8dde6';
+  ctx.fillRect(-4, -10 + bob, 8, 2);
+  ctx.fillStyle = '#8b929e';
+  ctx.fillRect(-2, -8 + bob, 1, 4);
+  ctx.fillRect(1, -8 + bob, 1, 4);
+
+  // Face
+  ctx.fillStyle = '#f2cfb8';
+  ctx.fillRect(-4, -17 + bob, 8, 7);
+
+  // Eyes & subtle mustache
+  ctx.fillStyle = '#2d2420';
+  const eyeShift = dir > 0 ? 1 : 0;
+  ctx.fillRect(-3 + eyeShift, -15 + bob, 1, 2);
+  ctx.fillRect(1 + eyeShift, -15 + bob, 1, 2);
+  ctx.fillStyle = '#8c6b4e';
+  ctx.fillRect(-2, -12 + bob, 4, 1);
+
+  // Short sandy-blonde hair
+  ctx.fillStyle = '#b89468';
+  ctx.fillRect(-4, -20 + bob, 8, 3);
+  ctx.fillStyle = '#d4b285';
+  ctx.fillRect(-3, -20 + bob, 5, 2);
+
+  ctx.restore();
+}
+
 export function drawLadybugSprite(ctx, x, y, tick, singing = true) {
   const px = Math.round(x);
   const py = Math.round(y);

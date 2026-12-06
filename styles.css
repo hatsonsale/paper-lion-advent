@@ -1055,6 +1055,84 @@ html, body {
   50% { box-shadow: 0 0 16px rgba(164, 198, 76, 0.65); }
 }
 
+/* First-person POV cinema hall frame around the screen */
+.cinema-pov-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 28px 0;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 240, 200, 0.14) 0%, #07060d 72%);
+  border: 1px solid rgba(244, 207, 122, 0.22);
+  overflow: hidden;
+}
+
+.cinema-curtain-l,
+.cinema-curtain-r {
+  position: absolute;
+  top: 0;
+  bottom: 34px;
+  width: 24px;
+  background: repeating-linear-gradient(90deg, #4f121e 0px, #6e1a2a 6px, #3b0c16 12px);
+  pointer-events: none;
+}
+
+.cinema-curtain-l { left: 0; }
+.cinema-curtain-r { right: 0; }
+
+.cinema-pov-chatter {
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 18, 34, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: #cbd2e6;
+  text-align: center;
+}
+
+.cinema-foreground-row {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 12px 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  background: linear-gradient(180deg, rgba(7, 6, 13, 0) 0%, #05050a 45%);
+}
+
+.fg-seat {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 28px;
+  border-radius: 12px 12px 0 0;
+  background: #14121f;
+  border-top: 2px solid #2b1a26;
+  font-size: 15px;
+  filter: brightness(0.42);
+}
+
+.fg-seat.fg-sweaty {
+  filter: brightness(0.85);
+  border-top-color: #9ec95c;
+  font-size: 13px;
+}
+
+.fg-phone-glow {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 8px;
+  border-radius: 2px;
+  background: #9ce6ff;
+  box-shadow: 0 0 10px #9ce6ff;
+}
+
 #dialogue-footer {
   display: flex;
   justify-content: flex-end;

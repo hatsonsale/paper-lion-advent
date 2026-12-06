@@ -129,7 +129,18 @@ const ROUNDS = [
   },
 ];
 
-export function mountCinemaQuizGame(container, onWin, onOpenLightbox) {
+const HALL_AMBIENT_CHATTER = [
+  '🍿 *хрум-хрум-хрум* — кто-то в ряду сзади яростно чавкает попкорном…',
+  '📱 *шёпот из зала:* «Эй, убавь яркость на телефоне, слепит же!»',
+  '🥵💨 *сосед слева тяжело вздыхает и поправляет пуховик…*',
+  '🗣️ *сзади:* «О, я знаю этого актёра! Ну, он ещё в том фильме играл…»',
+  '🥤 *ПШШШ!* — кто-то открыл банку газировки ровно в самый тихий момент.',
+  '🦁 *Бумажный лев (шёпотом):* «Ань, ты видела этот свет в кадре? Чистый сноб-восторг!»',
+  '💬 *Никита (шёпотом):* «Дай пару штучек попкорна… обещаю не хрустеть!»',
+  '👟 *тук-тук* — кто-то сзади случайно задел твоё кресло ногой и замер.',
+];
+
+export function mountCinemaQuizGame(container, onWin, onOpenLightbox, opts = {}) {
   container.innerHTML = '';
 
   const shell = document.createElement('div');
@@ -248,16 +259,30 @@ export function mountCinemaQuizGame(container, onWin, onOpenLightbox) {
     });
   }
 
-  // Stage 4: 7-round 8-bit cinema frame quiz
+  // Stage 4: 7-round 8-bit cinema frame quiz — FIRST-PERSON POV from Anya's seat!
+  let chatterTimer = null;
+
   function renderQuizShell() {
     shell.innerHTML = `
       <div class="cinema-top">
-        <span>🎬 КИНОТЕАТР «СНОБ» · СЕАНС</span>
+        <span>🎬 ВИД ИЗ КРЕСЛА АНИ · ЗАЛ №1</span>
         <span id="cinema-progress">Кадр 1 / ${ROUNDS.length}</span>
       </div>
-      <div class="cinema-frame-wrap">
-        <img id="cinema-img" class="cinema-img" src="" alt="8-битный кадр" title="Нажми, чтобы рассмотреть крупнее" />
-        <span class="cinema-zoom-hint">🔍 Увеличить</span>
+      <div class="cinema-pov-stage">
+        <div class="cinema-curtain-l"></div>
+        <div class="cinema-frame-wrap">
+          <img id="cinema-img" class="cinema-img" src="" alt="8-битный кадр" title="Нажми, чтобы рассмотреть крупнее" />
+          <span class="cinema-zoom-hint">🔍 Увеличить</span>
+        </div>
+        <div class="cinema-curtain-r"></div>
+        <div class="cinema-pov-chatter" id="cinema-chatter">🍿 *хрум-хрум* — свет погас, в зале кто-то уже чавкает…</div>
+        <div class="cinema-foreground-row" aria-hidden="true">
+          <span class="fg-seat fg-sweaty" title="Тот самый сосед слева">🥵💨</span>
+          <span class="fg-seat">👤</span>
+          <span class="fg-seat fg-phone">👤<i class="fg-phone-glow"></i></span>
+          <span class="fg-seat">👤</span>
+          <span class="fg-seat">👤</span>
+        </div>
       </div>
       <div class="cinema-hint" id="cinema-hint"></div>
       <div class="cinema-options" id="cinema-options"></div>
@@ -270,15 +295,26 @@ export function mountCinemaQuizGame(container, onWin, onOpenLightbox) {
     const progressEl = shell.querySelector('#cinema-progress');
     const imgEl = shell.querySelector('#cinema-img');
     const hintEl = shell.querySelector('#cinema-hint');
+    const chatterEl = shell.querySelector('#cinema-chatter');
     const optionsEl = shell.querySelector('#cinema-options');
     const feedbackEl = shell.querySelector('#cinema-feedback');
     const nextBtn = shell.querySelector('#cinema-next');
+
+    let chatterIdx = 0;
+    function cycleChatter() {
+      chatterEl.textContent = HALL_AMBIENT_CHATTER[chatterIdx % HALL_AMBIENT_CHATTER.length];
+      chatterIdx++;
+    }
+    cycleChatter();
+    if (chatterTimer) clearInterval(chatterTimer);
+    chatterTimer = window.setInterval(cycleChatter, 4200);
 
     function renderRound() {
       const r = ROUNDS[idx];
       progressEl.textContent = `Кадр ${idx + 1} / ${ROUNDS.length}`;
       imgEl.src = r.image;
       hintEl.textContent = r.criticHint;
+      cycleChatter();
       feedbackEl.classList.add('hidden');
       feedbackEl.textContent = '';
       nextBtn.classList.add('hidden');
@@ -327,6 +363,15 @@ export function mountCinemaQuizGame(container, onWin, onOpenLightbox) {
     renderRound();
   }
 
-  renderPopcornStage();
-  return () => {};
+  if (opts.skipPreShow) {
+    renderQuizShell();
+  } else {
+    renderPopcornStage();
+  }
+  return () => {
+    if (chatterTimer) {
+      clearInterval(chatterTimer);
+      chatterTimer = null;
+    }
+  };
 }
