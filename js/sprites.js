@@ -655,6 +655,69 @@ export function drawSnowAngelSpot(ctx, x, y, made, tick) {
   ctx.restore();
 }
 
+export function drawGrandpaStove(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Warm flickering fire glow on snow around the potbelly stove
+  const pulse = 0.25 + 0.08 * Math.sin(tick * 0.16);
+  const glow = ctx.createRadialGradient(-8, -4, 2, -8, -4, 22);
+  glow.addColorStop(0, `rgba(255, 168, 72, ${pulse.toFixed(2)})`);
+  glow.addColorStop(1, 'rgba(255, 168, 72, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(-8, -4, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Scattered envelopes/letters in the snow
+  const letters = [[-2, 7], [6, 9], [13, 6], [17, 10], [2, 11]];
+  for (const [lx, ly] of letters) {
+    ctx.fillStyle = '#e8e2d5';
+    ctx.fillRect(lx, ly, 5, 4);
+    ctx.fillStyle = '#a89f8f';
+    ctx.fillRect(lx + 1, ly + 1, 3, 1);
+  }
+
+  // Cast-iron potbelly stove (буржуйка) + tall chimney pipe on left
+  ctx.fillStyle = '#242733';
+  ctx.fillRect(-17, -24, 3, 18); // tall pipe
+  ctx.fillRect(-15, -8, 4, 2);   // elbow into stove
+  ctx.fillStyle = '#313645';
+  ctx.fillRect(-13, -12, 10, 14);
+  ctx.fillStyle = '#1f222e';
+  ctx.fillRect(-14, 2, 2, 3);    // legs
+  ctx.fillRect(-4, 2, 2, 3);
+  // Warm flickering orange fire slit in stove
+  ctx.fillStyle = Math.floor(tick / 8) % 2 === 0 ? '#ff9d3b' : '#ffd266';
+  ctx.fillRect(-10, -4, 4, 3);
+
+  // Wooden bench on right
+  ctx.fillStyle = '#5c4232';
+  ctx.fillRect(4, 1, 14, 3);
+  ctx.fillRect(5, 4, 2, 4);
+  ctx.fillRect(15, 4, 2, 4);
+
+  // Sitting bearded grandpa warming himself by the stove!
+  ctx.fillStyle = '#333640';
+  ctx.fillRect(6, -8, 8, 9);   // dark coat torso
+  ctx.fillRect(2, -1, 7, 4);   // seated legs
+  ctx.fillRect(1, 3, 4, 2);    // boots
+  // White shirt front
+  ctx.fillStyle = '#ece6da';
+  ctx.fillRect(6, -7, 2, 5);
+  // Head + iconic white beard + side hair
+  ctx.fillStyle = '#f0ccb4';
+  ctx.fillRect(5, -15, 7, 6);
+  ctx.fillStyle = '#e6e8f0';
+  ctx.fillRect(4, -10, 6, 4);  // beard!
+  ctx.fillRect(10, -14, 3, 3); // grey hair tuft
+  // Tiny eye looking at the stove
+  ctx.fillStyle = '#22222b';
+  ctx.fillRect(6, -13, 1, 1);
+
+  ctx.restore();
+}
+
 export function drawBuilding(ctx, type, x, y, lit, tick) {
   ctx.save();
   ctx.translate(x, y);

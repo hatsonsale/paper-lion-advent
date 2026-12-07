@@ -41,6 +41,7 @@ import {
   drawDafoeMonument,
   drawSnowmanSpot,
   drawSnowAngelSpot,
+  drawGrandpaStove,
   drawBuilding,
   drawPineTree,
   drawWoodenFence,
@@ -1318,6 +1319,7 @@ function renderWorld() {
   drawDafoeMonument(ctx, 84, 314, tick);
   drawSnowAngelSpot(ctx, SNOW_ACTIVITIES.angel.x, SNOW_ACTIVITIES.angel.y, state.madeAngel, tick);
   drawSnowmanSpot(ctx, SNOW_ACTIVITIES.snowman.x, SNOW_ACTIVITIES.snowman.y, state.builtSnowman, tick);
+  drawGrandpaStove(ctx, 248, 556, tick);
 
   // 4. Cozy buildings along the descent (Cinema at Station 6, Bookshop right at Station 7!)
   drawBuilding(ctx, 'editorial', 362, 342, isDayUnlocked(ADVENT_DAYS[3]), tick);

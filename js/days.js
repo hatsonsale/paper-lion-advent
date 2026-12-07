@@ -79,6 +79,20 @@ export const MAP_EASTER_EGGS = [
     fullImage: 'assets/dafoe-full.jpg',
     imageCaption: 'Монумент Уиллему Дефо (нажми, чтобы рассмотреть)',
   },
+  {
+    id: 'grandpa',
+    label: 'Подойти к деду у печки 🔥',
+    x: 248,
+    y: 556,
+    radius: 30,
+    speaker: 'anya',
+    name: 'Аня',
+    tag: 'ПАСХАЛКА НА ДОРОГЕ',
+    text: 'бля надеюсь это не кузнецова',
+    image: 'assets/grandpa-stove-8bit.png',
+    fullImage: 'assets/grandpa-stove-full.jpg',
+    imageCaption: 'Дед у буржуйки (нажми, чтобы рассмотреть)',
+  },
 ];
 
 // Интерактивные зимние забавы на карте (снеговик и снежный ангел — сохраняются навсегда!)
