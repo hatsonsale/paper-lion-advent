@@ -29,6 +29,8 @@ import {
   updateBookshopScene,
   renderBookshopScene,
   handleBookshopClick,
+  BOOKSHOP_BOOKS,
+  getCarriedWeight,
 } from './bookshopInterior.js';
 import { mountBookshopPuzzle } from './bookshopPuzzle.js';
 import {
@@ -410,7 +412,7 @@ function startDayDialogue(dayObj) {
       null,
       'lion',
       'Бумажный лев',
-      'Добро пожаловать в мою книжную лавку! Тут пахнет хорошей бумагой, а книжных башен на полу почти столько же, сколько у тебя дома. Осмотрись — а главный сюрприз ждёт на столе в центре!',
+      'Добро пожаловать в мою книжную лавку! Тут почти столько же книг, сколько у тебя дома. Походи по полкам и набери себе столько книжек, сколько сможешь унести в руках (минимум 2!), а потом принеси стопку на стол в центре!',
       'КНИЖНАЯ ЛАВКА «БУМАЖНЫЙ ЛЕВ»'
     );
     return;
@@ -648,25 +650,24 @@ function handleCinemaHotspot(id) {
 }
 
 function handleBookshopHotspot(id) {
-  if (id === 'towers') {
+  if (id === 'exit') {
     sound.playChime();
-    openSimpleMessage(
-      null,
-      'colleague',
-      'Никита',
-      'Ань, подожди… мы точно в книжной лавке, а не у тебя дома?! Эти гигантские башни из книг до потолка выглядят подозрительно знакомо! (Ладно-ладно, знаю: это «вертикальное хранение» и ВСЕ их обязательно надо прочитать!)',
-      'БАШНИ ИЗ КНИГ 📚'
-    );
-  } else if (id === 'shelf') {
-    sound.playChime();
-    openSimpleMessage(
-      null,
-      'lion',
-      'Бумажный лев',
-      'Полка редкой детской иллюстрации! Ни одного дешёвого глянца — только бумага, тушь, ризография и безупречный вкус в духе @paper_lion.',
-      'ПОЛКА ИЛЛЮСТРАЦИИ 🎨'
-    );
-  } else if (id === 'table') {
+    bookshopScene.active = false;
+    return;
+  }
+
+  if (id === 'table') {
+    if (bookshopScene.carriedBooks.length < 2 && !isDayCompleted(7)) {
+      sound.playWrong();
+      openSimpleMessage(
+        null,
+        'lion',
+        'Бумажный лев',
+        'Подожди, ты правда уйдёшь из книжной лавки почти с пустыми руками?! Походи по полкам с табличкой «КНИГА!» и набери хотя бы 2 книжки, которые сможешь унести!',
+        'КНИЖНАЯ ЛАВКА'
+      );
+      return;
+    }
     const day7 = ADVENT_DAYS.find((d) => d.day === 7);
     if (!day7) return;
     sound.playChime();
@@ -678,9 +679,41 @@ function handleBookshopHotspot(id) {
     };
     dialogueLayer.classList.remove('hidden');
     renderDialogueStep();
-  } else if (id === 'exit') {
+    return;
+  }
+
+  // Picking up one of the 5 tempting books!
+  const book = BOOKSHOP_BOOKS.find((b) => b.id === id);
+  if (book) {
+    const already = bookshopScene.carriedBooks.some((cb) => cb.id === book.id);
+    if (already) {
+      sound.playChime();
+      openSimpleMessage(null, 'anya', 'Аня', book.alreadyText, 'В ТВОИХ РУКАХ 📚');
+      return;
+    }
+    bookshopScene.carriedBooks.push(book);
+    const totalW = getCarriedWeight(bookshopScene).toFixed(1);
+    const count = bookshopScene.carriedBooks.length;
     sound.playChime();
-    bookshopScene.active = false;
+
+    let extra = '';
+    if (count === 3) {
+      extra = `\n\nНикита: «Ань, у тебя в руках уже ${totalW} кг! Ты уверена, что донесёшь?»`;
+    } else if (count === 4) {
+      extra = `\n\nАня: «Руки уже отваливаются (${totalW} кг!!), но я их не брошу! Никита, подержи хоть две… ладно, сама донесу!»`;
+    } else if (count === 5) {
+      extra = `\n\nБумажный лев: «ВСЕ 5 КНИГ (${totalW} кг)!! Ты официально чемпион по уносу книжек! Скорее тащи эту башню на стол в центре, пока не рухнула!»`;
+    } else if (count === 2) {
+      extra = `\n\n(В руках уже ${totalW} кг — можешь набрать ещё или уже нести стопку на стол в центре!)`;
+    }
+
+    openSimpleMessage(
+      null,
+      'anya',
+      'Аня',
+      `${book.takeText}${extra}`,
+      `КНИГА ${count} / ${BOOKSHOP_BOOKS.length} · ${totalW} КГ`
+    );
   }
 }
 
