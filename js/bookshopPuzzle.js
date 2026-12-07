@@ -1,7 +1,10 @@
-// Cozy 3x3 Swap Puzzle of the 8-bit Paper Lion storybook cover + stealth website theme picker!
+// Challenging 5x5 (25 pieces) Swap Puzzle of the 8-bit Paper Lion storybook cover + stealth website theme picker!
 // Used at Station 7 (7 декабря — Книжная лавка «Бумажный лев»)
 
 import { sound } from './audio.js';
+
+const GRID_SIZE = 5; // 5x5 = 25 pieces!
+const TOTAL_PIECES = GRID_SIZE * GRID_SIZE;
 
 const THEME_OPTIONS = [
   {
@@ -22,14 +25,13 @@ const THEME_OPTIONS = [
 ];
 
 function createShuffledOrder() {
-  const arr = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-  // Fisher-Yates shuffle, ensuring it's not already solved
+  const arr = Array.from({ length: TOTAL_PIECES }, (_, i) => i);
   do {
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
-  } while (arr.every((v, i) => v === i));
+  } while (arr.filter((v, i) => v === i).length > 3);
   return arr;
 }
 
@@ -40,11 +42,17 @@ export function mountBookshopPuzzle(container, imageSrc, onChooseTheme, onWin) {
   shell.className = 'puzzle-console';
   shell.innerHTML = `
     <div class="puzzle-top">
-      <span>🦁 СТОЛ РЕСТАВРАТОРА · ОБЛОЖКА «БУМАЖНОГО ЛЬВА»</span>
-      <span id="puzzle-status">Собрано: 0 / 9</span>
+      <span>🦁 СТОЛ РЕСТАВРАТОРА · ПАЗЛ 5×5</span>
+      <div class="mj-top-right">
+        <span id="puzzle-status">На месте: 0 / ${TOTAL_PIECES}</span>
+        <button type="button" class="mj-shuffle-btn" id="puzzle-peek">👁️ Подсмотреть</button>
+      </div>
     </div>
-    <div class="puzzle-grid" id="puzzle-grid"></div>
-    <div class="puzzle-quip" id="puzzle-quip">Кликай по двум кусочкам, чтобы поменять их местами и собрать 8-битную обложку!</div>
+    <div class="puzzle-stage">
+      <div class="puzzle-grid puzzle-grid-5" id="puzzle-grid"></div>
+      <img class="puzzle-peek-img hidden" id="puzzle-peek-img" src="${imageSrc}" alt="Оригинал обложки" />
+    </div>
+    <div class="puzzle-quip" id="puzzle-quip">Кликай по двум кусочкам, чтобы поменять их местами и собрать 8-битную обложку (зелёная рамка = кусочек на своём месте).</div>
     <div class="puzzle-theme-wrap hidden" id="puzzle-theme-wrap"></div>
   `;
   container.appendChild(shell);
@@ -53,10 +61,13 @@ export function mountBookshopPuzzle(container, imageSrc, onChooseTheme, onWin) {
   const statusEl = shell.querySelector('#puzzle-status');
   const quipEl = shell.querySelector('#puzzle-quip');
   const themeWrap = shell.querySelector('#puzzle-theme-wrap');
+  const peekBtn = shell.querySelector('#puzzle-peek');
+  const peekImg = shell.querySelector('#puzzle-peek-img');
 
   const order = createShuffledOrder();
   let selectedPos = null;
   let solved = false;
+  let peeking = false;
 
   function countCorrect() {
     return order.filter((val, idx) => val === idx).length;
@@ -65,7 +76,9 @@ export function mountBookshopPuzzle(container, imageSrc, onChooseTheme, onWin) {
   function renderGrid() {
     gridEl.innerHTML = '';
     const correct = countCorrect();
-    statusEl.textContent = solved ? '✨ Обложка собрана!' : `На своих местах: ${correct} / 9`;
+    statusEl.textContent = solved ? '✨ Обложка собрана!' : `На месте: ${correct} / ${TOTAL_PIECES}`;
+
+    const pctStep = 100 / (GRID_SIZE - 1);
 
     order.forEach((pieceIdx, pos) => {
       const btn = document.createElement('button');
@@ -73,32 +86,34 @@ export function mountBookshopPuzzle(container, imageSrc, onChooseTheme, onWin) {
       const isRight = pieceIdx === pos;
       btn.className = `puzzle-piece${selectedPos === pos ? ' selected' : ''}${isRight && !solved ? ' placed' : ''}${solved ? ' done' : ''}`;
 
-      const col = pieceIdx % 3;
-      const row = Math.floor(pieceIdx / 3);
+      const col = pieceIdx % GRID_SIZE;
+      const row = Math.floor(pieceIdx / GRID_SIZE);
       btn.style.backgroundImage = `url("${imageSrc}")`;
-      btn.style.backgroundSize = '300% 300%';
-      btn.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+      btn.style.backgroundSize = `${GRID_SIZE * 100}% ${GRID_SIZE * 100}%`;
+      btn.style.backgroundPosition = `${col * pctStep}% ${row * pctStep}%`;
 
       btn.addEventListener('click', () => {
         if (solved) return;
         if (selectedPos === null) {
           selectedPos = pos;
           sound.ensureContext();
-          sound.playPianoNote(659.25, 0.1, 0.05);
+          sound.playPianoNote(659.25, 0.08, 0.045);
           renderGrid();
         } else if (selectedPos === pos) {
           selectedPos = null;
           renderGrid();
         } else {
-          // Swap two pieces
           [order[selectedPos], order[pos]] = [order[pos], order[selectedPos]];
           selectedPos = null;
           sound.playChime();
 
           if (order.every((v, i) => v === i)) {
             solved = true;
+            peeking = false;
+            peekImg.classList.add('hidden');
+            peekBtn.classList.add('hidden');
             sound.playStarUnlocked();
-            quipEl.textContent = '✨ Красота! Бумажный лев снова на своей горе книг! А теперь выбери настроение витрины (спойлер: это пригодится для финала!):';
+            quipEl.textContent = '✨ Красота! Все 25 кусочков на месте! А теперь выбери настроение витрины (спойлер: это пригодится для финала!):';
             renderGrid();
             showThemePicker();
           } else {
@@ -135,6 +150,12 @@ export function mountBookshopPuzzle(container, imageSrc, onChooseTheme, onWin) {
     });
     themeWrap.appendChild(feedback);
   }
+
+  peekBtn.addEventListener('click', () => {
+    peeking = !peeking;
+    peekImg.classList.toggle('hidden', !peeking);
+    peekBtn.textContent = peeking ? '🙈 Скрыть' : '👁️ Подсмотреть';
+  });
 
   renderGrid();
   return () => {};
