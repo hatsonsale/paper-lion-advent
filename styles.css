@@ -1133,6 +1133,87 @@ html, body {
   box-shadow: 0 0 10px #9ce6ff;
 }
 
+/* Bookshop 3x3 Paper Lion Cover Puzzle */
+.puzzle-console {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #2b1d17 0%, #171110 100%);
+  border: 2px solid rgba(244, 207, 122, 0.48);
+}
+
+.puzzle-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.puzzle-grid {
+  width: 288px;
+  height: 288px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #120c0a;
+  border: 2px solid rgba(244, 207, 122, 0.35);
+}
+
+.puzzle-piece {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  cursor: pointer;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.puzzle-piece:hover {
+  transform: scale(0.97);
+  border-color: var(--gold);
+}
+
+.puzzle-piece.selected {
+  transform: scale(0.93);
+  border: 2px solid #ff9d5c;
+  box-shadow: 0 0 14px rgba(255, 157, 92, 0.85);
+}
+
+.puzzle-piece.placed {
+  border-color: rgba(143, 209, 158, 0.65);
+}
+
+.puzzle-piece.done {
+  border-color: transparent;
+  cursor: default;
+}
+
+.puzzle-quip {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gold-soft);
+}
+
+.puzzle-theme-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
 #dialogue-footer {
   display: flex;
   justify-content: flex-end;

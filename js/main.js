@@ -24,6 +24,14 @@ import {
   CINEMA_DRINKS,
 } from './cinemaInterior.js';
 import {
+  createBookshopScene,
+  enterBookshop,
+  updateBookshopScene,
+  renderBookshopScene,
+  handleBookshopClick,
+} from './bookshopInterior.js';
+import { mountBookshopPuzzle } from './bookshopPuzzle.js';
+import {
   drawAnyaSprite,
   drawPaperLionSprite,
   drawLadybugSprite,
@@ -169,6 +177,7 @@ let nearEasterEgg = null;
 let fenceHop = null; // { startX, startY, endX, endY, frame, total }
 let gameStarted = false;
 const cinemaScene = createCinemaScene();
+const bookshopScene = createBookshopScene();
 
 // Typewriter state
 let typewriterFull = '';
@@ -388,6 +397,20 @@ function startDayDialogue(dayObj) {
       'Никита',
       'Добро пожаловать в Кинотеатр «Сноб»! Сначала подойди к стойке кинобара слева за попкорном и напитком, а потом заходи в двери «ЗАЛ №1» справа!',
       'КИНОТЕАТР «СНОБ» · ФОЙЕ'
+    );
+    return;
+  }
+
+  // Station 7 (7 декабря) enters the walkable Книжная лавка «Бумажный лев»!
+  if (dayObj.day === 7 && !bookshopScene.active) {
+    sound.playChime();
+    enterBookshop(bookshopScene);
+    openSimpleMessage(
+      null,
+      'lion',
+      'Бумажный лев',
+      'Добро пожаловать в мою книжную лавку! Тут пахнет хорошей бумагой, а книжных башен на полу почти столько же, сколько у тебя дома. Осмотрись — а главный сюрприз ждёт на столе в центре!',
+      'КНИЖНАЯ ЛАВКА «БУМАЖНЫЙ ЛЕВ»'
     );
     return;
   }
@@ -620,6 +643,43 @@ function handleCinemaHotspot(id) {
       startCinemaScreeningFromHall();
     });
     dialogueInteractiveEl.appendChild(goBtn);
+  }
+}
+
+function handleBookshopHotspot(id) {
+  if (id === 'towers') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'Ань, подожди… мы точно в книжной лавке, а не у тебя дома?! Эти гигантские башни из книг до потолка выглядят подозрительно знакомо! (Ладно-ладно, знаю: это «вертикальное хранение» и ВСЕ их обязательно надо прочитать!)',
+      'БАШНИ ИЗ КНИГ 📚'
+    );
+  } else if (id === 'shelf') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'lion',
+      'Бумажный лев',
+      'Полка редкой детской иллюстрации! Ни одного дешёвого глянца — только бумага, тушь, ризография и безупречный вкус в духе @paper_lion.',
+      'ПОЛКА ИЛЛЮСТРАЦИИ 🎨'
+    );
+  } else if (id === 'table') {
+    const day7 = ADVENT_DAYS.find((d) => d.day === 7);
+    if (!day7) return;
+    sound.playChime();
+    activeDialogue = {
+      dayObj: day7,
+      phase: 'task',
+      step: 0,
+      taskDone: false,
+    };
+    dialogueLayer.classList.remove('hidden');
+    renderDialogueStep();
+  } else if (id === 'exit') {
+    sound.playChime();
+    bookshopScene.active = false;
   }
 }
 
@@ -903,6 +963,25 @@ function renderTask(dayObj) {
       (src, title, fact) => openLightbox(src, title, fact),
       { skipPreShow: true }
     );
+  } else if (task.type === 'bookshop_puzzle') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'lion');
+    speakerNameEl.textContent = 'Бумажный лев 🧩';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountBookshopPuzzle(
+      dialogueInteractiveEl,
+      task.image,
+      (theme) => applySiteTheme(theme),
+      () => {
+        activeDialogue.taskDone = true;
+        btnNextDialogue.classList.remove('hidden');
+        btnNextDialogue.textContent = 'Забрать звезду и сохранить стиль ★';
+      }
+    );
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -1058,6 +1137,9 @@ function advanceDialogue() {
         cinemaScene.active = false;
         cinemaScene.seated = false;
       }
+      if (dayObj.day === 7 && bookshopScene.active) {
+        bookshopScene.active = false;
+      }
     }
   }
 }
@@ -1096,10 +1178,14 @@ function drawPathSegment(x1, y1, x2, y2, width = 18) {
   ctx.restore();
 }
 
-// World rendering (with smooth vertical camera, or indoor Cinema Snob scene!)
+// World rendering (with smooth vertical camera, or indoor Cinema / Bookshop scene!)
 function renderWorld() {
   if (cinemaScene.active) {
     renderCinemaScene(ctx, cinemaScene, tick);
+    return;
+  }
+  if (bookshopScene.active) {
+    renderBookshopScene(ctx, bookshopScene, tick, isDayCompleted(7));
     return;
   }
   ctx.imageSmoothingEnabled = false;
@@ -1233,11 +1319,11 @@ function renderWorld() {
   drawSnowAngelSpot(ctx, SNOW_ACTIVITIES.angel.x, SNOW_ACTIVITIES.angel.y, state.madeAngel, tick);
   drawSnowmanSpot(ctx, SNOW_ACTIVITIES.snowman.x, SNOW_ACTIVITIES.snowman.y, state.builtSnowman, tick);
 
-  // 4. Cozy buildings along the descent (Cinema Snob stands right at Station 6!)
+  // 4. Cozy buildings along the descent (Cinema at Station 6, Bookshop right at Station 7!)
   drawBuilding(ctx, 'editorial', 362, 342, isDayUnlocked(ADVENT_DAYS[3]), tick);
-  drawBuilding(ctx, 'bookshop', 56, 402, isDayUnlocked(ADVENT_DAYS[4]), tick);
+  drawBuilding(ctx, 'coffee', 56, 402, isDayUnlocked(ADVENT_DAYS[4]), tick);
   drawBuilding(ctx, 'cinema', 356, 464, isDayUnlocked(ADVENT_DAYS[5]), tick);
-  drawBuilding(ctx, 'coffee', 88, 524, isDayUnlocked(ADVENT_DAYS[6]), tick);
+  drawBuilding(ctx, 'bookshop', 64, 524, isDayUnlocked(ADVENT_DAYS[6]), tick);
   drawBuilding(
     ctx,
     'lighthouse',
@@ -1386,6 +1472,17 @@ function update() {
     updateCinemaScene(cinemaScene, keys, canMove, tick, handleCinemaHotspot);
     if (cinemaScene.nearSpot && canMove) {
       interactLabelEl.textContent = cinemaScene.nearSpot.label;
+      interactHintEl.classList.remove('hidden');
+    } else {
+      interactHintEl.classList.add('hidden');
+    }
+    return;
+  }
+
+  if (bookshopScene.active) {
+    updateBookshopScene(bookshopScene, keys, canMove, tick, handleBookshopHotspot);
+    if (bookshopScene.nearSpot && canMove) {
+      interactLabelEl.textContent = bookshopScene.nearSpot.label;
       interactHintEl.classList.remove('hidden');
     } else {
       interactHintEl.classList.add('hidden');
@@ -1619,6 +1716,11 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         handleCinemaHotspot(cinemaScene.nearSpot.id);
       }
+    } else if (bookshopScene.active && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      if (bookshopScene.nearSpot) {
+        e.preventDefault();
+        handleBookshopHotspot(bookshopScene.nearSpot.id);
+      }
     } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startLionWelcome();
@@ -1666,6 +1768,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (cinemaScene.active) {
     if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
       handleCinemaClick(cinemaScene, gx, gyScreen, handleCinemaHotspot);
+    }
+    return;
+  }
+  if (bookshopScene.active) {
+    if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
+      handleBookshopClick(bookshopScene, gx, gyScreen, handleBookshopHotspot);
     }
     return;
   }
