@@ -718,6 +718,171 @@ export function drawGrandpaStove(ctx, x, y, tick) {
   ctx.restore();
 }
 
+// ---------- FESTIVE NEW YEAR DECORATIONS & LIVING WINTER ANIMATIONS ----------
+
+export function drawFestiveTree(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Warm holiday glow around tree
+  const glow = ctx.createRadialGradient(0, -14, 2, 0, -14, 22);
+  glow.addColorStop(0, 'rgba(255, 224, 130, 0.28)');
+  glow.addColorStop(1, 'rgba(255, 224, 130, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, -14, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Base pine tree
+  drawPineTree(ctx, 0, 0);
+
+  // Twinkling colorful fairy lights on the boughs!
+  const lights = [
+    [-5, -5, '#ff595e'], [3, -4, '#ffca3a'], [-2, -10, '#8ac926'],
+    [4, -10, '#4cc9f0'], [-3, -16, '#ffca3a'], [2, -15, '#ff595e'],
+  ];
+  for (let i = 0; i < lights.length; i++) {
+    const [lx, ly, col] = lights[i];
+    const on = (Math.floor(tick / 14) + i) % 3 !== 0;
+    ctx.fillStyle = on ? col : '#2a3d38';
+    ctx.fillRect(lx, ly, 2, 2);
+  }
+
+  // Glowing golden star on top!
+  const starPulse = Math.floor(tick / 16) % 2 === 0;
+  ctx.fillStyle = starPulse ? '#fff6bd' : '#f4cf7a';
+  ctx.fillRect(-1, -28, 3, 3);
+  ctx.fillRect(0, -29, 1, 5);
+  ctx.fillRect(-2, -27, 5, 1);
+
+  ctx.restore();
+}
+
+export function drawStringLights(ctx, x1, y1, x2, y2, tick) {
+  ctx.save();
+  // Dark sagging wire
+  ctx.strokeStyle = 'rgba(24, 30, 48, 0.72)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2 + 10;
+  ctx.quadraticCurveTo(mx, my, x2, y2);
+  ctx.stroke();
+
+  // Twinkling warm & festive bulbs along the curve
+  const colors = ['#ffe082', '#ff7b7b', '#8ce99a', '#80d8ff'];
+  const count = 9;
+  for (let i = 1; i < count; i++) {
+    const t = i / count;
+    const bx = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * mx + t * t * x2;
+    const by = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * my + t * t * y2;
+    const bright = (Math.floor(tick / 16) + i) % 2 === 0;
+    const col = colors[i % colors.length];
+    if (bright) {
+      ctx.fillStyle = 'rgba(255, 232, 160, 0.35)';
+      ctx.fillRect(Math.round(bx - 2), Math.round(by - 1), 5, 5);
+    }
+    ctx.fillStyle = bright ? col : '#786e5c';
+    ctx.fillRect(Math.round(bx), Math.round(by), 2, 2);
+  }
+  ctx.restore();
+}
+
+export function drawSnowballKids(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Cycle: 0..49 kid A throws right; 50..99 kid B throws left
+  const phase = tick % 100;
+  const aThrow = phase < 12 ? -1 : 0;
+  const bThrow = phase >= 50 && phase < 62 ? -1 : 0;
+
+  // Kid 1 (left, red jacket & beanie)
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.3)';
+  ctx.fillRect(-26, 2, 8, 2);
+  ctx.fillStyle = '#c84646';
+  ctx.fillRect(-25, -6, 6, 7);
+  ctx.fillStyle = '#f2cfb8';
+  ctx.fillRect(-24, -10, 4, 4);
+  ctx.fillStyle = '#4c8bc4'; // blue beanie
+  ctx.fillRect(-25, -12, 6, 2);
+  ctx.fillStyle = '#c84646';
+  ctx.fillRect(-19, -5 + aThrow, 3, 2); // arm
+
+  // Kid 2 (right, teal jacket & yellow beanie)
+  ctx.fillStyle = 'rgba(18, 28, 56, 0.3)';
+  ctx.fillRect(18, 2, 8, 2);
+  ctx.fillStyle = '#387a6b';
+  ctx.fillRect(19, -6, 6, 7);
+  ctx.fillStyle = '#f2cfb8';
+  ctx.fillRect(20, -10, 4, 4);
+  ctx.fillStyle = '#f2c14e'; // yellow beanie
+  ctx.fillRect(19, -12, 6, 2);
+  ctx.fillStyle = '#387a6b';
+  ctx.fillRect(16, -5 + bThrow, 3, 2); // arm
+
+  // Arcing snowball flying back and forth!
+  if (phase < 46) {
+    const t = phase / 45;
+    const sx = -18 + t * 36;
+    const sy = -7 - Math.sin(t * Math.PI) * 14;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+  } else if (phase >= 50 && phase < 96) {
+    const t = (phase - 50) / 45;
+    const sx = 18 - t * 36;
+    const sy = -7 - Math.sin(t * Math.PI) * 14;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+  } else {
+    // Tiny snow impact puff!
+    const puffX = phase < 50 ? 18 : -18;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.fillRect(puffX - 2, -9, 2, 2);
+    ctx.fillRect(puffX + 2, -11, 2, 2);
+    ctx.fillRect(puffX, -6, 2, 2);
+  }
+
+  ctx.restore();
+}
+
+export function drawSledder(ctx, baseX, baseY, tick) {
+  // Smooth looping sled ride from right to left across a snowy meadow!
+  const cycle = (tick % 260) / 260;
+  const x = Math.round(baseX + 74 - cycle * 148);
+  const y = Math.round(baseY + Math.sin(cycle * Math.PI) * 8);
+  const scarfWave = Math.floor(tick / 8) % 2;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Snow spray behind sled runners
+  ctx.fillStyle = 'rgba(240, 248, 255, 0.85)';
+  ctx.fillRect(9, 1, 2, 2);
+  ctx.fillRect(13, -1 + scarfWave, 2, 2);
+  ctx.fillRect(16, 2, 1, 1);
+
+  // Wooden sled with curved runners
+  ctx.fillStyle = '#5c3c28';
+  ctx.fillRect(-9, 1, 18, 2);
+  ctx.fillStyle = '#8c5e3c';
+  ctx.fillRect(-7, -1, 14, 2);
+  ctx.fillRect(-10, -1, 2, 2); // curved front tip
+
+  // Bundled-up rider leaning forward with trailing red scarf!
+  ctx.fillStyle = '#48609c';
+  ctx.fillRect(-4, -7, 8, 6);
+  ctx.fillStyle = '#f2cfb8';
+  ctx.fillRect(-4, -11, 5, 4);
+  ctx.fillStyle = '#e04f4f'; // red hat + trailing scarf
+  ctx.fillRect(-5, -13, 6, 2);
+  ctx.fillRect(3, -8 + scarfWave, 6, 2);
+  ctx.fillRect(8, -9 + (1 - scarfWave), 3, 2);
+
+  ctx.restore();
+}
+
 export function drawBuilding(ctx, type, x, y, lit, tick) {
   ctx.save();
   ctx.translate(x, y);

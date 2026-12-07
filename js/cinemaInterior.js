@@ -6,6 +6,8 @@ import {
   drawAnyaSprite,
   drawNikitaSprite,
   drawPaperLionSprite,
+  drawFestiveTree,
+  drawStringLights,
 } from './sprites.js';
 
 export const CINEMA_POPCORN = [
@@ -413,6 +415,12 @@ function drawLobbyRoom(ctx, scene, tick) {
   ctx.fillStyle = '#d4a657';
   ctx.fillRect(336, 108, 3, 18);
   ctx.fillRect(424, 108, 3, 18);
+
+  // Festive New Year garlands & decorated Christmas tree in the Cinema Lobby!
+  drawStringLights(ctx, 16, 18, 190, 20, tick);
+  drawStringLights(ctx, 190, 20, 346, 20, tick + 10);
+  drawStringLights(ctx, 346, 20, 464, 18, tick + 20);
+  drawFestiveTree(ctx, 446, 126, tick);
 
   // Exit doormat at bottom center
   ctx.fillStyle = '#2d1a26';

@@ -7,6 +7,8 @@ import {
   drawAnyaSprite,
   drawNikitaSprite,
   drawPaperLionSprite,
+  drawFestiveTree,
+  drawStringLights,
 } from './sprites.js';
 
 export const BOOKSHOP_BOOKS = [
@@ -351,6 +353,13 @@ export function renderBookshopScene(ctx, scene, tick, isDay7Done) {
     ctx.arc(lx, 44, 54, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Festive New Year fairy lights & glowing corner Christmas tree inside the Bookshop!
+  drawStringLights(ctx, 18, 18, 186, 22, tick);
+  drawStringLights(ctx, 186, 22, 296, 22, tick + 12);
+  drawStringLights(ctx, 296, 22, 462, 18, tick + 24);
+  drawFestiveTree(ctx, 170, 118, tick);
+  drawFestiveTree(ctx, 314, 118, tick + 18);
 
   // 3. Towering stacks of books on the floor (left & right!)
   drawBookStack(ctx, 64, 186, 13);

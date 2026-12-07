@@ -44,6 +44,10 @@ import {
   drawSnowmanSpot,
   drawSnowAngelSpot,
   drawGrandpaStove,
+  drawFestiveTree,
+  drawStringLights,
+  drawSnowballKids,
+  drawSledder,
   drawBuilding,
   drawPineTree,
   drawWoodenFence,
@@ -1376,10 +1380,32 @@ function renderWorld() {
     ctx.fillRect(Math.round(p.x - r / 2), Math.round(p.y - r / 2), Math.round(r), Math.round(r));
   }
 
-  // 5. Layered pine trees
+  // 5. Layered pine trees + glowing festive Christmas trees!
   for (const t of trees) {
     drawPineTree(ctx, t.x, t.y);
   }
+  const festiveTrees = [
+    { x: 112, y: 138 },
+    { x: 320, y: 156 },
+    { x: 76, y: 242 },
+    { x: 396, y: 318 },
+    { x: 196, y: 454 },
+    { x: 422, y: 548 },
+  ];
+  for (const ft of festiveTrees) {
+    drawFestiveTree(ctx, ft.x, ft.y, tick);
+  }
+
+  // Festive glowing string lights draped over the snowy road!
+  drawStringLights(ctx, 134, 128, 286, 132, tick);
+  drawStringLights(ctx, 128, 212, 264, 224, tick);
+  drawStringLights(ctx, 140, 354, 336, 366, tick);
+  drawStringLights(ctx, 134, 494, 344, 504, tick);
+
+  // Living winter scenes: kids throwing snowballs & someone riding a sled!
+  drawSnowballKids(ctx, 368, 238, tick);
+  drawSnowballKids(ctx, 108, 496, tick + 42);
+  drawSledder(ctx, 348, 464, tick);
 
   // 6. Station Lanterns (top to bottom)
   for (const d of ADVENT_DAYS) {
