@@ -35,6 +35,13 @@ import {
 import { mountBookshopPuzzle } from './bookshopPuzzle.js';
 import { mountElfRpgBattle } from './elfRpgBattle.js';
 import {
+  createElvenScene,
+  enterElvenRealm,
+  updateElvenScene,
+  renderElvenScene,
+  handleElvenClick,
+} from './elvenRealm.js';
+import {
   drawAnyaSprite,
   drawPaperLionSprite,
   drawLadybugSprite,
@@ -99,7 +106,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const VIEW_W = 480;
 const VIEW_H = 270;
-const WORLD_H = 680;
+const WORLD_H = 1050;
 
 const player = {
   x: state.playerX || 152,
@@ -170,7 +177,10 @@ const trees = [
   { x: 34, y: 462 }, { x: 266, y: 454 }, { x: 438, y: 460 },
   { x: 46, y: 534 }, { x: 246, y: 524 }, { x: 448, y: 538 },
   { x: 32, y: 606 }, { x: 264, y: 602 }, { x: 452, y: 616 },
-  { x: 86, y: 646 }, { x: 214, y: 652 },
+  { x: 86, y: 646 }, { x: 214, y: 668 }, { x: 432, y: 694 },
+  { x: 48, y: 744 }, { x: 266, y: 742 }, { x: 448, y: 778 },
+  { x: 42, y: 836 }, { x: 244, y: 848 }, { x: 442, y: 892 },
+  { x: 54, y: 944 }, { x: 256, y: 960 }, { x: 88, y: 1012 },
 ];
 
 const keys = {};
@@ -186,6 +196,7 @@ let fenceHop = null; // { startX, startY, endX, endY, frame, total }
 let gameStarted = false;
 const cinemaScene = createCinemaScene();
 const bookshopScene = createBookshopScene();
+const elvenScene = createElvenScene();
 
 // Typewriter state
 let typewriterFull = '';
@@ -419,6 +430,20 @@ function startDayDialogue(dayObj) {
       'Бумажный лев',
       'Добро пожаловать в мою книжную лавку! Тут почти столько же книг, сколько у тебя дома. Походи по полкам и набери себе столько книжек, сколько сможешь унести в руках (минимум 2!), а потом принеси стопку на стол в центре!',
       'КНИЖНАЯ ЛАВКА «БУМАЖНЫЙ ЛЕВ»'
+    );
+    return;
+  }
+
+  // Station 8 (8 декабря) teleports into the Heroes of Might & Magic III Elven Realm!
+  if (dayObj.day === 8 && !elvenScene.active) {
+    sound.playChime();
+    enterElvenRealm(elvenScene);
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'Ого, портал перенёс нас прямо в Эльфийское королевство в духе «Героев Меча и Магии III»! Все вокруг стали эльфами — вон даже Марта и Лев на полянке! Осмотри сундук, обелиск, поговори с детьми — а у ворот замка справа ждёт Тёмный Лорд Дедлайнов!',
+      'ЭЛЬФИЙСКОЕ КОРОЛЕВСТВО · ОПЛОТ'
     );
     return;
   }
@@ -719,6 +744,88 @@ function handleBookshopHotspot(id) {
       `${book.takeText}${extra}`,
       `КНИГА ${count} / ${BOOKSHOP_BOOKS.length} · ${totalW} КГ`
     );
+  }
+}
+
+function handleElvenHotspot(id) {
+  if (id === 'portal') {
+    sound.playChime();
+    elvenScene.active = false;
+    return;
+  }
+  if (id === 'kids') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'anya',
+      'Марта и Лев (Эльфы!)',
+      '«Мам, смотри, мы тоже эльфы!! Марта уже чуть не пролила волшебное какао на эльфийский замок, а Лев нашёл легендарный деревянный меч +10 к хаосу!»\n\nАня: «Даже в Героях Меча и Магии вы неисправимы… но такие классные!»',
+      'ЭЛЬФЫ МАРТА И ЛЕВ 🧝‍♀️🧝‍♂️'
+    );
+    return;
+  }
+  if (id === 'obelisk') {
+    sound.playChime();
+    elvenScene.obeliskVisited = true;
+    openSimpleMessage(
+      null,
+      'lion',
+      'Бумажный лев',
+      'Ты прикоснулась к Обелиску Мудрости! Получено эльфийское благословение: +2 к Вкусу, +5 к защите от плохих текстов и +100 к бодрости!',
+      'ОБЕЛИСК МУДРОСТИ 💎'
+    );
+    return;
+  }
+  if (id === 'chest') {
+    if (elvenScene.chestOpened) {
+      sound.playChime();
+      openSimpleMessage(null, 'lion', 'Бумажный лев', 'Сундук уже пуст — сокровища надёжно припрятаны!', 'СУНДУК HoMM3');
+      return;
+    }
+    sound.playChime();
+    activeDialogue = {
+      dayObj: null,
+      phase: 'elven_chest',
+    };
+    dialogueLayer.classList.remove('hidden');
+    dialogueDayTagEl.textContent = 'СУНДУК С СОКРОВИЩАМИ (HoMM3)';
+    dialogueInteractiveEl.innerHTML = '';
+    btnNextDialogue.classList.add('hidden');
+    drawPortrait(portraitCanvas, 'lion');
+    speakerNameEl.textContent = 'Сундук HoMM3 💰';
+    dialogueTextEl.textContent = 'Классический выбор из «Героев Меча и Магии III»! Что заберёшь из сундука?';
+
+    const opts = [
+      { label: '💰 +1000 Золота (на новые книги и кофе!)', msg: 'Мудрый выбор! +1000 золота в копилку на редкие книжки и вкусный кофе!' },
+      { label: '✨ +500 Опыта (к снобизму и уровню Эльфийки!)', msg: 'Опыт получен! Эльфийский снобизм вышел на новый уровень!' },
+    ];
+    opts.forEach((o) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = o.label;
+      btn.addEventListener('click', () => {
+        elvenScene.chestOpened = true;
+        sound.playStarUnlocked();
+        closeDialogue();
+        openSimpleMessage(null, 'lion', 'Бумажный лев', o.msg, 'СОКРОВИЩЕ ПОЛУЧЕНО!');
+      });
+      dialogueInteractiveEl.appendChild(btn);
+    });
+    return;
+  }
+  if (id === 'boss') {
+    const day8 = ADVENT_DAYS.find((d) => d.day === 8);
+    if (!day8) return;
+    sound.playChime();
+    activeDialogue = {
+      dayObj: day8,
+      phase: 'task',
+      step: 0,
+      taskDone: false,
+    };
+    dialogueLayer.classList.remove('hidden');
+    renderDialogueStep();
   }
 }
 
@@ -1193,6 +1300,9 @@ function advanceDialogue() {
       if (dayObj.day === 7 && bookshopScene.active) {
         bookshopScene.active = false;
       }
+      if (dayObj.day === 8 && elvenScene.active) {
+        elvenScene.active = false;
+      }
     }
   }
 }
@@ -1239,6 +1349,10 @@ function renderWorld() {
   }
   if (bookshopScene.active) {
     renderBookshopScene(ctx, bookshopScene, tick, isDayCompleted(7));
+    return;
+  }
+  if (elvenScene.active) {
+    renderElvenScene(ctx, elvenScene, tick, isDayCompleted(8));
     return;
   }
   ctx.imageSmoothingEnabled = false;
@@ -1347,8 +1461,14 @@ function renderWorld() {
     [336, 524], // Station 6
     [336, 558],
     [164, 584], // Station 7
-    [248, 626],
-    [344, 628], // Station 8 (Lighthouse)
+    [256, 622], // Station 8 (Elven Portal)
+    [344, 678], // Station 9
+    [158, 738], // Station 10
+    [326, 796], // Station 11
+    [146, 854], // Station 12
+    [332, 912], // Station 13
+    [168, 968], // Station 14
+    [344, 1004], // Station 15 (Lighthouse)
   ];
   for (let i = 0; i < waypoints.length - 1; i++) {
     drawPathSegment(
@@ -1382,7 +1502,7 @@ function renderWorld() {
     ctx,
     'lighthouse',
     384,
-    562,
+    938,
     isDayCompleted(ADVENT_DAYS.length) || isDayUnlocked(ADVENT_DAYS[ADVENT_DAYS.length - 1]),
     tick
   );
@@ -1406,6 +1526,10 @@ function renderWorld() {
     { x: 396, y: 318 },
     { x: 196, y: 454 },
     { x: 422, y: 548 },
+    { x: 120, y: 690 },
+    { x: 398, y: 762 },
+    { x: 96, y: 882 },
+    { x: 394, y: 924 },
   ];
   for (const ft of festiveTrees) {
     drawFestiveTree(ctx, ft.x, ft.y, tick);
@@ -1559,6 +1683,17 @@ function update() {
     updateBookshopScene(bookshopScene, keys, canMove, tick, handleBookshopHotspot);
     if (bookshopScene.nearSpot && canMove) {
       interactLabelEl.textContent = bookshopScene.nearSpot.label;
+      interactHintEl.classList.remove('hidden');
+    } else {
+      interactHintEl.classList.add('hidden');
+    }
+    return;
+  }
+
+  if (elvenScene.active) {
+    updateElvenScene(elvenScene, keys, canMove, tick, handleElvenHotspot);
+    if (elvenScene.nearSpot && canMove) {
+      interactLabelEl.textContent = elvenScene.nearSpot.label;
       interactHintEl.classList.remove('hidden');
     } else {
       interactHintEl.classList.add('hidden');
@@ -1797,6 +1932,11 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         handleBookshopHotspot(bookshopScene.nearSpot.id);
       }
+    } else if (elvenScene.active && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      if (elvenScene.nearSpot) {
+        e.preventDefault();
+        handleElvenHotspot(elvenScene.nearSpot.id);
+      }
     } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startLionWelcome();
@@ -1850,6 +1990,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (bookshopScene.active) {
     if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
       handleBookshopClick(bookshopScene, gx, gyScreen, handleBookshopHotspot);
+    }
+    return;
+  }
+  if (elvenScene.active) {
+    if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
+      handleElvenClick(elvenScene, gx, gyScreen, handleElvenHotspot);
     }
     return;
   }
