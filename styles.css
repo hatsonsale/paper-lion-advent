@@ -1331,14 +1331,15 @@ html, body {
 
 .rpg-screen {
   width: 100%;
-  max-width: 540px;
-  aspect-ratio: 420 / 192;
+  max-width: 580px;
+  aspect-ratio: 420 / 216;
   margin: 0 auto;
   display: block;
   border-radius: 10px;
   border: 2px solid rgba(244, 207, 122, 0.42);
   background: #0a1628;
   image-rendering: pixelated;
+  cursor: pointer;
 }
 
 .rpg-log {
