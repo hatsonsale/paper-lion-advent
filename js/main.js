@@ -33,14 +33,14 @@ import {
   getCarriedWeight,
 } from './bookshopInterior.js';
 import { mountBookshopPuzzle } from './bookshopPuzzle.js';
-import { mountElfRpgBattle } from './elfRpgBattle.js';
+import { mountElfRpgBattle } from './elfRpgBattle.js?v=25';
 import {
   createElvenScene,
   enterElvenRealm,
   updateElvenScene,
   renderElvenScene,
   handleElvenClick,
-} from './elvenRealm.js';
+} from './elvenRealm.js?v=25';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -68,7 +68,7 @@ import {
   drawIceRink,
   drawSantaSleigh,
   drawCandyCane,
-} from './sprites.js';
+} from './sprites.js?v=25';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
