@@ -62,6 +62,12 @@ import {
   drawSnowBench,
   drawSignpost,
   drawPortrait,
+  drawElvenPortal,
+  drawChristmasMarket,
+  drawGrandChristmasTree,
+  drawIceRink,
+  drawSantaSleigh,
+  drawCandyCane,
 } from './sprites.js';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
@@ -1540,10 +1546,34 @@ function renderWorld() {
   drawStringLights(ctx, 128, 212, 264, 224, tick);
   drawStringLights(ctx, 140, 354, 336, 366, tick);
   drawStringLights(ctx, 134, 494, 344, 504, tick);
+  drawStringLights(ctx, 272, 586, 424, 598, tick);
+  drawStringLights(ctx, 148, 720, 344, 730, tick);
+  drawStringLights(ctx, 144, 844, 340, 856, tick);
+
+  // Christmas Plaza & winter wonderland right next to Station 8 and down the road!
+  drawChristmasMarket(ctx, 354, 604, tick);
+  drawGrandChristmasTree(ctx, 424, 636, tick);
+  drawIceRink(ctx, 250, 732, tick);
+  drawSantaSleigh(ctx, 84, 776, tick);
+
+  // Candy canes framing the portal & Christmas plaza
+  const candyCanes = [
+    [226, 616], [286, 616], [316, 618], [392, 620], [326, 672], [174, 732],
+  ];
+  for (const [cx, cy] of candyCanes) {
+    drawCandyCane(ctx, cx, cy);
+  }
+
+  // Magical Elven Portal right at Station 8 (8 декабря)!
+  const day8 = ADVENT_DAYS.find((d) => d.day === 8);
+  if (day8) {
+    drawElvenPortal(ctx, day8.x, day8.y - 2, isDayUnlocked(day8), tick);
+  }
 
   // Living winter scenes: kids throwing snowballs & someone riding a sled!
   drawSnowballKids(ctx, 368, 238, tick);
   drawSnowballKids(ctx, 108, 496, tick + 42);
+  drawSnowballKids(ctx, 392, 848, tick + 19);
   drawSledder(ctx, 348, 464, tick);
 
   // 6. Station Lanterns (top to bottom)
@@ -1551,6 +1581,19 @@ function renderWorld() {
     const done = isDayCompleted(d.day);
     const unlocked = isDayUnlocked(d);
     const pulse = Math.sin(tick * 0.08 + d.day * 1.3);
+
+    // Day 8 already has the big glowing Elven Portal arch instead of a plain lantern!
+    if (d.day === 8) {
+      const badgeText = done ? '★ ПОРТАЛ · 8' : unlocked ? '✨ ПОРТАЛ · 8' : '🔒 ПОРТАЛ · 8';
+      ctx.font = '6px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      const bw = Math.max(24, badgeText.length * 6 + 8);
+      ctx.fillStyle = 'rgba(10, 16, 36, 0.88)';
+      ctx.fillRect(Math.round(d.x - bw / 2), d.y - 58, bw, 10);
+      ctx.fillStyle = done ? '#a5e8b8' : unlocked ? '#85ffcf' : '#8d99b8';
+      ctx.fillText(badgeText, d.x, d.y - 51);
+      continue;
+    }
 
     // Warm golden light pool on the snow
     if (unlocked || done) {

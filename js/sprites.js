@@ -1377,3 +1377,390 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillRect(29, 38, 6, 1);
   }
 }
+
+// Magical Elven Portal Gate at Station 8 (leads to the HoMM3 Elven Realm!)
+export function drawElvenPortal(ctx, x, y, unlocked, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  const pulse = 0.65 + 0.35 * Math.sin(tick * 0.08);
+
+  // Soft magical glow pool on the snow
+  if (unlocked) {
+    const glow = ctx.createRadialGradient(0, -10, 4, 0, -10, 32);
+    glow.addColorStop(0, `rgba(92, 232, 168, ${0.42 * pulse})`);
+    glow.addColorStop(0.55, `rgba(247, 213, 132, ${0.18 * pulse})`);
+    glow.addColorStop(1, 'rgba(92, 232, 168, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -10, 32, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Stone base & ground shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.32)';
+  ctx.fillRect(-19, 3, 38, 5);
+  ctx.fillStyle = '#62708c';
+  ctx.fillRect(-17, -1, 34, 5);
+  ctx.fillStyle = '#8b99b8';
+  ctx.fillRect(-16, -2, 32, 2);
+
+  // Inner swirling emerald-gold portal vortex
+  if (unlocked) {
+    ctx.fillStyle = '#0e453b';
+    ctx.fillRect(-11, -30, 22, 29);
+
+    // Concentric animated vortex rings
+    const rShift = (tick * 0.14) % 6;
+    ctx.fillStyle = '#1d8a6d';
+    ctx.beginPath();
+    ctx.ellipse(0, -16, 10, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#4ad4a2';
+    ctx.beginPath();
+    ctx.ellipse(0, -16, 7 + Math.sin(tick * 0.1) * 1.2, 9.5 + Math.cos(tick * 0.1) * 1.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#bfffe2';
+    ctx.beginPath();
+    ctx.ellipse(0, -16, 3.5 + (rShift / 6) * 2.5, 5 + (rShift / 6) * 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Swirling golden & mint runes / sparkles inside & floating out
+    for (let i = 0; i < 6; i++) {
+      const a = tick * 0.09 + (i * Math.PI * 2) / 6;
+      const sx = Math.round(Math.cos(a) * (4 + (i % 3) * 2.5));
+      const sy = Math.round(-16 + Math.sin(a) * (6 + (i % 2) * 4));
+      ctx.fillStyle = i % 2 === 0 ? '#fff5be' : '#85ffcf';
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+    // Rising magical embers
+    for (let i = 0; i < 4; i++) {
+      const p = (tick * 0.35 + i * 11) % 34;
+      const ex = Math.round(Math.sin(tick * 0.06 + i * 2) * 12);
+      const ey = Math.round(-2 - p);
+      ctx.fillStyle = i % 2 === 0 ? '#ffe484' : '#7ef5c4';
+      ctx.fillRect(ex, ey, 1, 1);
+    }
+  } else {
+    // Dormant dark-blue portal archway
+    ctx.fillStyle = '#25314d';
+    ctx.fillRect(-11, -30, 22, 29);
+  }
+
+  // Carved elven stone arch pillars
+  ctx.fillStyle = '#4f5e7a';
+  ctx.fillRect(-16, -32, 6, 32);
+  ctx.fillRect(10, -32, 6, 32);
+  ctx.fillRect(-14, -36, 28, 7);
+  ctx.fillRect(-10, -39, 20, 4);
+
+  // Light stone bevels & snow caps
+  ctx.fillStyle = '#8b9cb8';
+  ctx.fillRect(-15, -31, 2, 29);
+  ctx.fillRect(11, -31, 2, 29);
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-15, -37, 8, 2);
+  ctx.fillRect(7, -37, 8, 2);
+  ctx.fillRect(-9, -40, 18, 2);
+
+  // Glowing runes on pillars
+  const runeCol = unlocked ? (Math.floor(tick / 14) % 2 === 0 ? '#85ffcf' : '#ffe38f') : '#6f7e9c';
+  ctx.fillStyle = runeCol;
+  ctx.fillRect(-14, -24, 2, 2);
+  ctx.fillRect(-14, -17, 2, 2);
+  ctx.fillRect(-14, -10, 2, 2);
+  ctx.fillRect(12, -24, 2, 2);
+  ctx.fillRect(12, -17, 2, 2);
+  ctx.fillRect(12, -10, 2, 2);
+
+  // Festive pine garland & golden star crown atop the portal!
+  ctx.fillStyle = '#1f573d';
+  ctx.fillRect(-12, -35, 24, 3);
+  ctx.fillStyle = '#e04f4f';
+  ctx.fillRect(-8, -34, 2, 2);
+  ctx.fillRect(6, -34, 2, 2);
+  ctx.fillStyle = '#ffe38f';
+  ctx.fillRect(-1, -44, 3, 5);
+  ctx.fillRect(-2, -43, 5, 3);
+
+  ctx.restore();
+}
+
+// Cozy Christmas Market Stall ("ГЛИНТВЕЙН & ИМБИРЬ")
+export function drawChristmasMarket(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.28)';
+  ctx.fillRect(-26, 20, 56, 6);
+
+  // Warm wood cabin body
+  ctx.fillStyle = '#5c3624';
+  ctx.fillRect(-24, -10, 48, 32);
+  ctx.fillStyle = '#7a4932';
+  ctx.fillRect(-22, -8, 44, 28);
+  // Horizontal log seams
+  ctx.fillStyle = '#4d2c1d';
+  ctx.fillRect(-22, 10, 44, 1);
+  ctx.fillRect(-22, 15, 44, 1);
+
+  // Glowing golden counter window
+  ctx.fillStyle = '#ffd985';
+  ctx.fillRect(-17, -3, 34, 12);
+  ctx.fillStyle = '#fff1bf';
+  ctx.fillRect(-15, -1, 30, 8);
+  // Friendly vendor silhouette + steaming mulled wine mugs on counter
+  ctx.fillStyle = '#9c3a3a';
+  ctx.fillRect(-3, 0, 6, 7);
+  ctx.fillStyle = '#f2cfb8';
+  ctx.fillRect(-2, -3, 4, 3);
+  ctx.fillStyle = '#c83e3e'; // Santa hat
+  ctx.fillRect(-2, -5, 4, 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(-2, -3, 4, 1);
+
+  // Wooden counter ledge
+  ctx.fillStyle = '#4d2c1d';
+  ctx.fillRect(-20, 8, 40, 3);
+  // Two red mugs of mulled wine with rising steam
+  ctx.fillStyle = '#d94848';
+  ctx.fillRect(-13, 5, 3, 3);
+  ctx.fillRect(10, 5, 3, 3);
+  const steamY = Math.floor(tick / 14) % 2;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.fillRect(-12, 2 - steamY, 1, 2);
+  ctx.fillRect(11, 2 - (1 - steamY), 1, 2);
+
+  // Festive red-and-white striped awning
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#d94848' : '#fff7eb';
+    ctx.fillRect(-24 + i * 6, -12, 6, 6);
+  }
+
+  // Snowy pitched roof
+  ctx.fillStyle = '#3d2219';
+  ctx.fillRect(-27, -18, 54, 6);
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-28, -21, 56, 5);
+  ctx.fillStyle = '#c2d4ed';
+  ctx.fillRect(-28, -16, 56, 2);
+
+  // Twinkling fairy lights along the eaves
+  const bulbCols = ['#ff595e', '#ffca3a', '#8ac926', '#4cc9f0'];
+  for (let i = 0; i < 9; i++) {
+    const lit = (Math.floor(tick / 15) + i) % 2 === 0;
+    ctx.fillStyle = lit ? bulbCols[i % bulbCols.length] : '#fff2cc';
+    ctx.fillRect(-22 + i * 5, -13, 2, 2);
+  }
+
+  // Little festive sign banner on top
+  ctx.fillStyle = '#1b2640';
+  ctx.fillRect(-18, -28, 36, 7);
+  ctx.fillStyle = '#ffd985';
+  ctx.fillRect(-16, -26, 32, 3);
+  ctx.fillStyle = '#8c2d2d';
+  ctx.fillRect(-14, -25, 28, 1);
+
+  ctx.restore();
+}
+
+// Grand Square Christmas Tree with glowing star, ornaments & presents!
+export function drawGrandChristmasTree(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Warm ambient glow around the tree
+  const glow = ctx.createRadialGradient(0, -18, 4, 0, -18, 32);
+  glow.addColorStop(0, 'rgba(255, 224, 130, 0.34)');
+  glow.addColorStop(1, 'rgba(255, 224, 130, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, -18, 32, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Snow shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.28)';
+  ctx.fillRect(-18, 4, 36, 5);
+
+  // Trunk
+  ctx.fillStyle = '#5c3b28';
+  ctx.fillRect(-3, -4, 6, 9);
+
+  // 4 lush pine tiers
+  const tiers = [
+    { y: -11, w: 32, h: 9 },
+    { y: -19, w: 26, h: 9 },
+    { y: -27, w: 20, h: 9 },
+    { y: -34, w: 12, h: 8 },
+  ];
+  for (const t of tiers) {
+    ctx.fillStyle = '#163f34';
+    ctx.fillRect(-t.w / 2, t.y, t.w, t.h);
+    ctx.fillStyle = '#235e4c';
+    ctx.fillRect(-t.w / 2 + 2, t.y + 1, t.w - 4, t.h - 3);
+    ctx.fillStyle = '#dfeeff';
+    ctx.fillRect(-t.w / 2 + 2, t.y, t.w - 4, 2);
+  }
+
+  // Twinkling multicolored Christmas lights & baubles
+  const ornaments = [
+    [-11, -7], [-4, -6], [5, -7], [11, -6],
+    [-8, -14], [0, -13], [8, -14],
+    [-5, -22], [4, -21],
+    [-2, -29], [2, -28],
+  ];
+  const cols = ['#ff595e', '#ffca3a', '#4cc9f0', '#ff9f1c', '#a5f3c4'];
+  for (let i = 0; i < ornaments.length; i++) {
+    const [ox, oy] = ornaments[i];
+    const bright = (Math.floor(tick / 14) + i) % 3 !== 0;
+    ctx.fillStyle = bright ? cols[i % cols.length] : '#fff4c4';
+    ctx.fillRect(ox, oy, 2, 2);
+  }
+
+  // Glowing golden star topper
+  const starPulse = Math.floor(tick / 18) % 2 === 0;
+  ctx.fillStyle = starPulse ? '#fff7c2' : '#ffd166';
+  ctx.fillRect(-1, -41, 3, 7);
+  ctx.fillRect(-3, -39, 7, 3);
+
+  // Colorful wrapped presents under the tree!
+  const gifts = [
+    { x: -15, y: 0, w: 7, h: 6, box: '#d94848', rib: '#ffd166' },
+    { x: -7, y: 1, w: 6, h: 5, box: '#3b82f6', rib: '#ffffff' },
+    { x: 5, y: 0, w: 8, h: 6, box: '#2a9d6a', rib: '#ff595e' },
+    { x: 13, y: 2, w: 5, h: 4, box: '#f4a261', rib: '#ffffff' },
+  ];
+  for (const g of gifts) {
+    ctx.fillStyle = g.box;
+    ctx.fillRect(g.x, g.y, g.w, g.h);
+    ctx.fillStyle = g.rib;
+    ctx.fillRect(g.x + Math.floor(g.w / 2), g.y, 1, g.h);
+    ctx.fillRect(g.x, g.y + Math.floor(g.h / 2), g.w, 1);
+  }
+
+  ctx.restore();
+}
+
+// Outdoor Christmas Ice Skating Rink with 2 animated skaters!
+export function drawIceRink(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Wooden rink border
+  ctx.fillStyle = '#5c3c28';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 38, 17, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Snow rim
+  ctx.fillStyle = '#eef5ff';
+  ctx.beginPath();
+  ctx.ellipse(0, -1, 36, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Shimmering icy-blue rink surface
+  ctx.fillStyle = '#a4d8f5';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 34, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ice highlights / skate marks
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.fillRect(-20, -4, 14, 1);
+  ctx.fillRect(6, 4, 16, 1);
+  ctx.fillRect(-8, 6, 10, 1);
+
+  // Two tiny skaters gliding smoothly in a figure-8 / oval!
+  const skaters = [
+    { a: tick * 0.032, rx: 22, ry: 7, coat: '#d94848', scarf: '#ffd166' },
+    { a: tick * 0.032 + Math.PI, rx: 16, ry: 5, coat: '#3b6ea8', scarf: '#ff8fab' },
+  ];
+  for (const s of skaters) {
+    const sx = Math.round(Math.cos(s.a) * s.rx);
+    const sy = Math.round(Math.sin(s.a) * s.ry);
+    ctx.fillStyle = 'rgba(30, 60, 100, 0.25)';
+    ctx.fillRect(sx - 2, sy + 2, 5, 2);
+    ctx.fillStyle = s.coat;
+    ctx.fillRect(sx - 2, sy - 4, 4, 5);
+    ctx.fillStyle = '#f2cfb8';
+    ctx.fillRect(sx - 1, sy - 7, 3, 3);
+    ctx.fillStyle = s.scarf;
+    ctx.fillRect(sx - 2, sy - 4, 5, 1);
+  }
+
+  ctx.restore();
+}
+
+// Parked Santa Sleigh & Rudolph the Red-Nosed Reindeer!
+export function drawSantaSleigh(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Snow shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.25)';
+  ctx.fillRect(-24, 5, 52, 4);
+
+  // Golden sleigh runners
+  ctx.fillStyle = '#e5b24c';
+  ctx.fillRect(-22, 4, 24, 2);
+  ctx.fillRect(2, 1, 2, 4);
+  ctx.fillRect(-18, 1, 2, 3);
+  ctx.fillRect(-6, 1, 2, 3);
+
+  // Crimson sleigh body with gold trim
+  ctx.fillStyle = '#b8252b';
+  ctx.fillRect(-22, -6, 22, 8);
+  ctx.fillRect(-24, -10, 6, 6);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(-22, -6, 22, 1);
+
+  // Bulging gift sack & tiny colorful presents inside!
+  ctx.fillStyle = '#d4a373';
+  ctx.fillRect(-20, -12, 11, 7);
+  ctx.fillStyle = '#3b82f6';
+  ctx.fillRect(-9, -10, 5, 4);
+  ctx.fillStyle = '#2a9d6a';
+  ctx.fillRect(-15, -14, 4, 4);
+
+  // Harness rope
+  ctx.fillStyle = '#8c5e3c';
+  ctx.fillRect(0, -2, 10, 1);
+
+  // Cute Reindeer (Rudolph!) gently bobbing head
+  const bob = Math.floor(tick / 26) % 2;
+  ctx.fillStyle = '#7c4d32';
+  ctx.fillRect(10, -4, 11, 5); // body
+  ctx.fillRect(11, 1, 2, 4);   // back leg
+  ctx.fillRect(18, 1, 2, 4);   // front leg
+  ctx.fillRect(18, -9 + bob, 4, 6); // neck & head
+  ctx.fillRect(21, -8 + bob, 4, 3); // snout
+  // Antlers
+  ctx.fillStyle = '#d4a373';
+  ctx.fillRect(18, -13 + bob, 1, 4);
+  ctx.fillRect(20, -13 + bob, 1, 4);
+  ctx.fillRect(17, -12 + bob, 4, 1);
+  // Glowing red Rudolph nose!
+  ctx.fillStyle = Math.floor(tick / 12) % 2 === 0 ? '#ff3b3b' : '#ff7b7b';
+  ctx.fillRect(24, -8 + bob, 2, 2);
+
+  ctx.restore();
+}
+
+// Festive Red & White Candy Cane marker
+export function drawCandyCane(ctx, x, y) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, -10, 2, 10);
+  ctx.fillRect(1, -12, 4, 2);
+  ctx.fillRect(4, -10, 2, 3);
+  ctx.fillStyle = '#e03e3e';
+  ctx.fillRect(0, -9, 2, 2);
+  ctx.fillRect(0, -5, 2, 2);
+  ctx.fillRect(2, -12, 2, 2);
+  ctx.fillRect(4, -9, 2, 1);
+  ctx.restore();
+}
