@@ -65,18 +65,22 @@ export function drawAnyaSprite(ctx, x, y, walkFrame, dir = 1) {
   ctx.fillRect(-5, -17 + bob, 2, 4);
   ctx.fillRect(3, -17 + bob, 2, 3);
 
-  // Cute New Year Santa hat!
-  ctx.fillStyle = '#f5f7ff';
-  ctx.fillRect(-5, -21 + bob, 10, 2); // fluffy white brim
-  ctx.fillStyle = '#cf3434';
+  // Iconic Emerald & Crimson Elf Hat with golden jingle bell (matching her new winter avatar!)
+  ctx.fillStyle = '#a82c2c'; // red crown trim
+  ctx.fillRect(-5, -21 + bob, 10, 2);
+  ctx.fillStyle = '#f2c85b'; // tiny gold bells on trim
+  ctx.fillRect(-4, -21 + bob, 1, 1);
+  ctx.fillRect(0, -22 + bob, 1, 1);
+  ctx.fillRect(3, -21 + bob, 1, 1);
+  ctx.fillStyle = '#244d38'; // deep emerald velvet hat
   ctx.fillRect(-4, -24 + bob, 8, 3);
   ctx.fillRect(-2, -26 + bob, 5, 2);
-  ctx.fillStyle = '#e84848';
+  ctx.fillStyle = '#336b4d';
   ctx.fillRect(-3, -24 + bob, 4, 2);
-  ctx.fillStyle = '#cf3434';
-  ctx.fillRect(3, -25 + bob, 2, 2); // drooping tip
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(4, -24 + bob, 2, 2); // white pom-pom
+  ctx.fillStyle = '#244d38';
+  ctx.fillRect(3, -25 + bob, 2, 2); // drooping elf tip
+  ctx.fillStyle = '#f2c85b';
+  ctx.fillRect(4, -24 + bob, 2, 2); // golden jingle bell!
 
   ctx.restore();
 }
@@ -1177,21 +1181,30 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillRect(18, 18, 5, 16);
     ctx.fillRect(41, 18, 5, 14);
 
-    // Cute New Year Santa hat on Anya's portrait!
-    ctx.fillStyle = '#f5f7ff';
-    ctx.fillRect(16, 11, 32, 5);
-    ctx.fillStyle = '#d9e3f5';
-    ctx.fillRect(16, 15, 32, 1);
-    ctx.fillStyle = '#c93232';
-    ctx.fillRect(19, 5, 25, 6);
-    ctx.fillRect(24, 2, 16, 4);
-    ctx.fillStyle = '#e64949';
-    ctx.fillRect(21, 6, 15, 4);
-    // Drooping tip & pom-pom on right
-    ctx.fillStyle = '#c93232';
-    ctx.fillRect(43, 6, 6, 5);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(46, 10, 6, 6);
+    // Emerald & Crimson Elf Hat with golden jingle bells + pointed elf ear!
+    ctx.fillStyle = '#f5d5c0';
+    ctx.fillRect(15, 25, 5, 3); // cute pointed elf ear on left!
+    ctx.fillRect(13, 24, 3, 2);
+    ctx.fillStyle = '#a82c2c'; // red jagged elf crown trim
+    ctx.fillRect(17, 11, 30, 5);
+    ctx.fillRect(20, 9, 4, 3);
+    ctx.fillRect(30, 8, 4, 4);
+    ctx.fillRect(40, 9, 4, 3);
+    // Golden jingle bells along the crown points
+    ctx.fillStyle = '#f5cf6b';
+    ctx.fillRect(21, 9, 2, 2);
+    ctx.fillRect(31, 8, 2, 2);
+    ctx.fillRect(41, 9, 2, 2);
+    // Deep emerald velvet hat + drooping tip with golden bell
+    ctx.fillStyle = '#1f4532';
+    ctx.fillRect(19, 4, 26, 6);
+    ctx.fillRect(24, 1, 16, 4);
+    ctx.fillStyle = '#2f6349';
+    ctx.fillRect(21, 5, 16, 4);
+    ctx.fillStyle = '#1f4532';
+    ctx.fillRect(44, 5, 6, 6);
+    ctx.fillStyle = '#f5cf6b';
+    ctx.fillRect(47, 10, 5, 5); // golden bell!
 
     // Eyebrows
     ctx.fillStyle = '#704429';

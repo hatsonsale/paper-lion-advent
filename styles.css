@@ -1238,6 +1238,164 @@ html, body {
   gap: 7px;
 }
 
+/* Elven JRPG + d20 Battle Console */
+.rpg-console {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #10242c 0%, #0b1420 100%);
+  border: 2px solid rgba(143, 214, 165, 0.48);
+}
+
+.rpg-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.rpg-stats-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(244, 207, 122, 0.12);
+  border: 1px solid rgba(244, 207, 122, 0.35);
+  color: var(--gold-soft);
+  font-size: 10px;
+}
+
+.rpg-bars {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.rpg-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rpg-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #dfe6f5;
+  font-weight: 600;
+}
+
+.rpg-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.rpg-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.anya-fill {
+  background: linear-gradient(90deg, #43b57a, #8be0a4);
+}
+
+.boss-fill {
+  background: linear-gradient(90deg, #b8425e, #e86f68);
+}
+
+.rpg-dice-badge {
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(244, 207, 122, 0.16);
+  border: 1px solid var(--gold);
+  color: var(--gold-soft);
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 78px;
+  text-align: center;
+}
+
+.rpg-dice-badge.rolling {
+  transform: scale(1.08);
+  background: rgba(244, 207, 122, 0.35);
+}
+
+.rpg-screen {
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 420 / 192;
+  margin: 0 auto;
+  display: block;
+  border-radius: 10px;
+  border: 2px solid rgba(244, 207, 122, 0.42);
+  background: #0a1628;
+  image-rendering: pixelated;
+}
+
+.rpg-log {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gold-soft);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  min-height: 40px;
+}
+
+.rpg-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.rpg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(143, 214, 165, 0.38);
+  background: rgba(28, 56, 62, 0.65);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.rpg-btn small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.rpg-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  background: rgba(42, 82, 84, 0.85);
+}
+
+.rpg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rpg-ult {
+  border-color: rgba(244, 207, 122, 0.58);
+  background: rgba(88, 56, 36, 0.65);
+}
+
 #dialogue-footer {
   display: flex;
   justify-content: flex-end;

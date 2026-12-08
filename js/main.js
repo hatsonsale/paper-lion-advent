@@ -33,6 +33,7 @@ import {
   getCarriedWeight,
 } from './bookshopInterior.js';
 import { mountBookshopPuzzle } from './bookshopPuzzle.js';
+import { mountElfRpgBattle } from './elfRpgBattle.js';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -1020,6 +1021,20 @@ function renderTask(dayObj) {
         btnNextDialogue.textContent = 'Забрать звезду и сохранить стиль ★';
       }
     );
+  } else if (task.type === 'elf_rpg') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Эльфийка Аня 🧝‍♀️';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountElfRpgBattle(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Забрать лут и звезду ★';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
