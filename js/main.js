@@ -33,14 +33,14 @@ import {
   getCarriedWeight,
 } from './bookshopInterior.js';
 import { mountBookshopPuzzle } from './bookshopPuzzle.js';
-import { mountElfRpgBattle } from './elfRpgBattle.js?v=25';
+import { mountElfRpgBattle } from './elfRpgBattle.js?v=26';
 import {
   createElvenScene,
   enterElvenRealm,
   updateElvenScene,
   renderElvenScene,
   handleElvenClick,
-} from './elvenRealm.js?v=25';
+} from './elvenRealm.js?v=26';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,

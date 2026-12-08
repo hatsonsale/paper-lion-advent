@@ -40,7 +40,7 @@ export function getElvenHotspots(scene) {
       label: scene.chestOpened ? 'Пустой сундук (сокровища уже твои!)' : 'Открыть сундук с сокровищами (HoMM3) 💰',
     },
     { id: 'obelisk', x: 298, y: 114, r: 30, label: 'Осмотреть Обелиск Мудрости 💎' },
-    { id: 'boss', x: 378, y: 174, r: 44, label: 'Сразиться с Тёмным Лордом у замка ⚔️' },
+    { id: 'boss', x: 398, y: 146, r: 64, label: 'Начать битву HoMM3 у замка Оплота ⚔️' },
     { id: 'portal', x: 56, y: 244, r: 30, label: 'Вернуться в портал на зимнюю дорогу 🌀' },
   ];
 }
@@ -249,7 +249,7 @@ function drawElfKidsMartaAndLev(ctx, x, y, tick) {
   ctx.fillText('МАРТА И ЛЕВ', Math.round(x), Math.round(y - 24 + bob));
 }
 
-function drawElvenCastle(ctx, x, y, tick) {
+function drawElvenCastle(ctx, x, y, tick, isDay8Done) {
   ctx.save();
   ctx.translate(x, y);
   // Classic Heroes III Rampart white-and-emerald fantasy citadel!
@@ -288,6 +288,40 @@ function drawElvenCastle(ctx, x, y, tick) {
   const wave = Math.floor(tick / 14) % 2;
   ctx.fillStyle = '#e04f4f';
   ctx.fillRect(-4, -26, 8, 4 + wave);
+
+  // Prominent pulsing BATTLE BUTTON right above the castle!
+  const bob = Math.round(Math.sin(tick * 0.14) * 2.5);
+  const pulse = Math.floor(tick / 16) % 2 === 0;
+  const btnW = 92;
+  const btnH = 18;
+  const bx = Math.round(-btnW / 2);
+  const by = -54 + bob;
+
+  // Glow behind button
+  ctx.fillStyle = isDay8Done ? 'rgba(92, 232, 168, 0.28)' : 'rgba(255, 209, 102, 0.35)';
+  ctx.fillRect(bx - 3, by - 3, btnW + 6, btnH + 6);
+
+  // Button body & gold border
+  ctx.fillStyle = isDay8Done ? '#1b5e3c' : (pulse ? '#b8252b' : '#961c22');
+  ctx.fillRect(bx, by, btnW, btnH);
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(bx + 0.5, by + 0.5, btnW - 1, btnH - 1);
+
+  // Crisp button text
+  ctx.fillStyle = '#fff7d6';
+  ctx.font = '6px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(isDay8Done ? '★ БОЙ ЕЩЁ РАЗ' : '⚔ НАЧАТЬ БОЙ!', 0, by + 12);
+
+  // Little bouncing downward pointer triangle toward the castle gate
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.moveTo(-4, by + btnH + 2);
+  ctx.lineTo(4, by + btnH + 2);
+  ctx.lineTo(0, by + btnH + 7);
+  ctx.closePath();
+  ctx.fill();
 
   ctx.restore();
 }
@@ -416,7 +450,7 @@ export function renderElvenScene(ctx, scene, tick, isDay8Done) {
   ctx.setLineDash([]);
 
   // 2. Rampart Elven Castle on the right hill!
-  drawElvenCastle(ctx, 412, 86, tick);
+  drawElvenCastle(ctx, 412, 86, tick, isDay8Done);
 
   // Enchanted pine trees framing the HoMM3 map
   const elvenTrees = [
