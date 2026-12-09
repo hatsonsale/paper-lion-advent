@@ -1,35 +1,38 @@
-// Moscow Palace of Pioneers Corridor Maze Mini-Game (Station 9 — 9 декабря)
-// Collect 3 modernist badges (Winter Garden 🌴, Planetarium 🔭, 1962 Mosaic 🎨),
-// dodge the patrolling Palace Watchwoman's flashlight, grab coffee speed-boosts,
-// and lead Nikita & Paper Lion to the Vorobyovy Gory Exit!
+// Moscow Palace of Pioneers LARGE Corridor Maze Mini-Game (27x19, 5 Badges, 3 Flashlight Watchwomen!)
+// Station 9 (9 декабря): Collect all 5 modernist Palace badges, dodge the patrolling watchwomen's
+// flashlight cones, grab coffee speed-boosts, and lead Nikita to the Vorobyovy Gory Exit!
 
 import { sound } from './audio.js';
 
-const COLS = 19;
-const ROWS = 13;
-const TILE = 36;
-const W = COLS * TILE; // 684
-const H = ROWS * TILE; // 468
+const COLS = 27;
+const ROWS = 19;
+const TILE = 28;
+const W = COLS * TILE; // 756
+const H = ROWS * TILE; // 532
 
-// 19x13 handcrafted modernist Palace floorplan (100% solvable, multiple fun loops!)
-// '#' = modernist wall/glass partition, '.' = parquet corridor
-// 'S' = Start, 'E' = Vorobyovy Gory Exit
-// '1' = Winter Garden Badge, '2' = Planetarium Badge, '3' = Mosaic 1962 Badge
-// 'C' = Coffee Speed Boost
+// 27x19 sprawling Soviet-modernist Palace floorplan (100% BFS-verified solvable with loops!)
+// '#' = wall, '.' = corridor, 'S' = Start, 'E' = Exit
+// '1'..'5' = 5 Palace Badges, 'C' = Coffee Speed Boost
 const MAP_TEMPLATE = [
-  '###################',
-  '#S..#.....#...2...#',
-  '#.#.#.###.#.#####.#',
-  '#.#...#...#.....#.#',
-  '#.#####.###.###.#.#',
-  '#.....#.#C..#...#.#',
-  '###.#.#.#####.###.#',
-  '#...#.#.....#.....#',
-  '#.###.#####.###.###',
-  '#1..#...3...#...C.#',
-  '#.#.#######.#.###.#',
-  '#.#.........#....E#',
-  '###################',
+  '###########################',
+  '#S#...#.......#.....#..2..#',
+  '#.#.#.#.#####.###.#.#####.#',
+  '#...#.#.#...#.....#.#.....#',
+  '#####.#.###.#######.#.###.#',
+  '#...#..C#...#.....#.#...#.#',
+  '#.#######.#.#.#.#.#.###.###',
+  '#.#.......#.#.#.#.#...#...#',
+  '#.#.###.###.#.#.#.###.###.#',
+  '#1#.#.#...#.#3#.....#.....#',
+  '#.#.#.###.#.#.###########.#',
+  '#...#...#.#...#.....#.....#',
+  '#.###.#.#.#####.###.#.#####',
+  '#.#..C#.#.......#...#.#C..#',
+  '#.#.#.#.#########.###.#.###',
+  '#...#.#...#.....#..5..#...#',
+  '#####.###.#.#.#.#########.#',
+  '#..4........#............E#',
+  '###########################',
 ];
 
 export function mountPalaceMazeGame(container, onWin) {
@@ -39,17 +42,19 @@ export function mountPalaceMazeGame(container, onWin) {
   shell.className = 'palace-maze-shell';
   shell.innerHTML = `
     <div class="palace-maze-top">
-      <div class="palace-maze-title">🏛️ ЛАБИРИНТ ДВОРЦА ПИОНЕРОВ · 1962</div>
+      <div class="palace-maze-title">🏛️ БОЛЬШОЙ ЛАБИРИНТ ДВОРЦА ПИОНЕРОВ · 1962</div>
       <div class="palace-maze-badges" id="maze-badges">
         <span class="maze-badge" id="mb-1">🌴 Зимний сад</span>
         <span class="maze-badge" id="mb-2">🔭 Планетарий</span>
-        <span class="maze-badge" id="mb-3">🎨 Мозаика 62</span>
+        <span class="maze-badge" id="mb-3">🎨 Мозаика</span>
+        <span class="maze-badge" id="mb-4">✈️ Авиамодели</span>
+        <span class="maze-badge" id="mb-5">🎭 Зал</span>
       </div>
     </div>
     <canvas class="palace-maze-canvas" width="${W}" height="${H}"></canvas>
     <div class="palace-maze-bottom">
       <div class="palace-maze-log" id="maze-log">
-        Собери все 3 значка Дворца и выведи Никиту к выходу на Воробьёвы горы! (WASD / Стрелки или клик по коридору)
+        Собери все 5 значков, избегай лучей фонариков Вахтёрш и выберись к выходу справа внизу! (WASD / Стрелки или клик)
       </div>
       <button type="button" class="palace-maze-reset" id="maze-reset">↺ Заново</button>
     </div>
@@ -64,20 +69,24 @@ export function mountPalaceMazeGame(container, onWin) {
     1: shell.querySelector('#mb-1'),
     2: shell.querySelector('#mb-2'),
     3: shell.querySelector('#mb-3'),
+    4: shell.querySelector('#mb-4'),
+    5: shell.querySelector('#mb-5'),
   };
 
   let grid = [];
   let startCell = { c: 1, r: 1 };
-  let exitCell = { c: 17, r: 11 };
+  let exitCell = { c: 25, r: 17 };
   let badges = [];
   let coffees = [];
   let visited = new Set();
+  let revealed = new Set();
   let player = { c: 1, r: 1, x: 1.5 * TILE, y: 1.5 * TILE, dir: 1, boostTimer: 0, stunned: 0 };
   let nikitaTrail = { x: 1.5 * TILE, y: 1.5 * TILE };
   let clickPath = [];
   let guards = [];
   let keys = {};
   let moveCooldown = 0;
+  let caughtCount = 0;
   let won = false;
   let tick = 0;
   let rafId = null;
@@ -91,13 +100,29 @@ export function mountPalaceMazeGame(container, onWin) {
     return grid[r][c] === '#';
   }
 
+  function revealAround(cc, cr) {
+    for (let dr = -3; dr <= 3; dr++) {
+      for (let dc = -3; dc <= 3; dc++) {
+        if (dc * dc + dr * dr <= 11) {
+          const nc = cc + dc;
+          const nr = cr + dr;
+          if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS) {
+            revealed.add(`${nc},${nr}`);
+          }
+        }
+      }
+    }
+  }
+
   function initMaze() {
     grid = MAP_TEMPLATE.map((row) => row.split(''));
     badges = [];
     coffees = [];
     visited = new Set();
+    revealed = new Set();
     clickPath = [];
     won = false;
+    caughtCount = 0;
     moveCooldown = 0;
 
     for (let r = 0; r < ROWS; r++) {
@@ -108,6 +133,8 @@ export function mountPalaceMazeGame(container, onWin) {
         if (ch === '1') badges.push({ id: 1, c, r, icon: '🌴', name: 'Зимний сад', got: false });
         if (ch === '2') badges.push({ id: 2, c, r, icon: '🔭', name: 'Планетарий', got: false });
         if (ch === '3') badges.push({ id: 3, c, r, icon: '🎨', name: 'Мозаика 1962', got: false });
+        if (ch === '4') badges.push({ id: 4, c, r, icon: '✈️', name: 'Авиамодельный кружок', got: false });
+        if (ch === '5') badges.push({ id: 5, c, r, icon: '🎭', name: 'Концертный зал', got: false });
         if (ch === 'C') coffees.push({ c, r, got: false });
       }
     }
@@ -123,50 +150,32 @@ export function mountPalaceMazeGame(container, onWin) {
     };
     nikitaTrail = { x: player.x, y: player.y };
     visited.add(`${player.c},${player.r}`);
+    revealAround(player.c, player.r);
 
-    // Two gentle patrolling Palace watchwomen along open hallways!
-    guards = [
-      {
-        waypoints: [
-          { c: 7, r: 7 },
-          { c: 11, r: 7 },
-          { c: 11, r: 5 },
-          { c: 9, r: 5 },
-          { c: 9, r: 3 },
-          { c: 7, r: 3 },
-          { c: 7, r: 7 },
-        ],
-        wpIdx: 0,
-        x: 7.5 * TILE,
-        y: 7.5 * TILE,
+    // 3 patrolling Palace Watchwomen using BFS corridor routes (guaranteed zero wall-clipping!)
+    const makeGuard = (sc, sr, tc, tr, speed) => {
+      const fwd = [{ c: sc, r: sr }, ...findPath(sc, sr, tc, tr)];
+      const back = [...fwd].reverse().slice(1);
+      const wps = [...fwd, ...back];
+      return {
+        waypoints: wps,
+        wpIdx: 1 % wps.length,
+        x: (sc + 0.5) * TILE,
+        y: (sr + 0.5) * TILE,
         vx: 1,
         vy: 0,
-        speed: 1.05,
-      },
-      {
-        waypoints: [
-          { c: 13, r: 11 },
-          { c: 13, r: 9 },
-          { c: 16, r: 9 },
-          { c: 13, r: 9 },
-          { c: 13, r: 7 },
-          { c: 17, r: 7 },
-          { c: 17, r: 3 },
-          { c: 13, r: 3 },
-          { c: 13, r: 7 },
-          { c: 13, r: 11 },
-        ],
-        wpIdx: 0,
-        x: 13.5 * TILE,
-        y: 11.5 * TILE,
-        vx: 0,
-        vy: -1,
-        speed: 1.0,
-      },
+        speed,
+      };
+    };
+
+    guards = [
+      makeGuard(7, 1, 17, 3, 1.05),   // North & Planetarium approach
+      makeGuard(5, 11, 13, 17, 1.02), // Center & South-West halls
+      makeGuard(19, 3, 21, 15, 1.1),  // East & Concert Hall wing
     ];
 
     updateBadgeUI();
-    setLog('Собери 3 значка (🌴 🔭 🎨), обходи луч фонарика Вахтёрши и беги к выходу справа внизу!');
+    setLog('Собери все 5 значков Дворца (🌴 🔭 🎨 ✈️ 🎭), не попадайся в лучи фонариков Вахтёрш и найди выход 🚪!');
   }
 
   function updateBadgeUI() {
@@ -219,6 +228,17 @@ export function mountPalaceMazeGame(container, onWin) {
     return path;
   }
 
+  function hasLineOfSight(x1, y1, x2, y2) {
+    const steps = 8;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const sx = x1 + (x2 - x1) * t;
+      const sy = y1 + (y2 - y1) * t;
+      if (isWall(Math.floor(sx / TILE), Math.floor(sy / TILE))) return false;
+    }
+    return true;
+  }
+
   function stepToCell(nc, nr) {
     if (isWall(nc, nr)) return false;
     if (nc > player.c) player.dir = 1;
@@ -226,6 +246,7 @@ export function mountPalaceMazeGame(container, onWin) {
     player.c = nc;
     player.r = nr;
     visited.add(`${nc},${nr}`);
+    revealAround(nc, nr);
 
     // Check badges
     for (const b of badges) {
@@ -235,9 +256,9 @@ export function mountPalaceMazeGame(container, onWin) {
         updateBadgeUI();
         const left = badges.filter((x) => !x.got).length;
         if (left === 0) {
-          setLog(`✨ Все 3 значка собраны! Выход на Воробьёвы горы 🚪 (справа внизу) ОТКРЫТ!`);
+          setLog('✨ Все 5 значков собраны! Дверь «ВЫХОД» (справа внизу) ОТКРЫТА — бегом на Воробьёвы горы!');
         } else {
-          setLog(`${b.icon} Найден значок «${b.name}»! Никита: «Ого, я тут уже был! — Нет, не был!» (Осталось: ${left})`);
+          setLog(`${b.icon} Значок «${b.name}» найден! Осталось найти: ${left} шт.`);
         }
       }
     }
@@ -246,9 +267,9 @@ export function mountPalaceMazeGame(container, onWin) {
     for (const cf of coffees) {
       if (!cf.got && cf.c === nc && cf.r === nr) {
         cf.got = true;
-        player.boostTimer = 240;
+        player.boostTimer = 260;
         sound.playChime();
-        setLog('☕ Кофе из автомата Дворца! Турбо-скорость на пару секунд!');
+        setLog('☕ Кофе из автомата Дворца! Турбо-скорость включена!');
       }
     }
 
@@ -257,7 +278,7 @@ export function mountPalaceMazeGame(container, onWin) {
       if (allBadgesCollected()) {
         won = true;
         sound.playStarUnlocked();
-        setLog('🏆 ВЫБРАЛИСЬ! Свежий воздух Воробьёвых гор — прямо как на вашей первой прогулке! ★');
+        setLog('🏆 ВЫБРАЛИСЬ ИЗ ОГРОМНОГО ЛАБИРИНТА! Свежий воздух Воробьёвых гор — прямо как в первую прогулку! ★');
         if (onWin) onWin();
       } else {
         const left = badges.filter((x) => !x.got).length;
@@ -275,17 +296,15 @@ export function mountPalaceMazeGame(container, onWin) {
     if (player.boostTimer > 0) player.boostTimer--;
     if (player.stunned > 0) player.stunned--;
 
-    // Smooth visual interpolation toward logical grid cell
     const tx = (player.c + 0.5) * TILE;
     const ty = (player.r + 0.5) * TILE;
-    player.x += (tx - player.x) * 0.36;
-    player.y += (ty - player.y) * 0.36;
-    nikitaTrail.x += (player.x - player.dir * 12 - nikitaTrail.x) * 0.14;
-    nikitaTrail.y += (player.y + 2 - nikitaTrail.y) * 0.14;
+    player.x += (tx - player.x) * 0.38;
+    player.y += (ty - player.y) * 0.38;
+    nikitaTrail.x += (player.x - player.dir * 10 - nikitaTrail.x) * 0.15;
+    nikitaTrail.y += (player.y + 2 - nikitaTrail.y) * 0.15;
 
     if (moveCooldown > 0) moveCooldown--;
 
-    // Keyboard or click-path movement
     if (moveCooldown === 0 && player.stunned === 0) {
       let dc = 0;
       let dr = 0;
@@ -294,7 +313,7 @@ export function mountPalaceMazeGame(container, onWin) {
       else if (keys['ArrowUp'] || keys['KeyW']) dr = -1;
       else if (keys['ArrowDown'] || keys['KeyS']) dr = 1;
 
-      const delay = player.boostTimer > 0 ? 5 : 8;
+      const delay = player.boostTimer > 0 ? 4 : 7;
       if (dc !== 0 || dr !== 0) {
         clickPath = [];
         if (stepToCell(player.c + dc, player.r + dr)) {
@@ -310,7 +329,7 @@ export function mountPalaceMazeGame(container, onWin) {
       }
     }
 
-    // Update patrolling Palace watchwomen
+    // Update patrolling Palace watchwomen + real flashlight cone detection!
     for (const g of guards) {
       const target = g.waypoints[g.wpIdx];
       const gx = (target.c + 0.5) * TILE;
@@ -327,16 +346,29 @@ export function mountPalaceMazeGame(container, onWin) {
         g.y += g.vy * g.speed;
       }
 
-      // Catch check (gentle bounce back to start without losing badges!)
-      if (player.stunned === 0 && Math.hypot(player.x - g.x, player.y - g.y) < 18) {
-        sound.playWrong();
-        player.c = startCell.c;
-        player.r = startCell.r;
-        player.x = (startCell.c + 0.5) * TILE;
-        player.y = (startCell.r + 0.5) * TILE;
-        player.stunned = 28;
-        clickPath = [];
-        setLog('🔦 Вахтёрша: «Молодые люди, пропуск предъявите! Бегом к входу!» (Значки остались при тебе!)');
+      if (player.stunned === 0) {
+        const pdx = player.x - g.x;
+        const pdy = player.y - g.y;
+        const pDist = Math.hypot(pdx, pdy);
+
+        // Caught either by bumping directly OR stepping into the flashlight cone with line-of-sight!
+        let spotted = pDist < 15;
+        if (!spotted && pDist < 54 && hasLineOfSight(g.x, g.y, player.x, player.y)) {
+          const dot = (pdx * g.vx + pdy * g.vy) / pDist;
+          if (dot > 0.84) spotted = true;
+        }
+
+        if (spotted) {
+          caughtCount++;
+          sound.playWrong();
+          player.c = startCell.c;
+          player.r = startCell.r;
+          player.x = (startCell.c + 0.5) * TILE;
+          player.y = (startCell.r + 0.5) * TILE;
+          player.stunned = 30;
+          clickPath = [];
+          setLog(`🔦 Вахтёрша поймала в луч фонарика (раз №${caughtCount}): «Пропуск предъявите!» (Собранные значки остались при тебе!)`);
+        }
       }
     }
   }
@@ -344,35 +376,42 @@ export function mountPalaceMazeGame(container, onWin) {
   function render() {
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Draw modernist Palace floor & walls
+    // 1. Draw modernist Palace floor & walls (unexplored areas slightly dimmed for evening mystery!)
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const x = c * TILE;
         const y = r * TILE;
+        const isRev = revealed.has(`${c},${r}`);
+
         if (grid[r][c] === '#') {
-          // 1962 Soviet modernist travertine & glass-block wall
-          ctx.fillStyle = '#2d3948';
+          ctx.fillStyle = isRev ? '#2d3948' : '#1b232e';
           ctx.fillRect(x, y, TILE, TILE);
-          ctx.fillStyle = '#3f5063';
-          ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 6);
-          ctx.fillStyle = '#53677d';
-          ctx.fillRect(x + 3, y + 3, TILE - 6, 4);
+          ctx.fillStyle = isRev ? '#3f5063' : '#242e3d';
+          ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 5);
+          if (isRev) {
+            ctx.fillStyle = '#53677d';
+            ctx.fillRect(x + 3, y + 3, TILE - 6, 3);
+          }
         } else {
-          // Warm herringbone-toned Soviet Palace parquet!
-          ctx.fillStyle = (c + r) % 2 === 0 ? '#e3d5bc' : '#d9c9ac';
+          ctx.fillStyle = isRev
+            ? (c + r) % 2 === 0
+              ? '#e3d5bc'
+              : '#d9c9ac'
+            : (c + r) % 2 === 0
+              ? '#787266'
+              : '#6f695e';
           ctx.fillRect(x, y, TILE, TILE);
-          // Subtle visited breadcrumb dot
           if (visited.has(`${c},${r}`)) {
-            ctx.fillStyle = 'rgba(46, 125, 92, 0.22)';
+            ctx.fillStyle = 'rgba(46, 125, 92, 0.28)';
             ctx.beginPath();
-            ctx.arc(x + TILE / 2, y + TILE / 2, 3, 0, Math.PI * 2);
+            ctx.arc(x + TILE / 2, y + TILE / 2, 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
         }
       }
     }
 
-    // 2. Exit door tile (Vorobyovy Gory!)
+    // 2. Exit door tile
     const ex = exitCell.c * TILE;
     const ey = exitCell.r * TILE;
     const unlocked = allBadgesCollected();
@@ -380,56 +419,54 @@ export function mountPalaceMazeGame(container, onWin) {
     ctx.fillRect(ex + 2, ey + 2, TILE - 4, TILE - 4);
     ctx.strokeStyle = unlocked ? '#a5ffd6' : '#f2b880';
     ctx.lineWidth = 2;
-    ctx.strokeRect(ex + 3, ey + 3, TILE - 6, TILE - 6);
+    ctx.strokeRect(ex + 2.5, ey + 2.5, TILE - 5, TILE - 5);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 10px Inter, sans-serif';
+    ctx.font = 'bold 8px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(unlocked ? 'ВЫХОД' : '🔒', ex + TILE / 2, ey + TILE / 2 + 4);
+    ctx.fillText(unlocked ? 'ВЫХОД' : '🔒', ex + TILE / 2, ey + TILE / 2 + 3);
 
-    // 3. Collectible Badges & Coffees
-    const bob = Math.sin(tick * 0.1) * 2.5;
-    ctx.font = '18px sans-serif';
+    // 3. Collectible Badges & Coffees (always glowing gently so you can plan your route!)
+    const bob = Math.sin(tick * 0.1) * 2;
+    ctx.font = '15px sans-serif';
     ctx.textAlign = 'center';
     for (const b of badges) {
       if (b.got) continue;
       const bx = (b.c + 0.5) * TILE;
       const by = (b.r + 0.5) * TILE;
-      ctx.fillStyle = 'rgba(255, 214, 102, 0.35)';
+      ctx.fillStyle = 'rgba(255, 214, 102, 0.36)';
       ctx.beginPath();
-      ctx.arc(bx, by, 13 + Math.sin(tick * 0.12) * 2, 0, Math.PI * 2);
+      ctx.arc(bx, by, 10.5 + Math.sin(tick * 0.12) * 1.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillText(b.icon, bx, by + 6 + bob);
+      ctx.fillText(b.icon, bx, by + 5 + bob);
     }
     for (const cf of coffees) {
       if (cf.got) continue;
-      ctx.fillText('☕', (cf.c + 0.5) * TILE, (cf.r + 0.5) * TILE + 6 + bob);
+      ctx.fillText('☕', (cf.c + 0.5) * TILE, (cf.r + 0.5) * TILE + 5 + bob);
     }
 
-    // 4. Patrolling Watchwomen with golden flashlight cone!
+    // 4. Patrolling Watchwomen with visible stealth flashlight cones!
     for (const g of guards) {
       ctx.save();
       ctx.translate(g.x, g.y);
       const ang = Math.atan2(g.vy, g.vx);
-      ctx.fillStyle = 'rgba(255, 232, 128, 0.28)';
+      ctx.fillStyle = 'rgba(255, 224, 102, 0.32)';
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, 44, ang - 0.45, ang + 0.45);
+      ctx.arc(0, 0, 52, ang - 0.42, ang + 0.42);
       ctx.closePath();
       ctx.fill();
 
-      // Watchwoman sprite
       ctx.fillStyle = '#3b2e4d';
       ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#f2cfb8';
       ctx.beginPath();
-      ctx.arc(0, -3, 6, 0, Math.PI * 2);
+      ctx.arc(0, -2.5, 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#ffe066';
-      ctx.font = '11px sans-serif';
+      ctx.font = '9px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🔦', 0, 14);
+      ctx.fillText('🔦', 0, 12);
       ctx.restore();
     }
 
@@ -438,41 +475,40 @@ export function mountPalaceMazeGame(container, onWin) {
     ctx.translate(nikitaTrail.x, nikitaTrail.y);
     ctx.fillStyle = '#6c7a89';
     ctx.beginPath();
-    ctx.arc(0, 2, 8, 0, Math.PI * 2);
+    ctx.arc(0, 2, 6.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#f2cfb8';
     ctx.beginPath();
-    ctx.arc(0, -4, 5.5, 0, Math.PI * 2);
+    ctx.arc(0, -3, 4.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#c9a679';
-    ctx.fillRect(-5, -10, 10, 4);
+    ctx.fillRect(-4, -8, 8, 3);
     ctx.restore();
 
-    // 6. Anya (with her emerald-crimson elf hat!)
+    // 6. Anya (with her velvet elf hat!)
     ctx.save();
     ctx.translate(player.x, player.y);
     if (player.boostTimer > 0) {
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.fillStyle = '#255c42';
     ctx.beginPath();
-    ctx.arc(0, 2, 10, 0, Math.PI * 2);
+    ctx.arc(0, 2, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#f2cfb8';
     ctx.beginPath();
-    ctx.arc(0, -4, 6.5, 0, Math.PI * 2);
+    ctx.arc(0, -3, 5.5, 0, Math.PI * 2);
     ctx.fill();
-    // Velvet elf hat
     ctx.fillStyle = '#194a34';
-    ctx.fillRect(-6, -12, 12, 4);
+    ctx.fillRect(-5, -10, 10, 3.5);
     ctx.fillStyle = '#c84238';
-    ctx.fillRect(-6, -9, 12, 2);
+    ctx.fillRect(-5, -7.5, 10, 2);
     ctx.fillStyle = '#ffd166';
-    ctx.fillRect(6, -10, 2, 2);
+    ctx.fillRect(5, -8.5, 2, 2);
     ctx.restore();
   }
 
