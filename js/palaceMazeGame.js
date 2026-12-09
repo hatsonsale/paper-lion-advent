@@ -10,21 +10,21 @@ const TILE = 28;
 const W = COLS * TILE; // 756
 const H = ROWS * TILE; // 532
 
-// 27x19 sprawling Soviet-modernist Palace floorplan (100% BFS-verified solvable with loops!)
+// 27x19 sprawling Soviet-modernist Palace floorplan (100% BFS-verified solvable with plenty of bypass loops!)
 // '#' = wall, '.' = corridor, 'S' = Start, 'E' = Exit
 // '1'..'5' = 5 Palace Badges, 'C' = Coffee Speed Boost
 const MAP_TEMPLATE = [
   '###########################',
   '#S#...#.......#.....#..2..#',
   '#.#.#.#.#####.###.#.#####.#',
-  '#...#.#.#...#.....#.#.....#',
-  '#####.#.###.#######.#.###.#',
+  '#...#...#...#.....#.#.....#',
+  '###.#.#.###.#######.#.###.#',
   '#...#..C#...#.....#.#...#.#',
-  '#.#######.#.#.#.#.#.###.###',
+  '#.#####.#.#.#.#.#.#.###.###',
   '#.#.......#.#.#.#.#...#...#',
   '#.#.###.###.#.#.#.###.###.#',
   '#1#.#.#...#.#3#.....#.....#',
-  '#.#.#.###.#.#.###########.#',
+  '#.#.#.###.#.#.#######.###.#',
   '#...#...#.#...#.....#.....#',
   '#.###.#.#.#####.###.#.#####',
   '#.#..C#.#.......#...#.#C..#',
@@ -169,9 +169,9 @@ export function mountPalaceMazeGame(container, onWin) {
     };
 
     guards = [
-      makeGuard(7, 1, 17, 3, 1.05),   // North & Planetarium approach
-      makeGuard(5, 11, 13, 17, 1.02), // Center & South-West halls
-      makeGuard(19, 3, 21, 15, 1.1),  // East & Concert Hall wing
+      makeGuard(11, 1, 17, 3, 0.86),  // North-Center & Planetarium approach (plenty of room from Start!)
+      makeGuard(7, 11, 13, 17, 0.84), // Center & South-West halls
+      makeGuard(19, 5, 21, 15, 0.90), // East & Concert Hall wing
     ];
 
     updateBadgeUI();
@@ -351,11 +351,11 @@ export function mountPalaceMazeGame(container, onWin) {
         const pdy = player.y - g.y;
         const pDist = Math.hypot(pdx, pdy);
 
-        // Caught either by bumping directly OR stepping into the flashlight cone with line-of-sight!
-        let spotted = pDist < 15;
-        if (!spotted && pDist < 54 && hasLineOfSight(g.x, g.y, player.x, player.y)) {
+        // Caught either by bumping directly OR stepping right into the flashlight beam!
+        let spotted = pDist < 14;
+        if (!spotted && pDist < 38 && hasLineOfSight(g.x, g.y, player.x, player.y)) {
           const dot = (pdx * g.vx + pdy * g.vy) / pDist;
-          if (dot > 0.84) spotted = true;
+          if (dot > 0.88) spotted = true;
         }
 
         if (spotted) {
@@ -449,10 +449,10 @@ export function mountPalaceMazeGame(container, onWin) {
       ctx.save();
       ctx.translate(g.x, g.y);
       const ang = Math.atan2(g.vy, g.vx);
-      ctx.fillStyle = 'rgba(255, 224, 102, 0.32)';
+      ctx.fillStyle = 'rgba(255, 224, 102, 0.30)';
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, 52, ang - 0.42, ang + 0.42);
+      ctx.arc(0, 0, 38, ang - 0.36, ang + 0.36);
       ctx.closePath();
       ctx.fill();
 

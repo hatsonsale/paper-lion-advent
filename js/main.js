@@ -48,7 +48,7 @@ import {
   renderPalaceScene,
   handlePalaceClick,
 } from './palaceRealm.js?v=28';
-import { mountPalaceMazeGame } from './palaceMazeGame.js?v=29';
+import { mountPalaceMazeGame } from './palaceMazeGame.js?v=30';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
