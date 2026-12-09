@@ -44,6 +44,7 @@ import {
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
+  drawNikitaSprite,
   drawLadybugSprite,
   drawPigeonPuddle,
   drawPanelka,
@@ -68,7 +69,8 @@ import {
   drawIceRink,
   drawSantaSleigh,
   drawCandyCane,
-} from './sprites.js?v=25';
+  drawShapedCloud,
+} from './sprites.js?v=27';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
@@ -112,7 +114,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const VIEW_W = 480;
 const VIEW_H = 270;
-const WORLD_H = 1050;
+const WORLD_H = 1320;
 
 const player = {
   x: state.playerX || 152,
@@ -139,6 +141,81 @@ const ladybug = {
   y: ADVENT_DAYS[0].y - 18,
   factIdx: 0,
 };
+
+// Nikita joins Anya & Paper Lion along the long winding road between Station 8 and Station 9!
+const nikitaWalker = {
+  x: 274,
+  y: 636,
+  dir: 1,
+  walkFrame: 0,
+  walkTimer: 0,
+  active: false,
+};
+
+// Running gag along the long winding Day 8 -> Day 9 road ("Ты уже рассказывал / мы уже обсуждали!")
+const ROAD_BANTER_STOPS = [
+  {
+    id: 0,
+    y: 668,
+    speaker: 'nikita',
+    speakerName: 'Никита',
+    line: 'О, кстати, я читал про один фильм A24…',
+    anyaReply: 'Ты уже рассказывал! 🙄',
+  },
+  {
+    id: 1,
+    y: 718,
+    speaker: 'lion',
+    speakerName: 'Лев',
+    line: 'А помните, на обложке Хаски внизу…',
+    anyaReply: 'Мы уже это обсуждали!',
+  },
+  {
+    id: 2,
+    y: 768,
+    speaker: 'nikita',
+    speakerName: 'Никита',
+    line: 'Слушай, у меня идея для канала родилась…',
+    anyaReply: 'Никит, ты вчера это говорил 😂',
+  },
+  {
+    id: 3,
+    y: 818,
+    speaker: 'lion',
+    speakerName: 'Лев',
+    line: 'Между прочим, во Франции есть художник…',
+    anyaReply: 'Мы это уже 100 раз обсуждали!!',
+  },
+  {
+    id: 4,
+    y: 868,
+    speaker: 'nikita',
+    speakerName: 'Никита',
+    line: 'Ой, гляди — пурга стихла! Вон облака плывут!',
+    anyaReply: 'Вот про облака — не рассказывал ✨',
+  },
+  {
+    id: 5,
+    y: 912,
+    speaker: 'nikita',
+    speakerName: 'Никита',
+    line: 'Ладно, а про тот забор я тебе рассказывал?',
+    anyaReply: 'ТЫ УЖЕ РАССКАЗЫВАЛ! 😤❤️',
+  },
+];
+const triggeredRoadBanter = new Set();
+let activeBanter = null; // { phase: 1|2, timer: number, stop }
+let cloudBubble = null;  // { text: string, timer: number }
+
+// Recognizable shaped clouds drifting across the clear winter valley (Day 8 -> Day 9+)!
+const shapedClouds = [
+  { shape: 'lion', x: 64, y: 690, speed: 0.16, quip: 'О, смотри — это же вылитый Бумажный лев! 🦁' },
+  { shape: 'whale', x: 310, y: 742, speed: 0.13, quip: 'А вон то облако — огромный синий кит с фонтаном! 🐳' },
+  { shape: 'coffee', x: 160, y: 798, speed: 0.18, quip: 'Даже облака намекают, что пора выпить кофе ☕' },
+  { shape: 'cat', x: 370, y: 846, speed: 0.15, quip: 'Это точно котик свернулся в небе! 🐱' },
+  { shape: 'dino', x: 96, y: 896, speed: 0.14, quip: 'Гляди, длинношеий динозавр куда-то топает 🦕' },
+  { shape: 'elfhat', x: 280, y: 940, speed: 0.17, quip: 'Подожди… это что, мой эльфийский колпак?! 🧝‍♀️' },
+];
 
 let camY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H * 0.48));
 
@@ -1450,7 +1527,7 @@ function renderWorld() {
   ctx.fillStyle = '#aec2e3';
   ctx.fillRect(0, 106, VIEW_W, 5);
 
-  // 3. Winding top-to-bottom snowy road (longer scenic stretch between Day 2 and Day 3 with the Tiny Fence!)
+  // 3. Winding top-to-bottom snowy road (long scenic S-winding road between Day 8 and Day 9!)
   const waypoints = [
     [152, 148],
     [288, 152],
@@ -1468,13 +1545,24 @@ function renderWorld() {
     [336, 558],
     [164, 584], // Station 7
     [256, 622], // Station 8 (Elven Portal)
-    [344, 678], // Station 9
-    [158, 738], // Station 10
-    [326, 796], // Station 11
-    [146, 854], // Station 12
-    [332, 912], // Station 13
-    [168, 968], // Station 14
-    [344, 1004], // Station 15 (Lighthouse)
+    // Long winding valley road with clearing weather, shaped clouds & running gag banter!
+    [338, 654],
+    [388, 686],
+    [270, 714],
+    [118, 742],
+    [94, 780],
+    [228, 808],
+    [378, 838],
+    [354, 876],
+    [188, 902],
+    [224, 932],
+    [344, 948], // Station 9
+    [158, 1008], // Station 10
+    [326, 1066], // Station 11
+    [146, 1124], // Station 12
+    [332, 1182], // Station 13
+    [168, 1238], // Station 14
+    [344, 1274], // Station 15 (Lighthouse)
   ];
   for (let i = 0; i < waypoints.length - 1; i++) {
     drawPathSegment(
@@ -1508,7 +1596,7 @@ function renderWorld() {
     ctx,
     'lighthouse',
     384,
-    938,
+    1206,
     isDayCompleted(ADVENT_DAYS.length) || isDayUnlocked(ADVENT_DAYS[ADVENT_DAYS.length - 1]),
     tick
   );
@@ -1532,10 +1620,13 @@ function renderWorld() {
     { x: 396, y: 318 },
     { x: 196, y: 454 },
     { x: 422, y: 548 },
-    { x: 120, y: 690 },
-    { x: 398, y: 762 },
-    { x: 96, y: 882 },
-    { x: 394, y: 924 },
+    { x: 74, y: 690 },
+    { x: 428, y: 748 },
+    { x: 84, y: 868 },
+    { x: 416, y: 924 },
+    { x: 110, y: 1044 },
+    { x: 396, y: 1136 },
+    { x: 96, y: 1212 },
   ];
   for (const ft of festiveTrees) {
     drawFestiveTree(ctx, ft.x, ft.y, tick);
@@ -1547,18 +1638,18 @@ function renderWorld() {
   drawStringLights(ctx, 140, 354, 336, 366, tick);
   drawStringLights(ctx, 134, 494, 344, 504, tick);
   drawStringLights(ctx, 272, 586, 424, 598, tick);
-  drawStringLights(ctx, 148, 720, 344, 730, tick);
-  drawStringLights(ctx, 144, 844, 340, 856, tick);
+  drawStringLights(ctx, 120, 728, 368, 738, tick);
+  drawStringLights(ctx, 150, 990, 344, 1002, tick);
 
   // Christmas Plaza & winter wonderland right next to Station 8 and down the road!
   drawChristmasMarket(ctx, 354, 604, tick);
   drawGrandChristmasTree(ctx, 424, 636, tick);
-  drawIceRink(ctx, 250, 732, tick);
-  drawSantaSleigh(ctx, 84, 776, tick);
+  drawIceRink(ctx, 304, 774, tick);
+  drawSantaSleigh(ctx, 84, 922, tick);
 
   // Candy canes framing the portal & Christmas plaza
   const candyCanes = [
-    [226, 616], [286, 616], [316, 618], [392, 620], [326, 672], [174, 732],
+    [226, 616], [286, 616], [316, 618], [392, 620], [326, 940], [174, 1002],
   ];
   for (const [cx, cy] of candyCanes) {
     drawCandyCane(ctx, cx, cy);
@@ -1644,17 +1735,22 @@ function renderWorld() {
     ctx.stroke();
   }
 
-  // 7. Characters (depth-sorted, with parabolic hop arc when climbing the tiny fence!)
+  // 7. Characters (depth-sorted, including Nikita walking alongside on the Day 8 -> Day 9 road!)
   const jumpOffset = fenceHop
     ? Math.round(Math.sin((fenceHop.frame / fenceHop.total) * Math.PI) * 34)
     : 0;
-  if (lion.y < player.y) {
-    drawPaperLionSprite(ctx, lion.x, lion.y, tick);
-    drawAnyaSprite(ctx, player.x, player.y - jumpOffset, player.walkFrame, player.dir);
-  } else {
-    drawAnyaSprite(ctx, player.x, player.y - jumpOffset, player.walkFrame, player.dir);
-    drawPaperLionSprite(ctx, lion.x, lion.y, tick);
+  const worldActors = [
+    { y: lion.y, draw: () => drawPaperLionSprite(ctx, lion.x, lion.y, tick) },
+    { y: player.y, draw: () => drawAnyaSprite(ctx, player.x, player.y - jumpOffset, player.walkFrame, player.dir) },
+  ];
+  if (nikitaWalker.active) {
+    worldActors.push({
+      y: nikitaWalker.y,
+      draw: () => drawNikitaSprite(ctx, nikitaWalker.x, nikitaWalker.y, nikitaWalker.walkFrame, nikitaWalker.dir),
+    });
   }
+  worldActors.sort((a, b) => a.y - b.y);
+  for (const act of worldActors) act.draw();
 
   // Waiting speech bubble above Paper Lion until Anya talks to him
   if (!state.metLion) {
@@ -1670,32 +1766,104 @@ function renderWorld() {
   // Flying Ladybug ("Беспилотник Бога") — hovers & sings at Station 1, then flies after Anya!
   drawLadybugSprite(ctx, ladybug.x, ladybug.y, tick, true);
 
+  // Drifting recognizable shaped clouds over the clear valley (Day 8 -> Day 9+)!
+  const weatherClear = Math.max(0, Math.min(1, (camY + VIEW_H * 0.5 - 640) / 130));
+  if (weatherClear > 0.02) {
+    for (const c of shapedClouds) {
+      drawShapedCloud(ctx, c.x, c.y, c.shape, 0.86 * weatherClear);
+    }
+  }
+
+  // Live walking speech bubbles (Day 8 -> Day 9 running gag & cloud comments!)
+  function drawWalkBubble(anchorX, anchorY, speakerLabel, text, accent) {
+    ctx.save();
+    ctx.font = 'bold 7.5px Inter, -apple-system, sans-serif';
+    const full = speakerLabel ? `${speakerLabel}: ${text}` : text;
+    const padX = 7;
+    const textW = ctx.measureText(full).width;
+    const boxW = Math.min(VIEW_W - 16, Math.ceil(textW + padX * 2));
+    const boxH = 16;
+    const bx = Math.max(8, Math.min(VIEW_W - boxW - 8, Math.round(anchorX - boxW / 2)));
+    const by = Math.round(anchorY - 38);
+
+    ctx.fillStyle = 'rgba(12, 18, 38, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 5);
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Pointer triangle
+    const tx = Math.max(bx + 8, Math.min(bx + boxW - 8, Math.round(anchorX)));
+    ctx.fillStyle = 'rgba(12, 18, 38, 0.92)';
+    ctx.beginPath();
+    ctx.moveTo(tx - 3, by + boxH);
+    ctx.lineTo(tx + 3, by + boxH);
+    ctx.lineTo(tx, by + boxH + 4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#fff6df';
+    ctx.textAlign = 'center';
+    ctx.fillText(full, bx + boxW / 2, by + 10.5);
+    ctx.restore();
+  }
+
+  if (cloudBubble) {
+    drawWalkBubble(player.x, player.y, 'Аня', cloudBubble.text, '#85ffcf');
+  } else if (activeBanter) {
+    const st = activeBanter.stop;
+    if (activeBanter.phase === 1) {
+      const ax = st.speaker === 'nikita' ? nikitaWalker.x : lion.x;
+      const ay = st.speaker === 'nikita' ? nikitaWalker.y : lion.y;
+      drawWalkBubble(ax, ay, st.speakerName, st.line, '#f7d584');
+    } else {
+      drawWalkBubble(player.x, player.y, 'Аня', st.anyaReply, '#ff9aa2');
+    }
+  }
+
   ctx.restore();
 
-  // 8. Screen-space WILD BLIZZARD / ПУРГА (diagonal snowstorm + gusting wind streaks + frosty haze)
-  for (const f of snowflakes) {
-    ctx.fillStyle = `rgba(242, 248, 255, ${f.alpha.toFixed(2)})`;
+  // 8. Screen-space Weather: WILD BLIZZARD on Stations 1–8 -> CALM, CLEAR, BRIGHT WINTER SKY after Station 8!
+  const flakeLimit = Math.round(210 - weatherClear * 178); // 210 blizzard -> 32 gentle calm flakes
+  for (let i = 0; i < flakeLimit; i++) {
+    const f = snowflakes[i];
+    const a = f.alpha * (1 - weatherClear * 0.35);
+    ctx.fillStyle = `rgba(242, 248, 255, ${a.toFixed(2)})`;
     ctx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
   }
 
-  // Fast diagonal blizzard wind gusts
-  ctx.strokeStyle = 'rgba(226, 240, 255, 0.18)';
-  ctx.lineWidth = 1;
-  for (const w of windStreaks) {
-    ctx.beginPath();
-    ctx.moveTo(w.x, w.y);
-    ctx.lineTo(w.x - w.len, w.y + w.len * 0.42);
-    ctx.stroke();
+  // Fast diagonal blizzard wind gusts fade away completely as weather clears!
+  if (weatherClear < 0.95) {
+    ctx.strokeStyle = `rgba(226, 240, 255, ${(0.18 * (1 - weatherClear)).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    for (const w of windStreaks) {
+      ctx.beginPath();
+      ctx.moveTo(w.x, w.y);
+      ctx.lineTo(w.x - w.len, w.y + w.len * 0.42);
+      ctx.stroke();
+    }
   }
 
-  // Subtle frosty blizzard mist & winter twilight vignette
-  const mistPulse = 0.05 + 0.04 * Math.sin(tick * 0.03);
-  ctx.fillStyle = `rgba(215, 232, 255, ${mistPulse.toFixed(3)})`;
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  // Subtle frosty blizzard mist fades into soft warm sunlit clarity in the valley!
+  const mistPulse = (0.05 + 0.04 * Math.sin(tick * 0.03)) * (1 - weatherClear);
+  if (mistPulse > 0.005) {
+    ctx.fillStyle = `rgba(215, 232, 255, ${mistPulse.toFixed(3)})`;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+  if (weatherClear > 0.05) {
+    const sunGlow = ctx.createRadialGradient(VIEW_W * 0.82, 26, 10, VIEW_W * 0.82, 26, 220);
+    sunGlow.addColorStop(0, `rgba(255, 244, 200, ${(0.22 * weatherClear).toFixed(3)})`);
+    sunGlow.addColorStop(1, 'rgba(255, 244, 200, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
 
+  const vigAlpha = (0.44 - weatherClear * 0.24).toFixed(2);
   const vig = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.42, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.65);
   vig.addColorStop(0, 'rgba(8, 12, 28, 0)');
-  vig.addColorStop(1, 'rgba(8, 12, 28, 0.44)');
+  vig.addColorStop(1, `rgba(8, 12, 28, ${vigAlpha})`);
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 }
@@ -1882,6 +2050,66 @@ function update() {
     }
   }
 
+  // Nikita joins the walk alongside Anya & Paper Lion after Station 8!
+  if (player.y > 632) {
+    if (!nikitaWalker.active) {
+      nikitaWalker.active = true;
+      nikitaWalker.x = player.x + 18;
+      nikitaWalker.y = player.y - 4;
+    }
+    const targetNX = player.x + player.dir * 18;
+    const targetNY = player.y - 3;
+    const ndx = targetNX - nikitaWalker.x;
+    const ndy = targetNY - nikitaWalker.y;
+    if (Math.hypot(ndx, ndy) > 3) {
+      nikitaWalker.x += ndx * 0.085;
+      nikitaWalker.y += ndy * 0.085;
+      if (Math.abs(ndx) > 0.2) nikitaWalker.dir = ndx > 0 ? 1 : -1;
+      nikitaWalker.walkTimer++;
+      if (nikitaWalker.walkTimer % 7 === 0) {
+        nikitaWalker.walkFrame = (nikitaWalker.walkFrame + 1) % 4;
+      }
+    } else {
+      nikitaWalker.walkFrame = 0;
+    }
+  } else {
+    nikitaWalker.active = false;
+  }
+
+  // Drift recognizable shaped clouds slowly left-to-right across the clearing valley
+  for (const c of shapedClouds) {
+    c.x += c.speed;
+    if (c.x > VIEW_W + 46) c.x = -46;
+  }
+
+  // Trigger running-gag road banter ("Ты уже рассказывал / мы уже обсуждали!") along Day 8 -> Day 9 road
+  if (canMove && player.y > 645 && player.y < 935) {
+    for (const stop of ROAD_BANTER_STOPS) {
+      if (!triggeredRoadBanter.has(stop.id) && Math.abs(player.y - stop.y) < 18) {
+        triggeredRoadBanter.add(stop.id);
+        activeBanter = { phase: 1, timer: 155, stop };
+        sound.playChime();
+        break;
+      }
+    }
+  }
+  if (activeBanter) {
+    activeBanter.timer--;
+    if (activeBanter.timer <= 0) {
+      if (activeBanter.phase === 1) {
+        activeBanter.phase = 2;
+        activeBanter.timer = 165;
+        sound.playChime();
+      } else {
+        activeBanter = null;
+      }
+    }
+  }
+  if (cloudBubble) {
+    cloudBubble.timer--;
+    if (cloudBubble.timer <= 0) cloudBubble = null;
+  }
+
   // Flying Ladybug animation:
   // Before Day 1 is completed -> circles & sings around Station 1!
   // After Day 1 is completed  -> flutters behind Anya as a clickable companion!
@@ -2050,6 +2278,17 @@ canvas.addEventListener('pointerdown', (e) => {
   if (isDayCompleted(1) && Math.hypot(gx - ladybug.x, gy - ladybug.y) < 18) {
     interactWithCompanionLadybug();
     return;
+  }
+
+  // 1.5. Click on any drifting shaped cloud in the clear valley -> Anya comments on what it looks like!
+  if (camY + VIEW_H * 0.5 > 650) {
+    for (const c of shapedClouds) {
+      if (Math.hypot(gx - c.x, gy - c.y) < 28) {
+        sound.playChime();
+        cloudBubble = { text: c.quip, timer: 190 };
+        return;
+      }
+    }
   }
 
   // 2. Click on waiting Paper Lion before greeting him

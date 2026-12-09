@@ -1764,3 +1764,116 @@ export function drawCandyCane(ctx, x, y) {
   ctx.fillRect(4, -9, 2, 1);
   ctx.restore();
 }
+
+// Fluffy recognizable shaped clouds drifting across the clearing sky (Day 8 -> Day 9 road!)
+export function drawShapedCloud(ctx, x, y, shape, alpha = 0.88) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.globalAlpha = alpha;
+
+  const drawShape = (fill, ox, oy) => {
+    ctx.fillStyle = fill;
+    ctx.save();
+    ctx.translate(ox, oy);
+
+    if (shape === 'whale') {
+      // Friendly Whale cloud with tail fluke & little water spout!
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 20, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(-10, 2, 11, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(15, 2, 9, 6, 0, 0, Math.PI * 2);
+      // Tail flukes
+      ctx.ellipse(24, -4, 6, 3, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(25, 4, 6, 3, 0.5, 0, Math.PI * 2);
+      // Spout droplets on top!
+      ctx.arc(-8, -14, 3, 0, Math.PI * 2);
+      ctx.arc(-13, -17, 2.5, 0, Math.PI * 2);
+      ctx.arc(-3, -17, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (shape === 'lion') {
+      // Fluffy Lion cloud with big round mane & curled tail!
+      ctx.beginPath();
+      // Big fluffy mane
+      ctx.arc(-11, -3, 11, 0, Math.PI * 2);
+      ctx.arc(-17, -9, 5, 0, Math.PI * 2);
+      ctx.arc(-5, -10, 5, 0, Math.PI * 2);
+      ctx.arc(-19, 1, 5, 0, Math.PI * 2);
+      // Body & paws
+      ctx.ellipse(5, 2, 14, 8, 0, 0, Math.PI * 2);
+      ctx.arc(-4, 9, 4, 0, Math.PI * 2);
+      ctx.arc(13, 9, 4, 0, Math.PI * 2);
+      // Curled tail with tuft
+      ctx.arc(21, -2, 3.5, 0, Math.PI * 2);
+      ctx.arc(24, -8, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (shape === 'coffee') {
+      // Coffee Mug cloud with handle & curling steam!
+      ctx.beginPath();
+      ctx.roundRect(-14, -6, 24, 18, 5);
+      ctx.fill();
+      // Handle
+      ctx.beginPath();
+      ctx.arc(12, 3, 6, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = fill;
+      ctx.stroke();
+      // Steam puffs
+      ctx.beginPath();
+      ctx.arc(-7, -12, 3.5, 0, Math.PI * 2);
+      ctx.arc(-4, -18, 3, 0, Math.PI * 2);
+      ctx.arc(3, -13, 3.5, 0, Math.PI * 2);
+      ctx.arc(6, -19, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (shape === 'cat') {
+      // Curled-up Cat cloud with pointy ears & upright tail!
+      ctx.beginPath();
+      ctx.ellipse(2, 4, 16, 9, 0, 0, Math.PI * 2);
+      ctx.arc(-11, -1, 8, 0, Math.PI * 2);
+      // Pointy cat ears!
+      ctx.moveTo(-18, -5);
+      ctx.lineTo(-16, -14);
+      ctx.lineTo(-11, -7);
+      ctx.moveTo(-10, -7);
+      ctx.lineTo(-5, -14);
+      ctx.lineTo(-4, -5);
+      // Curled upright tail
+      ctx.arc(17, -4, 4, 0, Math.PI * 2);
+      ctx.arc(19, -10, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (shape === 'dino') {
+      // Friendly long-neck Diplodocus Dinosaur cloud!
+      ctx.beginPath();
+      ctx.ellipse(2, 4, 14, 8, 0, 0, Math.PI * 2);
+      // Legs
+      ctx.arc(-5, 11, 4, 0, Math.PI * 2);
+      ctx.arc(9, 11, 4, 0, Math.PI * 2);
+      // Long neck & head
+      ctx.ellipse(-12, -5, 4.5, 11, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(-18, -14, 6, 4, 0, 0, Math.PI * 2);
+      // Long tail
+      ctx.ellipse(18, 6, 9, 3.5, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Elf Hat cloud with jingle bell tip!
+      ctx.beginPath();
+      ctx.ellipse(0, 7, 18, 6, 0, 0, Math.PI * 2);
+      ctx.moveTo(-14, 6);
+      ctx.quadraticCurveTo(-2, -16, 16, -10);
+      ctx.quadraticCurveTo(4, -2, 13, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(19, -9, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  };
+
+  // Soft sky-blue cloud shadow underneath (makes white clouds pop cleanly over snow!)
+  drawShape('rgba(116, 148, 196, 0.38)', 2, 4);
+  // Warm sunlit ivory-white cloud puff
+  drawShape('rgba(255, 253, 246, 0.94)', 0, 0);
+
+  ctx.restore();
+}
