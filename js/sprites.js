@@ -1877,3 +1877,53 @@ export function drawShapedCloud(ctx, x, y, shape, alpha = 0.88) {
 
   ctx.restore();
 }
+
+// Mini Moscow Palace of Pioneers modernist pavilion on the main outdoor map at Station 9!
+export function drawPalaceExterior(ctx, x, y, unlocked, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Tiny checkered lawn plaza in front
+  ctx.fillStyle = '#8b9094';
+  ctx.fillRect(-34, 10, 68, 14);
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#5b6c4a' : '#4e5e40';
+    ctx.fillRect(-30 + i * 10, 12, 8, 5);
+    ctx.fillRect(-26 + i * 10, 18, 8, 4);
+  }
+
+  // Long modernist glass pavilion
+  ctx.fillStyle = '#383d42';
+  ctx.fillRect(-36, -12, 72, 4);
+  ctx.fillStyle = '#d8dee6';
+  ctx.fillRect(-36, -9, 72, 2);
+  ctx.fillStyle = '#d4d8dc';
+  ctx.fillRect(-34, -7, 16, 18); // left travertine block
+  ctx.fillStyle = unlocked ? '#49687a' : '#2c3540';
+  ctx.fillRect(-18, -7, 36, 18); // center panoramic glass
+  if (unlocked) {
+    ctx.fillStyle = Math.floor(tick / 20) % 2 === 0 ? 'rgba(255, 232, 168, 0.45)' : 'rgba(255, 232, 168, 0.32)';
+    for (let wx = -15; wx < 16; wx += 7) {
+      ctx.fillRect(wx, -4, 5, 12);
+    }
+  }
+  ctx.fillStyle = '#2b323b';
+  ctx.fillRect(18, -7, 16, 18); // right colonnade
+  ctx.fillStyle = unlocked ? '#ffd985' : '#434a54';
+  ctx.fillRect(21, -2, 10, 13);
+  ctx.fillStyle = '#eef2f6';
+  for (let cx = 19; cx <= 32; cx += 4) {
+    ctx.fillRect(cx, -7, 1, 18);
+  }
+
+  // Iconic white domes on the roof (Planetarium left + 3 Winter Garden domes right!)
+  ctx.fillStyle = '#eef3f8';
+  ctx.beginPath();
+  ctx.arc(-26, -12, 6, Math.PI, 0);
+  ctx.arc(14, -12, 4, Math.PI, 0);
+  ctx.arc(22, -12, 4, Math.PI, 0);
+  ctx.arc(30, -12, 4, Math.PI, 0);
+  ctx.fill();
+
+  ctx.restore();
+}

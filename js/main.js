@@ -42,6 +42,14 @@ import {
   handleElvenClick,
 } from './elvenRealm.js?v=26';
 import {
+  createPalaceScene,
+  enterPalaceRealm,
+  updatePalaceScene,
+  renderPalaceScene,
+  handlePalaceClick,
+} from './palaceRealm.js?v=28';
+import { mountPalaceMazeGame } from './palaceMazeGame.js?v=28';
+import {
   drawAnyaSprite,
   drawPaperLionSprite,
   drawNikitaSprite,
@@ -70,7 +78,8 @@ import {
   drawSantaSleigh,
   drawCandyCane,
   drawShapedCloud,
-} from './sprites.js?v=27';
+  drawPalaceExterior,
+} from './sprites.js?v=28';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
@@ -280,6 +289,7 @@ let gameStarted = false;
 const cinemaScene = createCinemaScene();
 const bookshopScene = createBookshopScene();
 const elvenScene = createElvenScene();
+const palaceScene = createPalaceScene();
 
 // Typewriter state
 let typewriterFull = '';
@@ -527,6 +537,20 @@ function startDayDialogue(dayObj) {
       'Никита',
       'Ого, портал перенёс нас прямо в Эльфийское королевство в духе «Героев Меча и Магии III»! Все вокруг стали эльфами — вон даже Марта и Лев на полянке! Осмотри сундук, обелиск, поговори с детьми — а у ворот замка справа ждёт Тёмный Лорд Дедлайнов!',
       'ЭЛЬФИЙСКОЕ КОРОЛЕВСТВО · ОПЛОТ'
+    );
+    return;
+  }
+
+  // Station 9 (9 декабря) enters the walkable Moscow Palace of Pioneers!
+  if (dayObj.day === 9 && !palaceScene.active) {
+    sound.playChime();
+    enterPalaceRealm(palaceScene);
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'Узнаёшь это место? Московский Дворец пионеров на Воробьёвых горах — белые купола, клетчатая площадь и наша самая первая долгая прогулка! Прогуляйся вдоль стеклянного фасада, а в Главном входе справа тебя ждёт лабиринт коридоров Дворца!',
+      'ДВОРЕЦ ПИОНЕРОВ · ВОРОБЬЁВЫ ГОРЫ'
     );
     return;
   }
@@ -912,6 +936,51 @@ function handleElvenHotspot(id) {
   }
 }
 
+function handlePalaceHotspot(id) {
+  if (id === 'exit_road') {
+    sound.playChime();
+    palaceScene.active = false;
+    return;
+  }
+  if (id === 'planetarium') {
+    sound.playChime();
+    palaceScene.visitedPlanetarium = true;
+    openSimpleMessage(
+      null,
+      'anya',
+      'Аня',
+      'Помнишь, как я здесь работала и показывала тебе Дворец пионеров? Мы тогда просто пошли прогуляться — и в итоге проговорили несколько часов подряд обо всём на свете!',
+      'КУПОЛ ПЛАНЕТАРИЯ · ПЕРВАЯ ПРОГУЛКА 🔭'
+    );
+    return;
+  }
+  if (id === 'gallery') {
+    sound.playChime();
+    palaceScene.visitedGallery = true;
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'Через эти огромные окна 1962 года видно Зимний сад с настоящими пальмами под тремя белыми куполами! Идеальная советская модернистская эстетика.',
+      'СТЕКЛЯННАЯ ГАЛЕРЕЯ И ЗИМНИЙ САД 🌴'
+    );
+    return;
+  }
+  if (id === 'maze_entrance') {
+    const day9 = ADVENT_DAYS.find((d) => d.day === 9);
+    if (!day9) return;
+    sound.playChime();
+    activeDialogue = {
+      dayObj: day9,
+      phase: 'task',
+      step: 0,
+      taskDone: false,
+    };
+    dialogueLayer.classList.remove('hidden');
+    renderDialogueStep();
+  }
+}
+
 function startFenceDialogue() {
   if (state.climbedFence) {
     sound.playChime();
@@ -1225,6 +1294,20 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Забрать лут и звезду ★';
     });
+  } else if (task.type === 'palace_maze') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Аня-Экскурсовод 🏛️';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountPalaceMazeGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Выйти на Воробьёвы горы и забрать звезду ★';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -1386,6 +1469,9 @@ function advanceDialogue() {
       if (dayObj.day === 8 && elvenScene.active) {
         elvenScene.active = false;
       }
+      if (dayObj.day === 9 && palaceScene.active) {
+        palaceScene.active = false;
+      }
     }
   }
 }
@@ -1436,6 +1522,10 @@ function renderWorld() {
   }
   if (elvenScene.active) {
     renderElvenScene(ctx, elvenScene, tick, isDayCompleted(8));
+    return;
+  }
+  if (palaceScene.active) {
+    renderPalaceScene(ctx, palaceScene, tick, isDayCompleted(9));
     return;
   }
   ctx.imageSmoothingEnabled = false;
@@ -1659,6 +1749,12 @@ function renderWorld() {
   const day8 = ADVENT_DAYS.find((d) => d.day === 8);
   if (day8) {
     drawElvenPortal(ctx, day8.x, day8.y - 2, isDayUnlocked(day8), tick);
+  }
+
+  // Mini Moscow Palace of Pioneers pavilion right beside Station 9 (9 декабря)!
+  const day9 = ADVENT_DAYS.find((d) => d.day === 9);
+  if (day9) {
+    drawPalaceExterior(ctx, day9.x + 58, day9.y - 8, isDayUnlocked(day9), tick);
   }
 
   // Living winter scenes: kids throwing snowballs & someone riding a sled!
@@ -1905,6 +2001,17 @@ function update() {
     updateElvenScene(elvenScene, keys, canMove, tick, handleElvenHotspot);
     if (elvenScene.nearSpot && canMove) {
       interactLabelEl.textContent = elvenScene.nearSpot.label;
+      interactHintEl.classList.remove('hidden');
+    } else {
+      interactHintEl.classList.add('hidden');
+    }
+    return;
+  }
+
+  if (palaceScene.active) {
+    updatePalaceScene(palaceScene, keys, canMove, tick, handlePalaceHotspot);
+    if (palaceScene.nearSpot && canMove) {
+      interactLabelEl.textContent = palaceScene.nearSpot.label;
       interactHintEl.classList.remove('hidden');
     } else {
       interactHintEl.classList.add('hidden');
@@ -2208,6 +2315,11 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         handleElvenHotspot(elvenScene.nearSpot.id);
       }
+    } else if (palaceScene.active && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      if (palaceScene.nearSpot) {
+        e.preventDefault();
+        handlePalaceHotspot(palaceScene.nearSpot.id);
+      }
     } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startLionWelcome();
@@ -2267,6 +2379,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (elvenScene.active) {
     if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
       handleElvenClick(elvenScene, gx, gyScreen, handleElvenHotspot);
+    }
+    return;
+  }
+  if (palaceScene.active) {
+    if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
+      handlePalaceClick(palaceScene, gx, gyScreen, handlePalaceHotspot);
     }
     return;
   }
