@@ -2584,3 +2584,102 @@ html, body {
 .mono-btn.hidden {
   display: none;
 }
+
+/* Super Anya Bros. · WORLD 1-10 ($1,000,000 Mario Platformer — Day 10) */
+.mario-shell {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 3px solid #f7d98c;
+  background: #141a2b;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+}
+
+.mario-hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 9px 14px;
+  background: #0c0f1a;
+  border-bottom: 2px solid rgba(247, 217, 140, 0.45);
+  text-align: center;
+}
+
+.mario-hud-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mario-hud-col span {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #9cb2d4;
+  font-weight: 700;
+}
+
+.mario-hud-col strong {
+  font-size: 14px;
+  color: #ffe066;
+  font-weight: 800;
+}
+
+.mario-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #5c94fc;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.mario-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: #111624;
+  border-top: 2px solid rgba(247, 217, 140, 0.3);
+  flex-wrap: wrap;
+}
+
+.mario-log {
+  flex: 1;
+  min-width: 220px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #f4e6c2;
+}
+
+.mario-touch-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mario-tbtn {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(247, 217, 140, 0.45);
+  background: rgba(247, 217, 140, 0.14);
+  color: #fff3cc;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.mario-tbtn-jump {
+  background: linear-gradient(180deg, #d94848 0%, #a82828 100%);
+  border-color: #ffd166;
+}
+
+.mario-tbtn:active {
+  transform: scale(0.95);
+}

@@ -49,7 +49,7 @@ import {
   handlePalaceClick,
 } from './palaceRealm.js?v=28';
 import { mountPalaceMazeGame } from './palaceMazeGame.js?v=30';
-import { mountMonopolyGame } from './monopolyGame.js?v=31';
+import { mountMarioGame } from './marioGame.js?v=33';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -238,8 +238,8 @@ const ROAD_BANTER_STOPS = [
     y: 1094,
     speaker: 'lion',
     speakerName: 'Лев',
-    line: 'Осторожно — впереди Банк Мечты и твоя Монополия!',
-    anyaReply: 'О, вот это уже мой размерчик 🎲',
+    line: 'Осторожно — впереди Банк Мечты и забег на миллион!',
+    anyaReply: 'О, вот это уже мой размерчик 🍄💸',
   },
 ];
 const triggeredRoadBanter = new Set();
@@ -1351,19 +1351,19 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Выйти на Воробьёвы горы и забрать звезду ★';
     });
-  } else if (task.type === 'monopoly') {
+  } else if (task.type === 'mario_million') {
     dialogueLayer.classList.add('fullscreen-mode');
     drawPortrait(portraitCanvas, 'anya');
-    speakerNameEl.textContent = 'Миллионерша Аня 💸';
+    speakerNameEl.textContent = 'Super Anya Bros. 🍄';
     dialogueTextEl.textContent = task.prompt;
     if (activeMiniGameCleanup) {
       activeMiniGameCleanup();
       activeMiniGameCleanup = null;
     }
-    activeMiniGameCleanup = mountMonopolyGame(dialogueInteractiveEl, () => {
+    activeMiniGameCleanup = mountMarioGame(dialogueInteractiveEl, () => {
       activeDialogue.taskDone = true;
       btnNextDialogue.classList.remove('hidden');
-      btnNextDialogue.textContent = 'Забрать чек и звезду ★';
+      btnNextDialogue.textContent = 'Забрать миллион и звезду ★';
     });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
@@ -2343,7 +2343,7 @@ function update() {
       if (gotCount === wealthCoins.length) {
         sound.playStarUnlocked();
         coinPopups.push({ x: coin.x, y: coin.y - 10, text: '+$1 000 000! 💰', life: 70 });
-        cloudBubble = { text: 'Ого, ровно $1 000 000! Пошли в Монополию! 💸', timer: 190 };
+        cloudBubble = { text: 'Ого, ровно $1 000 000! Пошли в Банк Мечты! 💸', timer: 190 };
       } else {
         sound.playChime();
         coinPopups.push({ x: coin.x, y: coin.y - 10, text: '+$125 000 🪙', life: 48 });
