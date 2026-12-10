@@ -1927,3 +1927,149 @@ export function drawPalaceExterior(ctx, x, y, unlocked, tick) {
 
   ctx.restore();
 }
+
+// Sparkling gold coin pile on the snowy Wealth Trail (Day 9 -> Day 10!)
+export function drawGoldCoinTrail(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  const shimmer = Math.floor(tick / 12) % 2 === 0;
+  ctx.fillStyle = 'rgba(255, 214, 102, 0.28)';
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.fill();
+  const coins = [[-4, 1], [0, -2], [4, 2], [-1, 3], [2, -1]];
+  for (let i = 0; i < coins.length; i++) {
+    const [cx, cy] = coins[i];
+    ctx.fillStyle = (i + (shimmer ? 1 : 0)) % 2 === 0 ? '#ffd166' : '#e09f3e';
+    ctx.fillRect(cx, cy, 3, 2);
+  }
+  if (shimmer) {
+    ctx.fillStyle = '#fff9db';
+    ctx.fillRect(0, -4, 1, 3);
+    ctx.fillRect(-1, -3, 3, 1);
+  }
+  ctx.restore();
+}
+
+// Comical Golden Snowman in a Top Hat along the Wealth Trail!
+export function drawGoldenSnowman(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.26)';
+  ctx.fillRect(-8, 4, 16, 4);
+  // Golden snowballs
+  ctx.fillStyle = '#e5b24c';
+  ctx.fillRect(-6, -4, 12, 9);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(-5, -11, 10, 8);
+  ctx.fillRect(-4, -17, 8, 6);
+  // Sparkle
+  if (Math.floor(tick / 14) % 2 === 0) {
+    ctx.fillStyle = '#fff9db';
+    ctx.fillRect(-3, -15, 2, 2);
+  }
+  // Red bow tie & fancy black Top Hat!
+  ctx.fillStyle = '#d94848';
+  ctx.fillRect(-3, -11, 6, 2);
+  ctx.fillStyle = '#1e2230';
+  ctx.fillRect(-6, -18, 12, 2);
+  ctx.fillRect(-4, -24, 8, 6);
+  ctx.fillStyle = '#d94848';
+  ctx.fillRect(-4, -20, 8, 1);
+  ctx.restore();
+}
+
+// Parked Black Limousine in the Snowdrift along the Wealth Trail!
+export function drawSnowLimousine(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  // Snow shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.28)';
+  ctx.fillRect(-26, 6, 52, 4);
+  // Sleek long black body
+  ctx.fillStyle = '#1a1e2b';
+  ctx.fillRect(-24, -4, 48, 10);
+  ctx.fillRect(-16, -10, 30, 6);
+  // Tinted gold-lit limo windows
+  ctx.fillStyle = '#3b4a66';
+  ctx.fillRect(-14, -9, 8, 4);
+  ctx.fillRect(-4, -9, 10, 4);
+  ctx.fillRect(8, -9, 5, 4);
+  // Snow on roof
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-15, -11, 28, 2);
+  // Golden trim & shiny wheels
+  ctx.fillStyle = '#e5b24c';
+  ctx.fillRect(-24, 1, 48, 1);
+  ctx.fillStyle = '#11141c';
+  ctx.fillRect(-18, 4, 6, 5);
+  ctx.fillRect(12, 4, 6, 5);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(-16, 6, 2, 2);
+  ctx.fillRect(14, 6, 2, 2);
+  // Glowing headlights
+  if (Math.floor(tick / 20) % 2 === 0 || true) {
+    ctx.fillStyle = '#fff3b0';
+    ctx.fillRect(23, -1, 2, 3);
+    ctx.fillStyle = 'rgba(255, 243, 176, 0.24)';
+    ctx.fillRect(25, -2, 8, 5);
+  }
+  ctx.restore();
+}
+
+// Dream Bank / Monopoly Mansion at Station 10 (10 декабря)!
+export function drawDreamBank(ctx, x, y, unlocked, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Snow shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.3)';
+  ctx.fillRect(-34, 18, 68, 6);
+
+  // Marble steps
+  ctx.fillStyle = '#c8d4e3';
+  ctx.fillRect(-30, 14, 60, 5);
+  ctx.fillStyle = '#e6eef8';
+  ctx.fillRect(-27, 11, 54, 4);
+
+  // Main emerald-and-marble Bank facade
+  ctx.fillStyle = '#1d4d3e';
+  ctx.fillRect(-28, -14, 56, 26);
+
+  // 4 Classical White & Gold Columns
+  ctx.fillStyle = '#eef3f8';
+  for (const cx of [-24, -10, 6, 20]) {
+    ctx.fillRect(cx, -12, 4, 23);
+    ctx.fillStyle = '#e5b24c';
+    ctx.fillRect(cx - 1, -13, 6, 2);
+    ctx.fillRect(cx - 1, 9, 6, 2);
+    ctx.fillStyle = '#eef3f8';
+  }
+
+  // Grand golden vault doors
+  ctx.fillStyle = unlocked ? '#ffd985' : '#4a5568';
+  ctx.fillRect(-5, -4, 10, 15);
+  ctx.fillStyle = '#2a1c12';
+  ctx.fillRect(-1, -4, 2, 15);
+
+  // Triangular neoclassical pediment roof + snow cap
+  ctx.fillStyle = '#d4dde8';
+  ctx.beginPath();
+  ctx.moveTo(-32, -14);
+  ctx.lineTo(0, -30);
+  ctx.lineTo(32, -14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#e5b24c';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Glowing "$1M" gold badge in the pediment!
+  const pulse = Math.floor(tick / 16) % 2 === 0;
+  ctx.fillStyle = unlocked ? (pulse ? '#fff3b0' : '#ffd166') : '#8d99b8';
+  ctx.font = 'bold 7px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('$1M', 0, -17);
+
+  ctx.restore();
+}

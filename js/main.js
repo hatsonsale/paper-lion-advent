@@ -49,6 +49,7 @@ import {
   handlePalaceClick,
 } from './palaceRealm.js?v=28';
 import { mountPalaceMazeGame } from './palaceMazeGame.js?v=30';
+import { mountMonopolyGame } from './monopolyGame.js?v=31';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -79,7 +80,11 @@ import {
   drawCandyCane,
   drawShapedCloud,
   drawPalaceExterior,
-} from './sprites.js?v=28';
+  drawGoldCoinTrail,
+  drawGoldenSnowman,
+  drawSnowLimousine,
+  drawDreamBank,
+} from './sprites.js?v=31';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
@@ -123,7 +128,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const VIEW_W = 480;
 const VIEW_H = 270;
-const WORLD_H = 1320;
+const WORLD_H = 1440;
 
 const player = {
   x: state.playerX || 152,
@@ -210,6 +215,31 @@ const ROAD_BANTER_STOPS = [
     speakerName: 'Никита',
     line: 'Ладно, а про тот забор я тебе рассказывал?',
     anyaReply: 'ТЫ УЖЕ РАССКАЗЫВАЛ! 😤❤️',
+  },
+  // Wealth Trail banter between Station 9 (Palace of Pioneers) and Station 10 ($1M Monopoly)!
+  {
+    id: 6,
+    y: 990,
+    speaker: 'nikita',
+    speakerName: 'Никита',
+    line: 'Ого! Откуда на снегу столько золотых монеток?!',
+    anyaReply: 'Не спрашивай, просто собираем 👀✨',
+  },
+  {
+    id: 7,
+    y: 1044,
+    speaker: 'nikita',
+    speakerName: 'Никита',
+    line: 'Слушай, а если бы прямо сейчас дали $1 000 000?',
+    anyaReply: 'Сразу книжный и кинотеатр без жующих! 💸',
+  },
+  {
+    id: 8,
+    y: 1094,
+    speaker: 'lion',
+    speakerName: 'Лев',
+    line: 'Осторожно — впереди Банк Мечты и твоя Монополия!',
+    anyaReply: 'О, вот это уже мой размерчик 🎲',
   },
 ];
 const triggeredRoadBanter = new Set();
@@ -1308,6 +1338,20 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Выйти на Воробьёвы горы и забрать звезду ★';
     });
+  } else if (task.type === 'monopoly') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Миллионерша Аня 💸';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountMonopolyGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Забрать чек и звезду ★';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -1646,13 +1690,18 @@ function renderWorld() {
     [354, 876],
     [188, 902],
     [224, 932],
-    [344, 948], // Station 9
-    [158, 1008], // Station 10
-    [326, 1066], // Station 11
-    [146, 1124], // Station 12
-    [332, 1182], // Station 13
-    [168, 1238], // Station 14
-    [344, 1274], // Station 15 (Lighthouse)
+    [344, 948], // Station 9 (Palace of Pioneers)
+    // Wealth Trail: winding golden-coin road from Station 9 to Station 10 ($1M Monopoly)!
+    [378, 984],
+    [256, 1018],
+    [130, 1054],
+    [262, 1090],
+    [158, 1128], // Station 10 ($1M Monopoly)
+    [326, 1186], // Station 11
+    [146, 1244], // Station 12
+    [332, 1302], // Station 13
+    [168, 1358], // Station 14
+    [344, 1394], // Station 15 (Lighthouse)
   ];
   for (let i = 0; i < waypoints.length - 1; i++) {
     drawPathSegment(
@@ -1686,7 +1735,7 @@ function renderWorld() {
     ctx,
     'lighthouse',
     384,
-    1206,
+    1326,
     isDayCompleted(ADVENT_DAYS.length) || isDayUnlocked(ADVENT_DAYS[ADVENT_DAYS.length - 1]),
     tick
   );
@@ -1755,6 +1804,22 @@ function renderWorld() {
   const day9 = ADVENT_DAYS.find((d) => d.day === 9);
   if (day9) {
     drawPalaceExterior(ctx, day9.x + 58, day9.y - 8, isDayUnlocked(day9), tick);
+  }
+
+  // Wealth Trail (Day 9 -> Day 10): sparkling gold coins, Golden Snowman, Limo & Dream Bank!
+  const coinSpots = [
+    [364, 976], [308, 1004], [248, 1020], [184, 1038], [136, 1058], [202, 1076], [248, 1094], [198, 1114],
+  ];
+  for (const [cx, cy] of coinSpots) {
+    drawGoldCoinTrail(ctx, cx, cy, tick);
+  }
+  drawGoldenSnowman(ctx, 336, 1044, tick);
+  drawSnowLimousine(ctx, 368, 1096, tick);
+
+  // Dream Bank ($1M Monopoly Mansion) right beside Station 10!
+  const day10 = ADVENT_DAYS.find((d) => d.day === 10);
+  if (day10) {
+    drawDreamBank(ctx, day10.x - 62, day10.y - 10, isDayUnlocked(day10), tick);
   }
 
   // Living winter scenes: kids throwing snowballs & someone riding a sled!
@@ -2189,8 +2254,8 @@ function update() {
     if (c.x > VIEW_W + 46) c.x = -46;
   }
 
-  // Trigger running-gag road banter ("Ты уже рассказывал / мы уже обсуждали!") along Day 8 -> Day 9 road
-  if (canMove && player.y > 645 && player.y < 935) {
+  // Trigger running-gag road banter (Day 8 -> Day 9 & Wealth Trail Day 9 -> Day 10)
+  if (canMove && player.y > 645 && player.y < 1118) {
     for (const stop of ROAD_BANTER_STOPS) {
       if (!triggeredRoadBanter.has(stop.id) && Math.abs(player.y - stop.y) < 18) {
         triggeredRoadBanter.add(stop.id);
