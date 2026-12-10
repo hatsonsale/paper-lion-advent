@@ -246,6 +246,19 @@ const triggeredRoadBanter = new Set();
 let activeBanter = null; // { phase: 1|2, timer: number, stop }
 let cloudBubble = null;  // { text: string, timer: number }
 
+// Collectible gold coins along the Day 9 -> Day 10 Wealth Trail (8 x $125,000 = $1,000,000!)
+const wealthCoins = [
+  { id: 0, x: 364, y: 976, collected: false },
+  { id: 1, x: 308, y: 1004, collected: false },
+  { id: 2, x: 248, y: 1020, collected: false },
+  { id: 3, x: 184, y: 1038, collected: false },
+  { id: 4, x: 136, y: 1058, collected: false },
+  { id: 5, x: 202, y: 1076, collected: false },
+  { id: 6, x: 248, y: 1094, collected: false },
+  { id: 7, x: 198, y: 1114, collected: false },
+];
+const coinPopups = []; // { x, y, text, life }
+
 // Recognizable shaped clouds drifting across the clear winter valley (Day 8 -> Day 9+)!
 const shapedClouds = [
   { shape: 'lion', x: 64, y: 690, speed: 0.16, quip: 'О, смотри — это же вылитый Бумажный лев! 🦁' },
@@ -1806,12 +1819,12 @@ function renderWorld() {
     drawPalaceExterior(ctx, day9.x + 58, day9.y - 8, isDayUnlocked(day9), tick);
   }
 
-  // Wealth Trail (Day 9 -> Day 10): sparkling gold coins, Golden Snowman, Limo & Dream Bank!
-  const coinSpots = [
-    [364, 976], [308, 1004], [248, 1020], [184, 1038], [136, 1058], [202, 1076], [248, 1094], [198, 1114],
-  ];
-  for (const [cx, cy] of coinSpots) {
-    drawGoldCoinTrail(ctx, cx, cy, tick);
+  // Wealth Trail (Day 9 -> Day 10): collectible gold coins, Golden Snowman, Limo & Dream Bank!
+  for (const coin of wealthCoins) {
+    if (!coin.collected) {
+      const bob = Math.round(Math.sin(tick * 0.1 + coin.id) * 1.5);
+      drawGoldCoinTrail(ctx, coin.x, coin.y + bob, tick + coin.id * 5);
+    }
   }
   drawGoldenSnowman(ctx, 336, 1044, tick);
   drawSnowLimousine(ctx, 368, 1096, tick);
@@ -1927,6 +1940,19 @@ function renderWorld() {
   // Flying Ladybug ("Беспилотник Бога") — hovers & sings at Station 1, then flies after Anya!
   drawLadybugSprite(ctx, ladybug.x, ladybug.y, tick, true);
 
+  // Floating "+$125k" popups when Anya collects gold coins on the Wealth Trail!
+  for (const p of coinPopups) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, p.life / 18);
+    ctx.font = 'bold 8px Inter, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#141008';
+    ctx.fillText(p.text, Math.round(p.x) + 1, Math.round(p.y) + 1);
+    ctx.fillStyle = '#ffe066';
+    ctx.fillText(p.text, Math.round(p.x), Math.round(p.y));
+    ctx.restore();
+  }
+
   // Drifting recognizable shaped clouds over the clear valley (Day 8 -> Day 9+)!
   const weatherClear = Math.max(0, Math.min(1, (camY + VIEW_H * 0.5 - 640) / 130));
   if (weatherClear > 0.02) {
@@ -2027,6 +2053,33 @@ function renderWorld() {
   vig.addColorStop(1, `rgba(8, 12, 28, ${vigAlpha})`);
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  // On-screen Gold Coin Counter while walking the Wealth Trail (Day 9 -> Day 10)!
+  if (player.y > 950 && player.y < 1155) {
+    const gotCount = wealthCoins.filter((c) => c.collected).length;
+    const totalUsd = gotCount * 125000;
+    const label =
+      gotCount === wealthCoins.length
+        ? '💰 СОБРАН $1 000 000! ПОШЛИ В БАНК!'
+        : `💰 СОБРАНО: $${totalUsd.toLocaleString('ru-RU')} / $1 000 000`;
+    ctx.save();
+    ctx.font = 'bold 7.5px Inter, -apple-system, sans-serif';
+    const tw = ctx.measureText(label).width;
+    const bw = Math.ceil(tw + 16);
+    const bx = Math.round((VIEW_W - bw) / 2);
+    const by = 8;
+    ctx.fillStyle = 'rgba(14, 24, 20, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, 16, 6);
+    ctx.fill();
+    ctx.strokeStyle = gotCount === wealthCoins.length ? '#85ffcf' : '#ffd166';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = gotCount === wealthCoins.length ? '#a5ffd6' : '#ffe082';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, VIEW_W / 2, by + 10.5);
+    ctx.restore();
+  }
 }
 
 // Game update loop
@@ -2280,6 +2333,27 @@ function update() {
   if (cloudBubble) {
     cloudBubble.timer--;
     if (cloudBubble.timer <= 0) cloudBubble = null;
+  }
+
+  // Collectible gold coins along the Day 9 -> Day 10 Wealth Trail!
+  for (const coin of wealthCoins) {
+    if (!coin.collected && Math.hypot(player.x - coin.x, player.y - coin.y) < 20) {
+      coin.collected = true;
+      const gotCount = wealthCoins.filter((c) => c.collected).length;
+      if (gotCount === wealthCoins.length) {
+        sound.playStarUnlocked();
+        coinPopups.push({ x: coin.x, y: coin.y - 10, text: '+$1 000 000! 💰', life: 70 });
+        cloudBubble = { text: 'Ого, ровно $1 000 000! Пошли в Монополию! 💸', timer: 190 };
+      } else {
+        sound.playChime();
+        coinPopups.push({ x: coin.x, y: coin.y - 10, text: '+$125 000 🪙', life: 48 });
+      }
+    }
+  }
+  for (let i = coinPopups.length - 1; i >= 0; i--) {
+    coinPopups[i].y -= 0.4;
+    coinPopups[i].life--;
+    if (coinPopups[i].life <= 0) coinPopups.splice(i, 1);
   }
 
   // Flying Ladybug animation:
