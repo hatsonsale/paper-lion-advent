@@ -49,7 +49,7 @@ import {
   handlePalaceClick,
 } from './palaceRealm.js?v=28';
 import { mountPalaceMazeGame } from './palaceMazeGame.js?v=30';
-import { mountMarioGame } from './marioGame.js?v=33';
+import { mountMarioGame } from './marioGame.js?v=34';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,

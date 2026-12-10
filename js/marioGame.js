@@ -50,7 +50,7 @@ export function mountMarioGame(container, onWin) {
     <canvas class="mario-canvas" width="${VIEW_W}" height="${VIEW_H}"></canvas>
     <div class="mario-bottom">
       <div class="mario-log" id="mario-log">
-        ← → / A D — бежать · Space / ↑ / W — прыгать! Бей головой золотые блоки [?], прыгай на Гумб-Дедлайнов и доберись до Флагштока $1M!
+        ← → / A D — бежать · Space / ↑ / W — прыжок и ДВОЙНОЙ прыжок! Бей золотые блоки [?] и доберись до Флагштока $1M!
       </div>
       <div class="mario-touch-btns">
         <button type="button" class="mario-tbtn" id="mbtn-left">◀</button>
@@ -101,6 +101,7 @@ export function mountMarioGame(container, onWin) {
     vy: 0,
     dir: 1,
     onGround: false,
+    jumpsLeft: 2,
     coyote: 0,
     jumpBuf: 0,
     invuln: 0,
@@ -258,6 +259,7 @@ export function mountMarioGame(container, onWin) {
     player.vy = 0;
     player.dir = 1;
     player.onGround = false;
+    player.jumpsLeft = 2;
     player.invuln = initial ? 0 : 70;
     lionPet.x = player.x - 24;
     lionPet.y = player.y + 8;
@@ -401,9 +403,13 @@ export function mountMarioGame(container, onWin) {
       if (Math.abs(player.vx) < 0.15) player.vx = 0;
     }
 
-    // Coyote time & jump buffer
-    if (player.onGround) player.coyote = 7;
-    else if (player.coyote > 0) player.coyote--;
+    // Coyote time, jump buffer & DOUBLE JUMP!
+    if (player.onGround) {
+      player.coyote = 7;
+      player.jumpsLeft = 2;
+    } else if (player.coyote > 0) {
+      player.coyote--;
+    }
 
     if (jumpJustPressed) {
       player.jumpBuf = 7;
@@ -412,12 +418,32 @@ export function mountMarioGame(container, onWin) {
       player.jumpBuf--;
     }
 
-    if (player.jumpBuf > 0 && player.coyote > 0) {
-      player.vy = -11.4;
-      player.onGround = false;
-      player.coyote = 0;
-      player.jumpBuf = 0;
-      sound.playChime();
+    if (player.jumpBuf > 0) {
+      if (player.coyote > 0) {
+        player.vy = -11.4;
+        player.onGround = false;
+        player.coyote = 0;
+        player.jumpsLeft = 1;
+        player.jumpBuf = 0;
+        sound.playChime();
+      } else if (player.jumpsLeft > 0) {
+        // Air Double Jump!
+        player.vy = -10.4;
+        player.jumpsLeft = 0;
+        player.jumpBuf = 0;
+        sound.playChime();
+        for (let k = 0; k < 6; k++) {
+          const a = Math.PI * (0.15 + (k / 5) * 0.7);
+          fireworks.push({
+            x: player.x + player.w / 2,
+            y: player.y + player.h,
+            vx: Math.cos(a) * 1.6,
+            vy: Math.sin(a) * 0.8,
+            color: '#ffffff',
+            life: 14,
+          });
+        }
+      }
     }
 
     // Variable jump height (short tap = short hop!)
@@ -555,6 +581,7 @@ export function mountMarioGame(container, onWin) {
           e.alive = false;
           e.squishTimer = 28;
           player.vy = -8.4;
+          player.jumpsLeft = 1;
           money += 25000;
           sound.playStarUnlocked();
           addPopup(e.x + 13, e.y - 8, '💥 ДЕДЛАЙН СПЛЮЩЕН +$25k', '#a5ffd6');
