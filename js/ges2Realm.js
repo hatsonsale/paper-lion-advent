@@ -30,30 +30,37 @@ export function getGes2Hotspots() {
   return [
     {
       id: 'venus',
-      x: 92,
+      x: 80,
       y: 162,
-      r: 30,
+      r: 26,
       label: 'Осмотреть Палеолитическую Венеру (20 000 лет) 🗿',
     },
     {
+      id: 'beuys',
+      x: 146,
+      y: 162,
+      r: 30,
+      label: 'Объект №10: «Войлочный костюм» Йозефа Бойса 🧥',
+    },
+    {
       id: 'fox',
-      x: 176,
-      y: 158,
-      r: 32,
+      x: 214,
+      y: 160,
+      r: 28,
       label: 'Подойти к «Упоротому лису» Адель Морс 🦊',
     },
     {
       id: 'clay',
-      x: 262,
+      x: 282,
       y: 160,
-      r: 32,
+      r: 28,
       label: 'Осмотреть «Большую глину № 4» Урса Фишера 🪨',
     },
     {
       id: 'peter',
-      x: 338,
-      y: 158,
-      r: 30,
+      x: 344,
+      y: 160,
+      r: 26,
       label: 'Посмотреть мини-Петра I Церетели ⚓',
     },
     {
@@ -254,73 +261,103 @@ export function renderGes2Scene(ctx, scene, tick, isDay11Done) {
     ctx.fillRect(fx, 154, 1, 116);
   }
 
-  // 3. FIVE REAL EXHIBITS OF "THINGS, IDOLS, BANANAS"!
+  // 3. SIX REAL EXHIBITS OF "THINGS, IDOLS, BANANAS"!
 
   // Exhibit 1: Paleolithic Venus (20,000 years old) in glass vitrine
-  drawPodium(ctx, 92, 154, 30, 22);
+  drawPodium(ctx, 80, 154, 28, 22);
   ctx.fillStyle = 'rgba(180, 215, 245, 0.25)';
-  ctx.fillRect(82, 116, 20, 22);
+  ctx.fillRect(70, 116, 20, 22);
   ctx.strokeStyle = '#9bb5d4';
-  ctx.strokeRect(82.5, 116.5, 19, 21);
-  // Tiny ivory Paleolithic Venus figurine
+  ctx.strokeRect(70.5, 116.5, 19, 21);
   ctx.fillStyle = '#d4c3a3';
-  ctx.fillRect(90, 121, 4, 4);
-  ctx.fillRect(88, 125, 8, 6);
-  ctx.fillRect(89, 131, 6, 5);
+  ctx.fillRect(78, 121, 4, 4);
+  ctx.fillRect(76, 125, 8, 6);
+  ctx.fillRect(77, 131, 6, 5);
   ctx.fillStyle = '#536078';
   ctx.font = '5px Inter, sans-serif';
-  ctx.fillText('ВЕНЕРА', 92, 148);
+  ctx.fillText('ВЕНЕРА', 80, 148);
 
-  // Exhibit 2: "Stoned Fox" (Упоротый лис) sitting on its iconic wooden chair!
-  drawPodium(ctx, 176, 154, 38, 22);
-  // Wooden chair
+  // Exhibit 2 (OBJECT #10): Joseph Beuys "Felt Suit" in tall glass vitrine (1-to-1 from photo!)
+  drawPodium(ctx, 146, 154, 34, 22);
+  // Tall glass display case
+  ctx.fillStyle = 'rgba(204, 228, 248, 0.28)';
+  ctx.fillRect(132, 92, 28, 46);
+  ctx.strokeStyle = '#8fa9c7';
+  ctx.strokeRect(132.5, 92.5, 27, 45);
+  // Wooden coat hanger inside vitrine!
+  ctx.strokeStyle = '#b07b48';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(146, 97);
+  ctx.lineTo(139, 102);
+  ctx.lineTo(153, 102);
+  ctx.closePath();
+  ctx.stroke();
+  // Grey-brown felt jacket & wide felt trousers hanging inside!
+  ctx.fillStyle = '#6e6559';
+  ctx.fillRect(138, 102, 16, 14); // jacket
+  ctx.fillStyle = '#5c544a';
+  ctx.fillRect(145, 102, 2, 14); // lapel seam
+  ctx.fillStyle = '#7c7366';
+  ctx.fillRect(140, 116, 5, 18); // left pant leg
+  ctx.fillRect(147, 116, 5, 18); // right pant leg
+  // Little "10" + yellow star on white plinth (just like the real photo!)
+  ctx.fillStyle = '#2b3444';
+  ctx.font = 'bold 5px Inter, sans-serif';
+  ctx.fillText('10', 142, 148);
+  ctx.fillStyle = '#f2c94c';
+  ctx.fillRect(149, 144, 3, 3);
+  ctx.fillStyle = '#536078';
+  ctx.font = '5px Inter, sans-serif';
+  ctx.fillText('БОЙС', 146, 156);
+
+  // Exhibit 3: "Stoned Fox" (Упоротый лис) sitting on its iconic wooden chair!
+  drawPodium(ctx, 214, 154, 36, 22);
   ctx.fillStyle = '#7c4d2b';
-  ctx.fillRect(168, 120, 3, 18); // backrest
-  ctx.fillRect(168, 130, 14, 3); // seat
-  ctx.fillRect(179, 133, 2, 5);
-  // Iconic ginger Stoned Fox with huge wide-open staring eyes!
+  ctx.fillRect(206, 120, 3, 18);
+  ctx.fillRect(206, 130, 14, 3);
+  ctx.fillRect(217, 133, 2, 5);
   ctx.fillStyle = '#d9702c';
-  ctx.fillRect(171, 122, 9, 9); // torso
-  ctx.fillRect(172, 115, 8, 7); // head
-  ctx.fillRect(172, 112, 2, 3); // ears
-  ctx.fillRect(178, 112, 2, 3);
+  ctx.fillRect(209, 122, 9, 9);
+  ctx.fillRect(210, 115, 8, 7);
+  ctx.fillRect(210, 112, 2, 3);
+  ctx.fillRect(216, 112, 2, 3);
   ctx.fillStyle = '#fff3e0';
-  ctx.fillRect(174, 124, 4, 5);
-  // Wide staring meme eyes!
+  ctx.fillRect(212, 124, 4, 5);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(173, 117, 3, 3);
-  ctx.fillRect(177, 117, 3, 3);
+  ctx.fillRect(211, 117, 3, 3);
+  ctx.fillRect(215, 117, 3, 3);
   ctx.fillStyle = '#18141c';
-  ctx.fillRect(174, 118, 1, 1);
-  ctx.fillRect(178, 118, 1, 1);
+  ctx.fillRect(212, 118, 1, 1);
+  ctx.fillRect(216, 118, 1, 1);
   ctx.fillStyle = '#536078';
-  ctx.fillText('УПОРОТЫЙ ЛИС', 176, 148);
+  ctx.fillText('УПОРОТЫЙ ЛИС', 214, 148);
 
-  // Exhibit 3: "Big Clay #4" (Большая глина № 4) by Urs Fischer!
-  drawPodium(ctx, 262, 154, 38, 22);
+  // Exhibit 4: "Big Clay #4" (Большая глина № 4) by Urs Fischer!
+  drawPodium(ctx, 282, 154, 34, 22);
   ctx.fillStyle = '#adb7c4';
-  ctx.fillRect(253, 126, 18, 12);
-  ctx.fillRect(255, 118, 13, 10);
-  ctx.fillRect(258, 112, 8, 7);
-  ctx.fillStyle = '#d8e0eb'; // shiny aluminum clay lumps!
-  ctx.fillRect(255, 127, 6, 4);
-  ctx.fillRect(262, 120, 5, 4);
-  ctx.fillRect(259, 113, 4, 3);
+  ctx.fillRect(273, 126, 18, 12);
+  ctx.fillRect(275, 118, 13, 10);
+  ctx.fillRect(278, 112, 8, 7);
+  ctx.fillStyle = '#d8e0eb';
+  ctx.fillRect(275, 127, 6, 4);
+  ctx.fillRect(282, 120, 5, 4);
+  ctx.fillRect(279, 113, 4, 3);
   ctx.fillStyle = '#536078';
-  ctx.fillText('ГЛИНА №4', 262, 148);
+  ctx.fillText('ГЛИНА №4', 282, 148);
 
-  // Exhibit 4: Mini Peter I Monument by Tsereteli!
-  drawPodium(ctx, 338, 154, 34, 22);
-  ctx.fillStyle = '#6b5344'; // bronze ship hull
-  ctx.fillRect(328, 129, 20, 8);
-  ctx.fillStyle = '#8c6e58'; // mast & sails
-  ctx.fillRect(337, 112, 2, 18);
+  // Exhibit 5: Mini Peter I Monument by Tsereteli!
+  drawPodium(ctx, 344, 154, 32, 22);
+  ctx.fillStyle = '#6b5344';
+  ctx.fillRect(334, 129, 20, 8);
+  ctx.fillStyle = '#8c6e58';
+  ctx.fillRect(343, 112, 2, 18);
   ctx.fillStyle = '#c4a882';
-  ctx.fillRect(331, 116, 14, 8);
-  ctx.fillStyle = '#4a3a2f'; // tiny Peter silhouette on top
-  ctx.fillRect(336, 108, 4, 5);
+  ctx.fillRect(337, 116, 14, 8);
+  ctx.fillStyle = '#4a3a2f';
+  ctx.fillRect(342, 108, 4, 5);
   ctx.fillStyle = '#536078';
-  ctx.fillText('ПЁТР I', 338, 148);
+  ctx.fillText('ПЁТР I', 344, 148);
 
   // Exhibit 5 (RIGHT WALL FEATURE): Maurizio Cattelan's "Comedian" — BANANA DUCT-TAPED TO THE WALL!
   ctx.fillStyle = '#ffffff';
