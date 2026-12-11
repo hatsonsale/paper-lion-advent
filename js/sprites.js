@@ -2168,3 +2168,114 @@ export function drawShootingGallery(ctx, x, y, unlocked, tick) {
 
   ctx.restore();
 }
+
+// Scenic ambient artifact 1: Mini "Big Clay #4" snow sculpture near GES-2 (between Day 10 & 11)
+export function drawOutdoorClayArtifact(ctx, x, y) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.25)';
+  ctx.fillRect(-11, 5, 22, 4);
+  ctx.fillStyle = '#adb7c4';
+  ctx.fillRect(-9, -6, 18, 12);
+  ctx.fillRect(-7, -14, 13, 9);
+  ctx.fillRect(-4, -20, 8, 7);
+  ctx.fillStyle = '#e6eef8';
+  ctx.fillRect(-7, -15, 7, 3);
+  ctx.fillRect(-3, -21, 5, 2);
+  ctx.restore();
+}
+
+// Scenic ambient artifact 2: Vintage Red New Year Postbox for letters to Santa (between Day 11 & 12)
+export function drawNewYearPostbox(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.26)';
+  ctx.fillRect(-7, 4, 14, 3);
+  ctx.fillStyle = '#2b3445';
+  ctx.fillRect(-2, -6, 4, 11);
+  ctx.fillStyle = '#c83232';
+  ctx.fillRect(-6, -18, 12, 13);
+  ctx.fillStyle = '#eef5ff'; // snow cap on postbox
+  ctx.fillRect(-7, -20, 14, 3);
+  ctx.fillStyle = '#181e2c'; // mail slot
+  ctx.fillRect(-4, -14, 8, 2);
+  ctx.fillStyle = Math.floor(tick / 18) % 2 === 0 ? '#ffe066' : '#f2b84b';
+  ctx.fillRect(-2, -10, 4, 3); // golden emblem
+  ctx.restore();
+}
+
+// Scenic ambient artifact 3: Snowy Bench with a steaming coffee cup & open book (between Day 12 & 13)
+export function drawCoffeeBookBench(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.24)';
+  ctx.fillRect(-14, 4, 28, 3);
+  ctx.fillStyle = '#5c3c28';
+  ctx.fillRect(-13, -6, 26, 3); // backrest
+  ctx.fillRect(-13, -1, 26, 3); // seat
+  ctx.fillRect(-11, 2, 2, 4);
+  ctx.fillRect(9, 2, 2, 4);
+  // Open little storybook on left side of bench
+  ctx.fillStyle = '#fff7e6';
+  ctx.fillRect(-9, -4, 8, 3);
+  ctx.fillStyle = '#c84b31';
+  ctx.fillRect(-5, -4, 1, 3);
+  // Steaming coffee cup on right side
+  ctx.fillStyle = '#d94848';
+  ctx.fillRect(4, -5, 4, 4);
+  const sy = Math.floor(tick / 16) % 2;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+  ctx.fillRect(5, -8 - sy, 1, 2);
+  ctx.restore();
+}
+
+// Scenic ambient artifact 4: Glowing Festive Pine Arch with Golden Bell (between Day 13 & 14)
+export function drawFestiveArch(ctx, x, y, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.fillStyle = '#1b543b';
+  ctx.fillRect(-16, -24, 4, 26);
+  ctx.fillRect(12, -24, 4, 26);
+  ctx.fillRect(-16, -26, 32, 5);
+  // Twinkling fairy bulbs
+  const cols = ['#ff595e', '#ffca3a', '#8ac926', '#4cc9f0'];
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = cols[(i + Math.floor(tick / 16)) % cols.length];
+    ctx.fillRect(-12 + i * 5, -24, 2, 2);
+  }
+  // Golden jingle bell hanging in center
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(-2, -21, 5, 5);
+  ctx.fillStyle = '#fff5c2';
+  ctx.fillRect(-1, -20, 2, 2);
+  ctx.restore();
+}
+
+// Scenic ambient artifact 5: Snowy Brass Telescope on Tripod pointing toward the Lighthouse (between Day 14 & 15)
+export function drawSnowTelescope(ctx, x, y) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.24)';
+  ctx.fillRect(-8, 4, 16, 3);
+  // Wooden tripod
+  ctx.strokeStyle = '#5c3c28';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -10);
+  ctx.lineTo(-6, 5);
+  ctx.moveTo(0, -10);
+  ctx.lineTo(6, 5);
+  ctx.moveTo(0, -10);
+  ctx.lineTo(0, 5);
+  ctx.stroke();
+  // Brass telescope tube
+  ctx.strokeStyle = '#e5b24c';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(-7, -9);
+  ctx.lineTo(9, -17);
+  ctx.stroke();
+  ctx.fillStyle = '#a5d8ff';
+  ctx.fillRect(8, -19, 3, 3);
+  ctx.restore();
+}

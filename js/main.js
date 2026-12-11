@@ -95,7 +95,12 @@ import {
   drawDreamBank,
   drawGes2Exterior,
   drawShootingGallery,
-} from './sprites.js?v=40';
+  drawOutdoorClayArtifact,
+  drawNewYearPostbox,
+  drawCoffeeBookBench,
+  drawFestiveArch,
+  drawSnowTelescope,
+} from './sprites.js?v=41';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
@@ -1990,6 +1995,13 @@ function renderWorld() {
     drawShootingGallery(ctx, day12.x - 58, day12.y - 6, isDayUnlocked(day12), tick);
   }
 
+  // Scenic ambient artifacts between stations along the snowy road!
+  drawOutdoorClayArtifact(ctx, 256, 1152);
+  drawNewYearPostbox(ctx, 246, 1214, tick);
+  drawCoffeeBookBench(ctx, 244, 1274, tick);
+  drawFestiveArch(ctx, 252, 1326, tick);
+  drawSnowTelescope(ctx, 256, 1378);
+
   // Living winter scenes: kids throwing snowballs & someone riding a sled!
   drawSnowballKids(ctx, 368, 238, tick);
   drawSnowballKids(ctx, 108, 496, tick + 42);
@@ -2064,7 +2076,7 @@ function renderWorld() {
     ctx.stroke();
   }
 
-  // 7. Characters (depth-sorted, including Nikita walking alongside on the Day 8 -> Day 9 road!)
+  // 7. Characters (depth-sorted: Anya + Paper Lion only — clean & uncluttered!)
   const jumpOffset = fenceHop
     ? Math.round(Math.sin((fenceHop.frame / fenceHop.total) * Math.PI) * 34)
     : 0;
@@ -2072,12 +2084,6 @@ function renderWorld() {
     { y: lion.y, draw: () => drawPaperLionSprite(ctx, lion.x, lion.y, tick) },
     { y: player.y, draw: () => drawAnyaSprite(ctx, player.x, player.y - jumpOffset, player.walkFrame, player.dir) },
   ];
-  if (nikitaWalker.active) {
-    worldActors.push({
-      y: nikitaWalker.y,
-      draw: () => drawNikitaSprite(ctx, nikitaWalker.x, nikitaWalker.y, nikitaWalker.walkFrame, nikitaWalker.dir),
-    });
-  }
   worldActors.sort((a, b) => a.y - b.y);
   for (const act of worldActors) act.draw();
 
@@ -2092,8 +2098,10 @@ function renderWorld() {
     ctx.fillText('Привет!', Math.round(lion.x), Math.round(lion.y - 17 + bob));
   }
 
-  // Flying Ladybug ("Беспилотник Бога") — hovers & sings at Station 1, then flies after Anya!
-  drawLadybugSprite(ctx, ladybug.x, ladybug.y, tick, true);
+  // Ladybug only hovers at Station 1 before Day 1 is completed (removed as following companion)
+  if (!isDayCompleted(1)) {
+    drawLadybugSprite(ctx, ladybug.x, ladybug.y, tick, true);
+  }
 
   // Floating "+$125k" popups when Anya collects gold coins on the Wealth Trail!
   for (const p of coinPopups) {
@@ -2157,9 +2165,7 @@ function renderWorld() {
   } else if (activeBanter) {
     const st = activeBanter.stop;
     if (activeBanter.phase === 1) {
-      const ax = st.speaker === 'nikita' ? nikitaWalker.x : lion.x;
-      const ay = st.speaker === 'nikita' ? nikitaWalker.y : lion.y;
-      drawWalkBubble(ax, ay, st.speakerName, st.line, '#f7d584');
+      drawWalkBubble(lion.x, lion.y, 'Лев', st.line, '#f7d584');
     } else {
       drawWalkBubble(player.x, player.y, 'Аня', st.anyaReply, '#ff9aa2');
     }
@@ -2441,31 +2447,8 @@ function update() {
     }
   }
 
-  // Nikita joins the walk alongside Anya & Paper Lion after Station 8!
-  if (player.y > 632) {
-    if (!nikitaWalker.active) {
-      nikitaWalker.active = true;
-      nikitaWalker.x = player.x + 18;
-      nikitaWalker.y = player.y - 4;
-    }
-    const targetNX = player.x + player.dir * 18;
-    const targetNY = player.y - 3;
-    const ndx = targetNX - nikitaWalker.x;
-    const ndy = targetNY - nikitaWalker.y;
-    if (Math.hypot(ndx, ndy) > 3) {
-      nikitaWalker.x += ndx * 0.085;
-      nikitaWalker.y += ndy * 0.085;
-      if (Math.abs(ndx) > 0.2) nikitaWalker.dir = ndx > 0 ? 1 : -1;
-      nikitaWalker.walkTimer++;
-      if (nikitaWalker.walkTimer % 7 === 0) {
-        nikitaWalker.walkFrame = (nikitaWalker.walkFrame + 1) % 4;
-      }
-    } else {
-      nikitaWalker.walkFrame = 0;
-    }
-  } else {
-    nikitaWalker.active = false;
-  }
+  // Companion Nikita removed from outdoor road per user preference
+  nikitaWalker.active = false;
 
   // Drift recognizable shaped clouds slowly left-to-right across the clearing valley
   for (const c of shapedClouds) {
