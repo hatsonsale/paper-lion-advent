@@ -47,7 +47,7 @@ export function mountBananaGame(container, onWin) {
       </div>
       <div class="banana-hud-item">
         <span>СОСТОЯНИЕ</span>
-        <strong id="banana-timer">🍌🍌🍌🍌</strong>
+        <strong id="banana-timer">🍌🍌🍌🍌🍌</strong>
       </div>
     </div>
     <canvas class="banana-canvas" width="${W}" height="${H}"></canvas>
@@ -82,10 +82,10 @@ export function mountBananaGame(container, onWin) {
   let lightX = BX - 210;
   let lightY = BY - 45;
 
-  // Stage 4 (22-second fun 3-wave defense!)
-  const DEFEND_TOTAL_FRAMES = 22 * 60;
+  // Stage 4 (16-second relaxed, fun defense!)
+  const DEFEND_TOTAL_FRAMES = 16 * 60;
   let defendFrames = DEFEND_TOTAL_FRAMES;
-  let hp = 4;
+  let hp = 5;
   let combo = 0;
   let hands = []; // { id, x, y, sx, sy, speed, kind: 'normal'|'artist'|'phone', hp, maxHp, label, slapped, alpha }
   let spawnCooldown = 42;
@@ -109,18 +109,18 @@ export function mountBananaGame(container, onWin) {
     priceEl.textContent = '$' + price.toLocaleString('ru-RU');
     if (phase === 'aim_angle') {
       phaseEl.textContent = '1/4 · УГОЛ БАНАНА';
-      timerEl.textContent = '🍌🍌🍌🍌';
+      timerEl.textContent = '🍌🍌🍌🍌🍌';
     } else if (phase === 'aim_tape') {
       phaseEl.textContent = '2/4 · СЕРЫЙ СКОТЧ';
-      timerEl.textContent = '🍌🍌🍌🍌';
+      timerEl.textContent = '🍌🍌🍌🍌🍌';
     } else if (phase === 'aim_light') {
       phaseEl.textContent = '3/4 · СВЕТ СОФИТА';
       timerEl.textContent = '📸 КАТАЛОГ';
     } else if (phase === 'defend') {
       const sec = Math.max(0, Math.ceil(defendFrames / 60));
-      const wave = sec > 15 ? 1 : sec > 7 ? 2 : 3;
-      phaseEl.textContent = `4/4 · ВОЛНА ${wave} (${sec}с)`;
-      timerEl.textContent = '🍌'.repeat(hp) + '🖤'.repeat(Math.max(0, 4 - hp));
+      const wave = sec > 11 ? 1 : sec > 5 ? 2 : 3;
+      phaseEl.textContent = `4/4 · ЗАЩИТА (${sec}с)`;
+      timerEl.textContent = '🍌'.repeat(hp) + '🖤'.repeat(Math.max(0, 5 - hp));
     } else {
       phaseEl.textContent = '🔨 ПРОДАНО!';
       timerEl.textContent = '🏆 ШЕДЕВР';
@@ -145,15 +145,15 @@ export function mountBananaGame(container, onWin) {
   function startDefendPhase() {
     phase = 'defend';
     defendFrames = DEFEND_TOTAL_FRAMES;
-    hp = 4;
+    hp = 5;
     combo = 0;
     hands = [];
     tapePeel = 0;
     isPeeling = false;
-    nextPeelTick = tick + 10 * 60;
-    spawnCooldown = 42;
+    nextPeelTick = tick + 7 * 60;
+    spawnCooldown = 50;
     actionBtn.classList.add('hidden');
-    setLog('😱 ТРЕВОГА! 22 секунды до удара молотка! Кликай по рукам (художник 🕶️ — 2 клика!) и прижимай банан, если отклеится скотч!');
+    setLog('😱 ТРЕВОГА! 16 секунд до удара молотка! Кликай по рукам посетителей и прижми банан, если отклеится скотч!');
     updateHUD();
   }
 
@@ -235,18 +235,18 @@ export function mountBananaGame(container, onWin) {
     const roll = Math.random();
     let kind = 'normal';
     let maxHp = 1;
-    let speed = 1.05 + wave * 0.16 + Math.random() * 0.35;
+    let speed = 0.68 + wave * 0.08 + Math.random() * 0.18;
     let label = HUNGRY_LABELS[Math.floor(Math.random() * HUNGRY_LABELS.length)];
 
-    if (wave >= 2 && roll < 0.24) {
+    if (wave >= 2 && roll < 0.25) {
       kind = 'artist';
-      maxHp = 2;
-      speed = 0.98 + wave * 0.12;
-      label = '🕶️ ГОЛОДНЫЙ ХУДОЖНИК! (2 клика)';
-    } else if (roll > 0.76) {
+      maxHp = 1;
+      speed = 0.72 + wave * 0.08;
+      label = '🕶️ ГОЛОДНЫЙ ХУДОЖНИК!';
+    } else if (roll > 0.74) {
       kind = 'phone';
       maxHp = 1;
-      speed = 1.28 + wave * 0.15;
+      speed = 0.82 + wave * 0.08;
       label = '📱 СЕЛФИ ВПЛОТНУЮ!';
     }
 
@@ -271,34 +271,34 @@ export function mountBananaGame(container, onWin) {
     tick++;
 
     if (phase === 'aim_angle') {
-      bananaAngle = Math.sin(tick * 0.045) * 0.92;
+      bananaAngle = Math.sin(tick * 0.032) * 0.88;
     } else if (phase === 'aim_tape') {
-      tapeX += tapeDir * 5.0;
+      tapeX += tapeDir * 3.4;
       if (tapeX > BX + 178) tapeDir = -1;
       if (tapeX < BX - 178) tapeDir = 1;
     } else if (phase === 'aim_light') {
-      lightX = BX + Math.sin(tick * 0.038) * 185;
-      lightY = BY + Math.cos(tick * 0.056) * 52;
+      lightX = BX + Math.sin(tick * 0.028) * 175;
+      lightY = BY + Math.cos(tick * 0.042) * 46;
     } else if (phase === 'defend') {
       defendFrames--;
       const sec = Math.max(0, Math.ceil(defendFrames / 60));
-      const wave = sec > 15 ? 1 : sec > 7 ? 2 : 3;
+      const wave = sec > 11 ? 1 : sec > 5 ? 2 : 3;
       if (tick % 15 === 0) updateHUD();
 
-      // Peeling tape twist!
+      // Peeling tape twist (slow and very forgiving!)
       if (!isPeeling && tick >= nextPeelTick && sec > 4) {
         isPeeling = true;
-        tapePeel = 12;
+        tapePeel = 10;
         sound.playWrong();
         addPopup(BX, BY - 78, '⚠️ СКОТЧ ОТКЛЕИВАЕТСЯ! КЛИКНИ БАНАН!', '#d9480f');
-        setLog('⚠️ ВНИМАНИЕ! Скотч отклеивается! Кликни по самому БАНАНУ, чтобы прижать его к стене!');
+        setLog('⚠️ Скотч чуть отклеился! Кликни по самому БАНАНУ, чтобы прижать его обратно!');
       }
       if (isPeeling) {
-        tapePeel += 0.2;
+        tapePeel += 0.11;
         if (tapePeel >= 100) {
           isPeeling = false;
           tapePeel = 0;
-          nextPeelTick = tick + 15 * 60;
+          nextPeelTick = tick + 20 * 60;
           hp--;
           combo = 0;
           sound.playWrong();
@@ -311,11 +311,11 @@ export function mountBananaGame(container, onWin) {
         }
       }
 
-      // Escalating spawns across 3 waves
+      // Relaxed, fun spawns across 3 waves
       spawnCooldown--;
       if (spawnCooldown <= 0) {
         spawnHungryHand(wave);
-        const baseCd = wave === 1 ? 68 : wave === 2 ? 56 : 46;
+        const baseCd = wave === 1 ? 88 : wave === 2 ? 76 : 66;
         spawnCooldown = baseCd + Math.floor(Math.random() * 20);
       }
 
@@ -381,13 +381,13 @@ export function mountBananaGame(container, onWin) {
 
   function resetDefendAfterEat() {
     setLog('😂 Шедевр всё-таки пострадал! Приклеиваем свежий банан из «Пятёрочки» и начинаем защиту заново!');
-    hp = 4;
+    hp = 5;
     combo = 0;
     defendFrames = DEFEND_TOTAL_FRAMES;
     hands = [];
     isPeeling = false;
     tapePeel = 0;
-    nextPeelTick = tick + 10 * 60;
+    nextPeelTick = tick + 7 * 60;
     updateHUD();
   }
 
@@ -686,9 +686,9 @@ export function mountBananaGame(container, onWin) {
         return;
       }
 
-      // Check slapping reaching hands (generous 54px hitbox!)
+      // Check slapping reaching hands (super generous 64px hitbox!)
       for (const h of hands) {
-        if (!h.slapped && Math.hypot(mx - h.x, my - h.y) < 54) {
+        if (!h.slapped && Math.hypot(mx - h.x, my - h.y) < 64) {
           h.hp--;
           h.hitFlash = 10;
           if (h.hp <= 0) {
