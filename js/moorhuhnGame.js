@@ -7,9 +7,15 @@ import { sound } from './audio.js';
 const W = 860;
 const H = 480;
 const WORLD_W = 1320;
-const TARGET_SCORE = 2500;
-const ROUND_SECONDS = 65;
+const ROUND1_SCORE = 1500;
+const ROUND2_SCORE = 3500;
+const ROUND_SECONDS = 90;
 const MAX_AMMO = 6;
+
+const kuzTargetImg = new Image();
+kuzTargetImg.src = 'assets/kuz-target-8bit.png?v=43';
+const kuzHorseImg = new Image();
+kuzHorseImg.src = 'assets/kuz-horse-8bit.png?v=43';
 
 const KUZ_QUIPS = [
   '«А почему не в Excel?!»',
@@ -29,8 +35,8 @@ export function mountMoorhuhnGame(container, onWin) {
   shell.innerHTML = `
     <div class="moor-hud">
       <div class="moor-hud-item">
-        <span>ОЧКИ</span>
-        <strong id="moor-score">0 / ${TARGET_SCORE}</strong>
+        <span>РАУНД / ОЧКИ</span>
+        <strong id="moor-score">Р1 · 0 / ${ROUND1_SCORE}</strong>
       </div>
       <div class="moor-hud-item">
         <span>ВРЕМЯ</span>
@@ -67,6 +73,8 @@ export function mountMoorhuhnGame(container, onWin) {
   const logEl = shell.querySelector('#moor-log');
 
   let score = 0;
+  let round = 1; // 1 -> 2 -> 3 (Boss!)
+  let boss = null; // { x, y, vx, hp, maxHp, hitFlash }
   let timeLeft = ROUND_SECONDS * 60;
   let ammo = MAX_AMMO;
   let combo = 0;
@@ -103,7 +111,9 @@ export function mountMoorhuhnGame(container, onWin) {
   }
 
   function updateHUD() {
-    scoreEl.textContent = `${score} / ${TARGET_SCORE}`;
+    if (round === 1) scoreEl.textContent = `Р1 · ${score} / ${ROUND1_SCORE}`;
+    else if (round === 2) scoreEl.textContent = `Р2 · ${score} / ${ROUND2_SCORE}`;
+    else scoreEl.textContent = boss ? `БОСС · HP ${boss.hp}/${boss.maxHp}` : `🏆 ${score}`;
     timeEl.textContent = `${Math.max(0, Math.ceil(timeLeft / 60))}с`;
     const mult = combo >= 5 ? 2 : combo >= 3 ? 1.5 : 1;
     comboEl.textContent = mult > 1 ? `🔥 ×${mult}` : '×1';
@@ -123,6 +133,8 @@ export function mountMoorhuhnGame(container, onWin) {
 
   function initRound() {
     score = 0;
+    round = 1;
+    boss = null;
     timeLeft = ROUND_SECONDS * 60;
     ammo = MAX_AMMO;
     combo = 0;
@@ -135,7 +147,24 @@ export function mountMoorhuhnGame(container, onWin) {
     puffs = [];
     spawnTimer = 14;
     updateHUD();
-    setLog('Панорамный тир Moorhuhn! Веди прицел к краям, чтобы крутить обзор! Сбей 2 500 очков за 65 секунд (ЛКМ — выстрел, Space / ПКМ — перезарядка).');
+    setLog('Раунд 1/3 (Разминка)! Веди прицел к краям экрана, чтобы крутить обзор! Набери 1 500 очков, потом Раунд 2 и Финальный Босс!');
+  }
+
+  function checkRoundProgression() {
+    if (round === 1 && score >= ROUND1_SCORE) {
+      round = 2;
+      sound.playStarUnlocked();
+      addPopup(camX + W / 2, 130, '⚡ РАУНД 2: КОННЫЙ ГАЛОП!', '#fff3b0');
+      setLog('⚡ РАУНД 2/3! Мишени ускоряются — дойди до 3 500 очков, чтобы вызвать Финального Босса!');
+      updateHUD();
+    } else if (round === 2 && score >= ROUND2_SCORE) {
+      round = 3;
+      boss = { x: WORLD_W / 2, y: 300, vx: 3.1, hp: 10, maxHp: 10, hitFlash: 0 };
+      sound.playStarUnlocked();
+      addPopup(camX + W / 2, 130, '🐴 РАУНД 3: БОСС «КОННЫЙ ПАРАД»!', '#ff8787');
+      setLog('🔥 ФИНАЛЬНЫЙ БОСС! Огромный картонный «Конный парад Кузнецовой» (10 попаданий) — сбей его из ружья!');
+      updateHUD();
+    }
   }
 
   function spawnTarget() {
@@ -242,6 +271,26 @@ export function mountMoorhuhnGame(container, onWin) {
       puffs.push({ x: wx, y: wy, vx: Math.cos(a) * 1.9, vy: Math.sin(a) * 1.9, r: 5 + Math.random() * 4, life: 16 });
     }
 
+    // Check Boss hit first in Round 3!
+    if (boss && Math.hypot(wx - boss.x, wy - (boss.y - 24)) < 78) {
+      boss.hp--;
+      boss.hitFlash = 10;
+      boss.vx = (boss.vx >= 0 ? -1 : 1) * (3.2 + (boss.maxHp - boss.hp) * 0.2);
+      score += 200;
+      sound.playStarUnlocked();
+      addPopup(boss.x, boss.y - 72, `💥 БОСС -1 HP! (${boss.hp}/${boss.maxHp})`, '#ffe066');
+      setLog(`🎯 Попадание по Боссу! Осталось ${boss.hp} попаданий! ${KUZ_QUIPS[boss.hp % KUZ_QUIPS.length]}`);
+      updateHUD();
+      if (boss.hp <= 0) {
+        boss = null;
+        won = true;
+        sound.playStarUnlocked();
+        setLog(`🏆 ВСЕ 3 РАУНДА И БОСС ПРОЙДЕНЫ! Финальный рекорд: ${score} очков! Забирай награду внизу ★`);
+        if (onWin) onWin();
+      }
+      return;
+    }
+
     let hitTarget = null;
     for (let i = targets.length - 1; i >= 0; i--) {
       const t = targets[i];
@@ -273,6 +322,7 @@ export function mountMoorhuhnGame(container, onWin) {
         } else if (hitTarget.kind === 'kuz_popup') {
           setLog(`🎯 Мишень «Кузнецова» сбита (+${gained})! ${hitTarget.quip}`);
         }
+        checkRoundProgression();
       } else {
         combo = 0;
         score = Math.max(0, score + hitTarget.pts);
@@ -281,13 +331,6 @@ export function mountMoorhuhnGame(container, onWin) {
         setLog('🕊️ Не стреляй в голубя — это наш пасхальный голубь!');
       }
       updateHUD();
-
-      if (score >= TARGET_SCORE && !won) {
-        won = true;
-        sound.playStarUnlocked();
-        setLog(`🏆 РЕКОРД ТИРА ПОБИТ! Набрано ${score} очков! Забирай награду внизу ★`);
-        if (onWin) onWin();
-      }
     } else {
       combo = 0;
       sound.playChime();
@@ -327,14 +370,22 @@ export function mountMoorhuhnGame(container, onWin) {
     if (timeLeft <= 0) {
       lost = true;
       sound.playWrong();
-      setLog(`⏰ Время вышло! Набрано ${score} / ${TARGET_SCORE}. Жми «↺ Заново»!`);
+      setLog(`⏰ Время вышло! Набрано ${score} очков (Раунд ${round}/3). Жми «↺ Заново»!`);
       return;
     }
 
+    if (boss) {
+      if (boss.hitFlash > 0) boss.hitFlash--;
+      boss.x += boss.vx;
+      boss.y = 300 + Math.sin(tick * 0.1) * 18;
+      if (boss.x < 130) boss.vx = Math.abs(boss.vx);
+      if (boss.x > WORLD_W - 130) boss.vx = -Math.abs(boss.vx);
+    }
+
     spawnTimer--;
-    if (spawnTimer <= 0 && targets.length < 10) {
+    if (spawnTimer <= 0 && targets.length < (round === 1 ? 8 : 10)) {
       spawnTarget();
-      spawnTimer = 26 + Math.floor(Math.random() * 20);
+      spawnTimer = round === 1 ? 28 + Math.floor(Math.random() * 20) : 20 + Math.floor(Math.random() * 16);
     }
 
     for (let i = targets.length - 1; i >= 0; i--) {
@@ -365,6 +416,26 @@ export function mountMoorhuhnGame(container, onWin) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(scale, Math.max(0.08, 1 - fallT * 0.65) * scale);
+
+    if (withKuz && kuzHorseImg.complete && kuzHorseImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.scale(dir, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(kuzHorseImg, -52, -74, 104, 104);
+      ctx.restore();
+      ctx.fillStyle = '#1b2434';
+      ctx.fillRect(-34, -84, 68, 13);
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-34, -84, 68, 13);
+      ctx.fillStyle = '#ffe066';
+      ctx.font = 'bold 8.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('КУЗНЕЦОВА', 0, -74.5);
+      ctx.restore();
+      return;
+    }
+
     ctx.scale(dir, 1);
 
     // Wooden carnival stick
@@ -470,6 +541,22 @@ export function mountMoorhuhnGame(container, onWin) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(scale, Math.max(0.08, 1 - fallT * 0.65) * scale);
+
+    if (kuzTargetImg.complete && kuzTargetImg.naturalWidth > 0) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(kuzTargetImg, -38, -56, 76, 88);
+      ctx.fillStyle = '#1b2434';
+      ctx.fillRect(-34, -66, 68, 13);
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-34, -66, 68, 13);
+      ctx.fillStyle = '#ffe066';
+      ctx.font = 'bold 8.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('КУЗНЕЦОВА', 0, -56.5);
+      ctx.restore();
+      return;
+    }
 
     // Wooden stick & cardboard target frame
     ctx.fillStyle = '#7c4d2b';
@@ -689,6 +776,23 @@ export function mountMoorhuhnGame(container, onWin) {
     for (const t of targets) {
       if (t.kind === 'kuz_horse') drawCardboardHorse(t.x, t.y, t.scale, t.vx >= 0 ? 1 : -1, true, t.fallT);
       if (t.kind === 'horse' && t.scale >= 0.95) drawCardboardHorse(t.x, t.y, t.scale, t.vx >= 0 ? 1 : -1, false, t.fallT);
+    }
+
+    // Round 3 Giant Cardboard Boss ("Конный парад Кузнецовой"!)
+    if (boss) {
+      ctx.save();
+      if (boss.hitFlash > 0) ctx.filter = 'brightness(1.6)';
+      drawCardboardHorse(boss.x, boss.y, 1.85, boss.vx >= 0 ? 1 : -1, true, 0);
+      ctx.restore();
+      // Boss HP bar
+      ctx.fillStyle = '#1b2434';
+      ctx.fillRect(boss.x - 62, boss.y - 162, 124, 14);
+      ctx.fillStyle = '#e03131';
+      ctx.fillRect(boss.x - 60, boss.y - 160, (boss.hp / boss.maxHp) * 120, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 8px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`БОСС · ${boss.hp}/${boss.maxHp}`, boss.x, boss.y - 152);
     }
 
     // Smoke puffs & score popups (world-space)
