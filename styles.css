@@ -2683,3 +2683,94 @@ html, body {
 .mario-tbtn:active {
   transform: scale(0.95);
 }
+
+/* GES-2 Stick the $6.2M Banana Arcade (Day 11) */
+.banana-shell {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 3px solid #2d6cdf;
+  background: #f4f6fa;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+}
+
+.banana-hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 9px 14px;
+  background: #141c2e;
+  border-bottom: 2px solid #2d6cdf;
+  text-align: center;
+}
+
+.banana-hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.banana-hud-item span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #9cb2d4;
+  font-weight: 700;
+}
+
+.banana-hud-item strong {
+  font-size: 14px;
+  color: #ffe066;
+  font-weight: 800;
+}
+
+.banana-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  user-select: none;
+}
+
+.banana-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #141c2e;
+  border-top: 2px solid rgba(45, 108, 223, 0.45);
+  flex-wrap: wrap;
+}
+
+.banana-log {
+  flex: 1;
+  min-width: 220px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #eef4ff;
+}
+
+.banana-action-btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 2px solid #ffe066;
+  background: linear-gradient(180deg, #e59a1a 0%, #bd750b 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.banana-action-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.banana-action-btn.hidden {
+  display: none;
+}

@@ -2073,3 +2073,53 @@ export function drawDreamBank(ctx, x, y, unlocked, tick) {
 
   ctx.restore();
 }
+
+// Mini GES-2 House of Culture white building with iconic 4 BLUE pipes at Station 11!
+export function drawGes2Exterior(ctx, x, y, unlocked, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Snow shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.28)';
+  ctx.fillRect(-34, 16, 68, 5);
+
+  // Iconic 4 tall BLUE ventilation chimneys behind roof!
+  ctx.fillStyle = '#2d6cdf';
+  for (const px of [-24, -14, -4, 6]) {
+    ctx.fillRect(px, -30, 5, 18);
+    ctx.fillStyle = '#6da2ff';
+    ctx.fillRect(px + 1, -30, 1, 16);
+    ctx.fillStyle = '#2d6cdf';
+  }
+
+  // Crisp bright white GES-2 modernist power-station facade
+  ctx.fillStyle = '#eef3f9';
+  ctx.fillRect(-32, -14, 64, 30);
+  ctx.strokeStyle = '#b9c6d8';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(-32.5, -14.5, 65, 31);
+
+  // Tall arched gallery windows glowing warmly inside!
+  const winCol = unlocked
+    ? Math.floor(tick / 22) % 2 === 0
+      ? '#fff0c2'
+      : '#ffe49e'
+    : '#53627a';
+  for (const wx of [-26, -12, 2, 16]) {
+    ctx.fillStyle = winCol;
+    ctx.fillRect(wx, -6, 9, 18);
+    ctx.beginPath();
+    ctx.arc(wx + 4.5, -6, 4.5, Math.PI, 0);
+    ctx.fill();
+  }
+
+  // Tiny "ГЭС-2" roof sign
+  ctx.fillStyle = '#1b2434';
+  ctx.fillRect(-16, -20, 32, 7);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 5.5px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ГЭС-2', 0, -14.5);
+
+  ctx.restore();
+}

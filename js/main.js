@@ -51,6 +51,14 @@ import {
 import { mountPalaceMazeGame } from './palaceMazeGame.js?v=30';
 import { mountMarioGame } from './marioGame.js?v=34';
 import {
+  createGes2Scene,
+  enterGes2Realm,
+  updateGes2Scene,
+  renderGes2Scene,
+  handleGes2Click,
+} from './ges2Realm.js?v=35';
+import { mountBananaGame } from './bananaGame.js?v=35';
+import {
   drawAnyaSprite,
   drawPaperLionSprite,
   drawNikitaSprite,
@@ -84,7 +92,8 @@ import {
   drawGoldenSnowman,
   drawSnowLimousine,
   drawDreamBank,
-} from './sprites.js?v=31';
+  drawGes2Exterior,
+} from './sprites.js?v=35';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
@@ -333,6 +342,7 @@ const cinemaScene = createCinemaScene();
 const bookshopScene = createBookshopScene();
 const elvenScene = createElvenScene();
 const palaceScene = createPalaceScene();
+const ges2Scene = createGes2Scene();
 
 // Typewriter state
 let typewriterFull = '';
@@ -594,6 +604,20 @@ function startDayDialogue(dayObj) {
       'Никита',
       'Узнаёшь это место? Московский Дворец пионеров на Воробьёвых горах — белые купола, клетчатая площадь и наша самая первая долгая прогулка! Прогуляйся вдоль стеклянного фасада, а в Главном входе справа тебя ждёт лабиринт коридоров Дворца!',
       'ДВОРЕЦ ПИОНЕРОВ · ВОРОБЬЁВЫ ГОРЫ'
+    );
+    return;
+  }
+
+  // Station 11 (11 декабря) enters the walkable GES-2 "Things, Idols, Bananas" exhibition!
+  if (dayObj.day === 11 && !ges2Scene.active) {
+    sound.playChime();
+    enterGes2Realm(ges2Scene);
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'Добро пожаловать в Дом культуры «ГЭС-2» на выставку «Вещи, идолы, бананы»! Смешно, что ты была здесь в субботу, а я — вчера, но разминулись мы всего на пару дней (вон даже мой вчерашний силуэт бродит по залу!). Осмотри Венеру, Упоротого лиса, Большую глину и Петра I — а справа на стене тебя ждёт легендарный Банан Каттелана!',
+      'ГЭС-2 · ВЕЩИ, ИДОЛЫ, БАНАНЫ 🍌'
     );
     return;
   }
@@ -1024,6 +1048,71 @@ function handlePalaceHotspot(id) {
   }
 }
 
+function handleGes2Hotspot(id) {
+  if (id === 'exit_road') {
+    sound.playChime();
+    ges2Scene.active = false;
+    return;
+  }
+  if (id === 'venus') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'lion',
+      'Палеолитическая Венера (20 000 лет)',
+      'Аня (суббота): «Невероятно, что этой фигурке 20 тысяч лет — и она стоит в одном зале с бананом на скотче!»\n\nЗаписка Никиты (вчера): «Подошёл, восхитился, потом пошёл искать Упоротого лиса.»',
+      'ГЭС-2 · ЭКСПОНАТ №1 🗿'
+    );
+    return;
+  }
+  if (id === 'fox') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'anya',
+      '«Упоротый лис» Адель Морс',
+      'Аня (суббота): «Вживую его взгляд пробирает ещё сильнее, чем на мемах из 2012 года 😂»\n\nЗаписка Никиты (вчера): «Лицо примерно такое же, как у нас обоих в пятницу после 18:00.»',
+      'ГЭС-2 · ЭКСПОНАТ №2 🦊'
+    );
+    return;
+  }
+  if (id === 'clay') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'colleague',
+      '«Большая глина № 4» Урса Фишера',
+      'Аня (суббота): «Уменьшенная версия той самой глины с Болотной — в миниатюре выглядит даже уютно!»\n\nЗаписка Никиты (вчера): «Классика московских споров об искусстве — куда же без неё.»',
+      'ГЭС-2 · ЭКСПОНАТ №3 🪨'
+    );
+    return;
+  }
+  if (id === 'peter') {
+    sound.playChime();
+    openSimpleMessage(
+      null,
+      'lion',
+      'Пётр I Зураба Церетели (миниатюра)',
+      'Аня (суббота): «Когда Пётр не 98 метров в высоту, он внезапно очень милый сувенир.»\n\nЗаписка Никиты (вчера): «Соседство Петра I, Венеры и Банана — чистейший кураторский постмодерн!»',
+      'ГЭС-2 · ЭКСПОНАТ №4 ⚓'
+    );
+    return;
+  }
+  if (id === 'banana') {
+    const day11 = ADVENT_DAYS.find((d) => d.day === 11);
+    if (!day11) return;
+    sound.playChime();
+    activeDialogue = {
+      dayObj: day11,
+      phase: 'task',
+      step: 0,
+      taskDone: false,
+    };
+    dialogueLayer.classList.remove('hidden');
+    renderDialogueStep();
+  }
+}
+
 function startFenceDialogue() {
   if (state.climbedFence) {
     sound.playChime();
@@ -1365,6 +1454,20 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Забрать миллион и звезду ★';
     });
+  } else if (task.type === 'banana_ges2') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Куратор Аня 🍌';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountBananaGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Продать за $6,2M и забрать звезду ★';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -1529,6 +1632,9 @@ function advanceDialogue() {
       if (dayObj.day === 9 && palaceScene.active) {
         palaceScene.active = false;
       }
+      if (dayObj.day === 11 && ges2Scene.active) {
+        ges2Scene.active = false;
+      }
     }
   }
 }
@@ -1583,6 +1689,10 @@ function renderWorld() {
   }
   if (palaceScene.active) {
     renderPalaceScene(ctx, palaceScene, tick, isDayCompleted(9));
+    return;
+  }
+  if (ges2Scene.active) {
+    renderGes2Scene(ctx, ges2Scene, tick, isDayCompleted(11));
     return;
   }
   ctx.imageSmoothingEnabled = false;
@@ -1833,6 +1943,12 @@ function renderWorld() {
   const day10 = ADVENT_DAYS.find((d) => d.day === 10);
   if (day10) {
     drawDreamBank(ctx, day10.x - 62, day10.y - 10, isDayUnlocked(day10), tick);
+  }
+
+  // White GES-2 House of Culture with 4 iconic blue pipes right beside Station 11!
+  const day11 = ADVENT_DAYS.find((d) => d.day === 11);
+  if (day11) {
+    drawGes2Exterior(ctx, day11.x + 62, day11.y - 8, isDayUnlocked(day11), tick);
   }
 
   // Living winter scenes: kids throwing snowballs & someone riding a sled!
@@ -2130,6 +2246,17 @@ function update() {
     updatePalaceScene(palaceScene, keys, canMove, tick, handlePalaceHotspot);
     if (palaceScene.nearSpot && canMove) {
       interactLabelEl.textContent = palaceScene.nearSpot.label;
+      interactHintEl.classList.remove('hidden');
+    } else {
+      interactHintEl.classList.add('hidden');
+    }
+    return;
+  }
+
+  if (ges2Scene.active) {
+    updateGes2Scene(ges2Scene, keys, canMove, tick, handleGes2Hotspot);
+    if (ges2Scene.nearSpot && canMove) {
+      interactLabelEl.textContent = ges2Scene.nearSpot.label;
       interactHintEl.classList.remove('hidden');
     } else {
       interactHintEl.classList.add('hidden');
@@ -2459,6 +2586,11 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         handlePalaceHotspot(palaceScene.nearSpot.id);
       }
+    } else if (ges2Scene.active && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      if (ges2Scene.nearSpot) {
+        e.preventDefault();
+        handleGes2Hotspot(ges2Scene.nearSpot.id);
+      }
     } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startLionWelcome();
@@ -2524,6 +2656,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (palaceScene.active) {
     if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
       handlePalaceClick(palaceScene, gx, gyScreen, handlePalaceHotspot);
+    }
+    return;
+  }
+  if (ges2Scene.active) {
+    if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
+      handleGes2Click(ges2Scene, gx, gyScreen, handleGes2Hotspot);
     }
     return;
   }
