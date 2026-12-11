@@ -1,6 +1,9 @@
-// "Stick the $6,200,000 Banana!" — GES-2 Reaction & Timing Arcade (Station 11 — 11 декабря)
-// Phase 1: Catch the perfect angle for Cattelan's Banana & slap the silver duct tape on!
-// Phase 2: Defend the $6,200,000 masterpiece from hungry gallery visitors trying to eat it for 15 seconds!
+// "Stick the $6,200,000 Banana!" — Extended 4-Stage GES-2 Arcade (Station 11 — 11 декабря)
+// Stage 1: Catch the iconic Cattelan banana tilt angle
+// Stage 2: Slap the silver duct tape dead-center
+// Stage 3: Aim the gallery spotlight for the Sotheby's catalog photo
+// Stage 4 (30s, 3 escalating waves!): Slap away hungry visitors, 2-HP "Hungry Artist" bosses,
+//          close-up phone snobs & press the peeling duct tape back onto the wall!
 
 import { sound } from './audio.js';
 
@@ -8,7 +11,7 @@ const W = 720;
 const H = 400;
 const BX = W / 2;
 const BY = 185;
-const TARGET_ANGLE = -0.32; // classic Cattelan tilt!
+const TARGET_ANGLE = -0.32;
 
 const SNOB_QUIPS = [
   '«Гениально! Какая тонкая ирония!»',
@@ -17,12 +20,12 @@ const SNOB_QUIPS = [
   '«А скотч точно оригинальный?»',
   '«Мой внутренний сноб аплодирует стоя!»',
   '«Никита вчера фоткал с этого же ракурса!»',
+  '«Шесть миллионов? Беру два!»',
 ];
 
 const HUNGRY_LABELS = [
   'О, перекус!',
   'Я не завтракал!',
-  'Это же перформанс!',
   'Ням-ням!',
   'Просто откушу!',
 ];
@@ -35,22 +38,22 @@ export function mountBananaGame(container, onWin) {
   shell.innerHTML = `
     <div class="banana-hud">
       <div class="banana-hud-item">
-        <span>ОЦЕНКА SOTHEBY’S</span>
+        <span>СТАВКА SOTHEBY’S</span>
         <strong id="banana-price">$0</strong>
       </div>
       <div class="banana-hud-item">
         <span>ЭТАП</span>
-        <strong id="banana-phase">1/3 · УГОЛ БАНАНА</strong>
+        <strong id="banana-phase">1/4 · УГОЛ БАНАНА</strong>
       </div>
       <div class="banana-hud-item">
-        <span>ЗАЩИТА</span>
+        <span>СОСТОЯНИЕ</span>
         <strong id="banana-timer">🍌🍌🍌</strong>
       </div>
     </div>
     <canvas class="banana-canvas" width="${W}" height="${H}"></canvas>
     <div class="banana-bottom">
       <div class="banana-log" id="banana-log">
-        Нажми КЛИК или ПРОБЕЛ, когда банан совпадёт с зелёным контуром идеального угла!
+        Этап 1/4: Нажми КЛИК или ПРОБЕЛ, когда банан совпадёт с зелёным контуром идеального угла!
       </div>
       <button type="button" class="banana-action-btn" id="banana-action-btn">🍌 ЗАФИКСИРОВАТЬ (Пробел)</button>
     </div>
@@ -65,29 +68,38 @@ export function mountBananaGame(container, onWin) {
   const logEl = shell.querySelector('#banana-log');
   const actionBtn = shell.querySelector('#banana-action-btn');
 
-  let phase = 'aim_angle'; // 'aim_angle' | 'aim_tape' | 'defend' | 'won'
+  let phase = 'aim_angle'; // 'aim_angle' | 'aim_tape' | 'aim_light' | 'defend' | 'won'
   let price = 0;
   let tick = 0;
   let rafId = null;
 
-  // Phase 1 state
+  // Stages 1-3 state
   let bananaAngle = 0;
   let lockedAngle = TARGET_ANGLE;
-  let tapeX = BX - 160;
+  let tapeX = BX - 170;
   let tapeDir = 1;
   let lockedTapeX = BX;
+  let lightX = BX - 210;
+  let lightY = BY - 45;
 
-  // Phase 2 (Defend from hungry visitors!)
-  let defendFrames = 15 * 60; // 15 seconds at 60fps
+  // Stage 4 (30-second escalating defense!)
+  const DEFEND_TOTAL_FRAMES = 30 * 60;
+  let defendFrames = DEFEND_TOTAL_FRAMES;
   let hp = 3;
-  let hands = []; // { id, x, y, sx, sy, speed, label, slapped, alpha }
-  let spawnCooldown = 40;
+  let combo = 0;
+  let hands = []; // { id, x, y, sx, sy, speed, kind: 'normal'|'artist'|'phone', hp, maxHp, label, slapped, alpha }
+  let spawnCooldown = 42;
   let nextHandId = 1;
 
-  // Juice FX: camera flashes, snob bubbles, slap popups!
+  // Peeling tape mechanic during Stage 4!
+  let tapePeel = 0; // 0 = tight, grows toward 100 when peeling!
+  let isPeeling = false;
+  let nextPeelTick = 0;
+
+  // FX
   let flashes = [];
   let popups = [];
-  let snobBubble = { text: '«Ждём открытия главной инсталляции ГЭС-2…»', x: 180, timer: 180 };
+  let snobBubble = { text: '«Ждём открытия главной инсталляции ГЭС-2…»', x: 200, timer: 180 };
 
   function setLog(t) {
     logEl.textContent = t;
@@ -96,26 +108,30 @@ export function mountBananaGame(container, onWin) {
   function updateHUD() {
     priceEl.textContent = '$' + price.toLocaleString('ru-RU');
     if (phase === 'aim_angle') {
-      phaseEl.textContent = '1/3 · УГОЛ БАНАНА';
+      phaseEl.textContent = '1/4 · УГОЛ БАНАНА';
       timerEl.textContent = '🍌🍌🍌';
     } else if (phase === 'aim_tape') {
-      phaseEl.textContent = '2/3 · СЕРЫЙ СКОТЧ';
+      phaseEl.textContent = '2/4 · СЕРЫЙ СКОТЧ';
       timerEl.textContent = '🍌🍌🍌';
+    } else if (phase === 'aim_light') {
+      phaseEl.textContent = '3/4 · СВЕТ СОФИТА';
+      timerEl.textContent = '📸 КАТАЛОГ';
     } else if (phase === 'defend') {
       const sec = Math.max(0, Math.ceil(defendFrames / 60));
-      phaseEl.textContent = `3/3 · ЗАЩИТА (${sec}с)`;
+      const wave = sec > 20 ? 1 : sec > 10 ? 2 : 3;
+      phaseEl.textContent = `4/4 · ВОЛНА ${wave} (${sec}с)`;
       timerEl.textContent = '🍌'.repeat(hp) + '🖤'.repeat(Math.max(0, 3 - hp));
     } else {
       phaseEl.textContent = '🔨 ПРОДАНО!';
-      timerEl.textContent = '🏆 $6.2M';
+      timerEl.textContent = '🏆 ШЕДЕВР';
     }
   }
 
   function triggerCameraFlashes(count = 4) {
     for (let i = 0; i < count; i++) {
       flashes.push({
-        x: 90 + Math.random() * (W - 180),
-        y: 300 + Math.random() * 65,
+        x: 80 + Math.random() * (W - 160),
+        y: 295 + Math.random() * 75,
         r: 18 + Math.random() * 24,
         life: 16,
       });
@@ -123,17 +139,21 @@ export function mountBananaGame(container, onWin) {
   }
 
   function addPopup(x, y, text, color = '#1b5e3c') {
-    popups.push({ x, y, text, color, life: 56 });
+    popups.push({ x, y, text, color, life: 58 });
   }
 
   function startDefendPhase() {
     phase = 'defend';
-    defendFrames = 15 * 60;
+    defendFrames = DEFEND_TOTAL_FRAMES;
     hp = 3;
+    combo = 0;
     hands = [];
-    spawnCooldown = 36;
+    tapePeel = 0;
+    isPeeling = false;
+    nextPeelTick = tick + 9 * 60; // first tape peel ~9s into defense!
+    spawnCooldown = 34;
     actionBtn.classList.add('hidden');
-    setLog('😱 О НЕТ! Голодные посетители тянутся съесть банан! КЛИКАЙ по рукам 15 секунд, чтобы спасти шедевр!');
+    setLog('😱 ТРЕВОГА! 30 секунд до удара молотка! Кликай по рукам (художник 🕶️ — 2 клика!) и ПРИЖИМАЙ банан, если отклеится скотч!');
     updateHUD();
   }
 
@@ -141,7 +161,7 @@ export function mountBananaGame(container, onWin) {
     if (phase === 'aim_angle') {
       lockedAngle = bananaAngle;
       const err = Math.abs(lockedAngle - TARGET_ANGLE);
-      const gain = err < 0.14 ? 2400000 : err < 0.32 ? 1500000 : 800000;
+      const gain = err < 0.14 ? 2000000 : err < 0.32 ? 1400000 : 900000;
       price += gain;
       sound.playStarUnlocked();
       triggerCameraFlashes(5);
@@ -151,57 +171,98 @@ export function mountBananaGame(container, onWin) {
         err < 0.14 ? `✨ ИДЕАЛЬНЫЙ УГОЛ! +$${(gain / 1e6).toFixed(1)}M` : `👍 ХОРОШО! +$${(gain / 1e6).toFixed(1)}M`,
         '#1b7a4f'
       );
-      snobBubble = { text: SNOB_QUIPS[Math.floor(Math.random() * SNOB_QUIPS.length)], x: 200 + Math.random() * 320, timer: 160 };
+      snobBubble = { text: SNOB_QUIPS[Math.floor(Math.random() * SNOB_QUIPS.length)], x: 220 + Math.random() * 280, timer: 160 };
 
       phase = 'aim_tape';
-      tapeX = BX - 170;
+      tapeX = BX - 175;
       tapeDir = 1;
       actionBtn.textContent = '🩹 ШЛЁПНУТЬ СКОТЧ! (Пробел)';
-      setLog('Отлично! Теперь поймай момент, когда серый скотч окажется ровно по центру банана!');
+      setLog('Этап 2/4: Поймай момент, когда серый скотч окажется ровно по центру банана!');
       updateHUD();
     } else if (phase === 'aim_tape') {
       lockedTapeX = tapeX;
       const err = Math.abs(lockedTapeX - BX);
-      const targetFinal = 6200000;
-      price = err < 26 ? targetFinal : Math.max(price + 2800000, 5400000);
+      const gain = err < 26 ? 2400000 : 1800000;
+      price += gain;
       sound.playStarUnlocked();
-      triggerCameraFlashes(9);
+      triggerCameraFlashes(7);
       addPopup(
         BX,
         BY - 62,
-        err < 26 ? '🩹 ШЛЁП! ШЕДЕВР ЗА $6 200 000!' : '🩹 ПРИКЛЕЕНО! СНОБЫ В ВОСТОРГЕ!',
+        err < 26 ? `🩹 ИДЕАЛЬНЫЙ СКОТЧ! +$${(gain / 1e6).toFixed(1)}M` : `🩹 ПРИКЛЕЕНО! +$${(gain / 1e6).toFixed(1)}M`,
         '#b86f0b'
       );
-      snobBubble = { text: '«БРАВО! ШЕСТЬ МИЛЛИОНОВ ДВЕСТИ ТЫСЯЧ!!»', x: BX, timer: 180 };
+      snobBubble = { text: '«Скотч лёг просто божественно!!»', x: BX, timer: 160 };
+
+      phase = 'aim_light';
+      actionBtn.textContent = '📸 ЩЁЛКНУТЬ СВЕТ! (Пробел)';
+      setLog('Этап 3/4: Поймай банан в золотой луч софита, чтобы сделать фото для каталога Sotheby’s!');
+      updateHUD();
+    } else if (phase === 'aim_light') {
+      const dist = Math.hypot(lightX - BX, lightY - BY);
+      const bonus = dist < 44 ? Math.max(1800000, 6200000 - price) : Math.max(1400000, 5800000 - price);
+      price += bonus;
+      sound.playStarUnlocked();
+      triggerCameraFlashes(10);
+      addPopup(
+        BX,
+        BY - 62,
+        dist < 44 ? '📸 КАДР НА ОБЛОЖКУ! $6 200 000!' : '📸 СНЯТО! СНОБЫ В ВОСТОРГЕ!',
+        '#2d6cdf'
+      );
+      snobBubble = { text: '«ШЕСТЬ МИЛЛИОНОВ ДВЕСТИ ТЫСЯЧ!!»', x: BX, timer: 160 };
       updateHUD();
       setTimeout(() => {
-        if (phase === 'aim_tape') startDefendPhase();
-      }, 950);
+        if (phase === 'aim_light') startDefendPhase();
+      }, 900);
     }
   }
 
-  function spawnHungryHand() {
+  function spawnHungryHand(wave) {
     const side = Math.floor(Math.random() * 3); // 0=left, 1=right, 2=bottom
     let sx, sy;
     if (side === 0) {
       sx = -30;
-      sy = 110 + Math.random() * 160;
+      sy = 95 + Math.random() * 175;
     } else if (side === 1) {
       sx = W + 30;
-      sy = 110 + Math.random() * 160;
+      sy = 95 + Math.random() * 175;
     } else {
-      sx = 120 + Math.random() * (W - 240);
-      sy = H + 24;
+      sx = 110 + Math.random() * (W - 220);
+      sy = H + 26;
     }
+
+    const roll = Math.random();
+    let kind = 'normal';
+    let maxHp = 1;
+    let speed = 1.45 + wave * 0.25 + Math.random() * 0.55;
+    let label = HUNGRY_LABELS[Math.floor(Math.random() * HUNGRY_LABELS.length)];
+
+    if (wave >= 2 && roll < 0.28) {
+      kind = 'artist';
+      maxHp = 2;
+      speed = 1.35 + wave * 0.18;
+      label = '🕶️ ГОЛОДНЫЙ ХУДОЖНИК! (2 клика)';
+    } else if (roll > 0.72) {
+      kind = 'phone';
+      maxHp = 1;
+      speed = 1.85 + wave * 0.22;
+      label = '📱 СЕЛФИ ВПЛОТНУЮ!';
+    }
+
     hands.push({
       id: nextHandId++,
       x: sx,
       y: sy,
       sx,
       sy,
-      speed: 1.55 + Math.random() * 0.85,
-      label: HUNGRY_LABELS[Math.floor(Math.random() * HUNGRY_LABELS.length)],
+      speed,
+      kind,
+      hp: maxHp,
+      maxHp,
+      label,
       slapped: false,
+      hitFlash: 0,
       alpha: 1,
     });
   }
@@ -212,26 +273,60 @@ export function mountBananaGame(container, onWin) {
     if (phase === 'aim_angle') {
       bananaAngle = Math.sin(tick * 0.055) * 0.95;
     } else if (phase === 'aim_tape') {
-      tapeX += tapeDir * 6.4;
-      if (tapeX > BX + 175) tapeDir = -1;
-      if (tapeX < BX - 175) tapeDir = 1;
+      tapeX += tapeDir * 6.5;
+      if (tapeX > BX + 178) tapeDir = -1;
+      if (tapeX < BX - 178) tapeDir = 1;
+    } else if (phase === 'aim_light') {
+      lightX = BX + Math.sin(tick * 0.048) * 195;
+      lightY = BY + Math.cos(tick * 0.072) * 58;
     } else if (phase === 'defend') {
       defendFrames--;
+      const sec = Math.max(0, Math.ceil(defendFrames / 60));
+      const wave = sec > 20 ? 1 : sec > 10 ? 2 : 3;
       if (tick % 15 === 0) updateHUD();
 
-      spawnCooldown--;
-      if (spawnCooldown <= 0) {
-        spawnHungryHand();
-        spawnCooldown = 48 + Math.floor(Math.random() * 26);
+      // Peeling tape twist!
+      if (!isPeeling && tick >= nextPeelTick && sec > 3) {
+        isPeeling = true;
+        tapePeel = 15;
+        sound.playWrong();
+        addPopup(BX, BY - 78, '⚠️ СКОТЧ ОТКЛЕИВАЕТСЯ! КЛИКНИ БАНАН!', '#d9480f');
+        setLog('⚠️ ВНИМАНИЕ! Скотч отклеивается! Быстро кликни по самому БАНАНУ, чтобы прижать его к стене!');
+      }
+      if (isPeeling) {
+        tapePeel += 0.34;
+        if (tapePeel >= 100) {
+          isPeeling = false;
+          tapePeel = 0;
+          nextPeelTick = tick + 10 * 60;
+          hp--;
+          combo = 0;
+          sound.playWrong();
+          addPopup(BX, BY - 30, '😱 БАНАН СПОЛЗ! -1 ЖИЗНЬ', '#c83232');
+          updateHUD();
+          if (hp <= 0) {
+            resetDefendAfterEat();
+            return;
+          }
+        }
       }
 
-      if (tick % 85 === 0) {
+      // Escalating spawns across 3 waves
+      spawnCooldown--;
+      if (spawnCooldown <= 0) {
+        spawnHungryHand(wave);
+        const baseCd = wave === 1 ? 54 : wave === 2 ? 42 : 32;
+        spawnCooldown = baseCd + Math.floor(Math.random() * 20);
+      }
+
+      if (tick % 90 === 0) {
         triggerCameraFlashes(2);
         snobBubble = { text: SNOB_QUIPS[Math.floor(Math.random() * SNOB_QUIPS.length)], x: 160 + Math.random() * 400, timer: 130 };
       }
 
       for (let i = hands.length - 1; i >= 0; i--) {
         const h = hands[i];
+        if (h.hitFlash > 0) h.hitFlash--;
         if (h.slapped) {
           h.alpha -= 0.08;
           h.y += 3;
@@ -242,18 +337,15 @@ export function mountBananaGame(container, onWin) {
         const dy = BY - h.y;
         const dist = Math.hypot(dx, dy);
         if (dist < 32) {
-          // Reached the banana!
           hands.splice(i, 1);
           hp--;
+          combo = 0;
           sound.playWrong();
-          addPopup(BX, BY - 30, '😱 ОЙ! ПОЧТИ ОТКУСИЛИ!', '#c83232');
+          addPopup(BX, BY - 30, h.kind === 'phone' ? '📱 СБИЛИ СКОТЧ!' : '😱 ПОЧТИ ОТКУСИЛИ!', '#c83232');
           updateHUD();
           if (hp <= 0) {
-            setLog('😂 Посетитель всё-таки съел банан! Приклеиваем запасной из «Пятёрочки» и пробуем защиту ещё раз!');
-            hp = 3;
-            defendFrames = 15 * 60;
-            hands = [];
-            updateHUD();
+            resetDefendAfterEat();
+            return;
           }
         } else {
           h.x += (dx / dist) * h.speed;
@@ -263,17 +355,18 @@ export function mountBananaGame(container, onWin) {
 
       if (defendFrames <= 0) {
         phase = 'won';
-        price = 6200000;
+        price = Math.max(price, 6200000);
         hands = [];
+        isPeeling = false;
+        tapePeel = 0;
         sound.playStarUnlocked();
-        triggerCameraFlashes(12);
+        triggerCameraFlashes(14);
         updateHUD();
-        setLog('🔨 ПРОДАНО ЗА $6 200 000! Банан спасён, арт-снобы в экстазе, а звезда твоя! ★');
+        setLog(`🔨 ПРОДАНО ЗА $${price.toLocaleString('ru-RU')}! Банан спасён сквозь все 3 волны, арт-снобы в экстазе! ★`);
         if (onWin) onWin();
       }
     }
 
-    // Update flashes & popups
     for (let i = flashes.length - 1; i >= 0; i--) {
       flashes[i].life--;
       if (flashes[i].life <= 0) flashes.splice(i, 1);
@@ -286,13 +379,24 @@ export function mountBananaGame(container, onWin) {
     if (snobBubble && snobBubble.timer > 0) snobBubble.timer--;
   }
 
+  function resetDefendAfterEat() {
+    setLog('😂 Шедевр всё-таки пострадал! Приклеиваем свежий банан из «Пятёрочки» и начинаем защиту заново!');
+    hp = 3;
+    combo = 0;
+    defendFrames = DEFEND_TOTAL_FRAMES;
+    hands = [];
+    isPeeling = false;
+    tapePeel = 0;
+    nextPeelTick = tick + 9 * 60;
+    updateHUD();
+  }
+
   function drawBanana(cx, cy, angle, ghost = false) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(angle);
     if (ghost) ctx.globalAlpha = 0.28;
 
-    // Curved pixel-clean yellow banana
     ctx.fillStyle = ghost ? '#2a9d6a' : '#f8d02a';
     ctx.strokeStyle = ghost ? '#1b7a4f' : '#a87610';
     ctx.lineWidth = 3;
@@ -306,14 +410,12 @@ export function mountBananaGame(container, onWin) {
     ctx.stroke();
 
     if (!ghost) {
-      // Bright yellow highlight & brown stems
       ctx.strokeStyle = '#fff5b8';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(-42, 6);
       ctx.quadraticCurveTo(0, 24, 46, -12);
       ctx.stroke();
-
       ctx.fillStyle = '#5c3a18';
       ctx.fillRect(-68, 2, 10, 8);
       ctx.fillRect(58, -26, 9, 10);
@@ -321,24 +423,22 @@ export function mountBananaGame(container, onWin) {
     ctx.restore();
   }
 
-  function drawDuctTape(tx, ty) {
+  function drawDuctTape(tx, ty, peelAmt = 0) {
     ctx.save();
-    ctx.translate(tx, ty);
-    ctx.rotate(0.18);
-    ctx.fillStyle = 'rgba(176, 186, 200, 0.92)';
-    ctx.strokeStyle = '#7e8a9c';
+    ctx.translate(tx, ty + peelAmt * 0.22);
+    ctx.rotate(0.18 + peelAmt * 0.004);
+    ctx.fillStyle = peelAmt > 0 && Math.floor(tick / 8) % 2 === 0 ? 'rgba(255, 196, 150, 0.94)' : 'rgba(176, 186, 200, 0.92)';
+    ctx.strokeStyle = peelAmt > 0 ? '#d9480f' : '#7e8a9c';
     ctx.lineWidth = 2;
-    ctx.fillRect(-20, -68, 40, 136);
-    ctx.strokeRect(-20, -68, 40, 136);
-    // Metallic silver duct-tape sheen stripes
+    ctx.fillRect(-20, -68 + peelAmt * 0.35, 40, 136 - peelAmt * 0.35);
+    ctx.strokeRect(-20, -68 + peelAmt * 0.35, 40, 136 - peelAmt * 0.35);
     ctx.fillStyle = 'rgba(235, 240, 248, 0.55)';
-    ctx.fillRect(-10, -64, 8, 128);
-    ctx.fillRect(6, -64, 4, 128);
+    ctx.fillRect(-10, -64 + peelAmt * 0.35, 8, Math.max(10, 128 - peelAmt * 0.35));
     ctx.restore();
   }
 
   function render() {
-    // 1. Bright White GES-2 Museum Wall
+    // 1. Bright White GES-2 Wall
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, '#f5f7fb');
     grad.addColorStop(0.75, '#eaeef5');
@@ -346,26 +446,28 @@ export function mountBananaGame(container, onWin) {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // GES-2 iconic blue pipe along top ceiling
+    // GES-2 blue ceiling pipe
     ctx.fillStyle = '#2d6cdf';
     ctx.fillRect(0, 0, W, 12);
     ctx.fillStyle = '#5c93f5';
     ctx.fillRect(0, 3, W, 3);
 
-    // Subtle gallery spotlight cone on the center wall
-    const spot = ctx.createRadialGradient(BX, BY, 20, BX, BY, 190);
-    spot.addColorStop(0, 'rgba(255, 252, 236, 0.85)');
-    spot.addColorStop(1, 'rgba(255, 252, 236, 0)');
+    // Wall spotlight
+    const sx = phase === 'aim_light' ? lightX : BX;
+    const sy = phase === 'aim_light' ? lightY : BY;
+    const spot = ctx.createRadialGradient(sx, sy, 18, sx, sy, phase === 'aim_light' ? 105 : 190);
+    spot.addColorStop(0, 'rgba(255, 248, 204, 0.9)');
+    spot.addColorStop(1, 'rgba(255, 248, 204, 0)');
     ctx.fillStyle = spot;
     ctx.beginPath();
-    ctx.arc(BX, BY, 190, 0, Math.PI * 2);
+    ctx.arc(sx, sy, phase === 'aim_light' ? 105 : 190, 0, Math.PI * 2);
     ctx.fill();
 
-    // Museum wall plaque next to the Banana
+    // Museum plaque
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(BX + 115, BY + 18, 92, 42);
+    ctx.fillRect(BX + 115, BY + 18, 94, 42);
     ctx.strokeStyle = '#cbd3df';
-    ctx.strokeRect(BX + 115, BY + 18, 92, 42);
+    ctx.strokeRect(BX + 115, BY + 18, 94, 42);
     ctx.fillStyle = '#1b2434';
     ctx.font = 'bold 9px Inter, sans-serif';
     ctx.textAlign = 'left';
@@ -375,17 +477,17 @@ export function mountBananaGame(container, onWin) {
     ctx.fillText('«Комедиант»', BX + 122, BY + 45);
     ctx.fillText('Банан, скотч, ГЭС-2', BX + 122, BY + 55);
 
-    // 2. Ghost ideal angle target during Phase 1
+    // 2. Banana
+    const slipY = isPeeling ? tapePeel * 0.28 : 0;
     if (phase === 'aim_angle') {
       drawBanana(BX, BY, TARGET_ANGLE, true);
       drawBanana(BX, BY, bananaAngle, false);
     } else {
-      drawBanana(BX, BY, lockedAngle, false);
+      drawBanana(BX, BY + slipY, lockedAngle, false);
     }
 
-    // 3. Silver Duct Tape
+    // 3. Duct Tape
     if (phase === 'aim_tape') {
-      // Green center target guide line
       ctx.strokeStyle = 'rgba(42, 157, 106, 0.55)';
       ctx.setLineDash([5, 5]);
       ctx.lineWidth = 2;
@@ -394,33 +496,66 @@ export function mountBananaGame(container, onWin) {
       ctx.lineTo(BX, BY + 80);
       ctx.stroke();
       ctx.setLineDash([]);
-      drawDuctTape(tapeX, BY);
-    } else if (phase === 'defend' || phase === 'won') {
-      drawDuctTape(lockedTapeX, BY);
+      drawDuctTape(tapeX, BY, 0);
+    } else if (phase === 'aim_light' || phase === 'defend' || phase === 'won') {
+      drawDuctTape(lockedTapeX, BY, isPeeling ? tapePeel : 0);
     }
 
-    // 4. Crowd of Art Snobs taking smartphone photos along the bottom!
+    // Stage 3 Spotlight viewfinder ring!
+    if (phase === 'aim_light') {
+      ctx.strokeStyle = '#d98a16';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(lightX, lightY, 64, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Peeling Tape urgent warning button right over the banana!
+    if (isPeeling) {
+      const warnPulse = Math.floor(tick / 10) % 2 === 0;
+      ctx.fillStyle = warnPulse ? '#d9480f' : '#b8322b';
+      ctx.beginPath();
+      ctx.roundRect(BX - 86, BY - 92, 172, 24, 6);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🩹 КЛИКНИ БАНАН! СПОЛЗАЕТ!', BX, BY - 76);
+    }
+
+    // Combo badge top-right during Stage 4
+    if (phase === 'defend' && combo >= 2) {
+      ctx.fillStyle = '#1b5e3c';
+      ctx.beginPath();
+      ctx.roundRect(W - 140, 22, 124, 26, 8);
+      ctx.fill();
+      ctx.fillStyle = '#a5ffd6';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`🔥 COMBO ×${combo}`, W - 78, 39);
+    }
+
+    // 4. Crowd of Art Snobs
     for (let i = 0; i < 9; i++) {
-      const sx = 52 + i * 76;
-      const sy = H - 28 + Math.sin(tick * 0.08 + i) * 2;
+      const sx2 = 52 + i * 76;
+      const sy2 = H - 28 + Math.sin(tick * 0.08 + i) * 2;
       ctx.fillStyle = i % 2 === 0 ? '#232938' : '#3a3448';
       ctx.beginPath();
-      ctx.arc(sx, sy + 18, 22, Math.PI, 0);
+      ctx.arc(sx2, sy2 + 18, 22, Math.PI, 0);
       ctx.fill();
       ctx.fillStyle = '#1a1e2b';
       ctx.beginPath();
-      ctx.arc(sx, sy - 6, 12, 0, Math.PI * 2);
+      ctx.arc(sx2, sy2 - 6, 12, 0, Math.PI * 2);
       ctx.fill();
-      // Raised smartphone photographing the banana!
       if (i % 2 === 0) {
         ctx.fillStyle = '#111622';
-        ctx.fillRect(sx + 10, sy - 26, 9, 14);
+        ctx.fillRect(sx2 + 10, sy2 - 26, 9, 14);
         ctx.fillStyle = '#a5d8ff';
-        ctx.fillRect(sx + 11, sy - 24, 7, 10);
+        ctx.fillRect(sx2 + 11, sy2 - 24, 7, 10);
       }
     }
 
-    // Snob comment speech bubble
+    // Snob bubble
     if (snobBubble && snobBubble.timer > 0) {
       ctx.save();
       ctx.font = 'bold 11px Inter, sans-serif';
@@ -438,48 +573,52 @@ export function mountBananaGame(container, onWin) {
       ctx.restore();
     }
 
-    // 5. Hungry Visitors' Reaching Hands (Phase 2 — CLICK TO SLAP AWAY!)
+    // 5. Reaching Hands / Hungry Artist / Phone Snobs
     for (const h of hands) {
       ctx.save();
       ctx.globalAlpha = h.alpha;
       const ang = Math.atan2(BY - h.y, BX - h.x);
 
-      // Sleeve reaching from edge toward the hand
-      ctx.strokeStyle = '#4a5568';
-      ctx.lineWidth = 18;
+      ctx.strokeStyle = h.kind === 'artist' ? '#6c2bd9' : h.kind === 'phone' ? '#2d6cdf' : '#4a5568';
+      ctx.lineWidth = h.kind === 'artist' ? 22 : 18;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(h.sx, h.sy);
       ctx.lineTo(h.x, h.y);
       ctx.stroke();
 
-      // Grabby hand circle + emoji!
       ctx.translate(h.x, h.y);
-      ctx.fillStyle = h.slapped ? '#ff6b6b' : '#f5d0b5';
+      ctx.fillStyle = h.slapped ? '#ff6b6b' : h.hitFlash > 0 ? '#ffe066' : '#f5d0b5';
       ctx.beginPath();
-      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.arc(0, 0, h.kind === 'artist' ? 24 : 20, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#c83232';
+      ctx.strokeStyle = h.kind === 'artist' ? '#6c2bd9' : '#c83232';
       ctx.lineWidth = 2.5;
       ctx.stroke();
       ctx.rotate(ang + Math.PI / 2);
-      ctx.font = '22px sans-serif';
+      ctx.font = h.kind === 'artist' ? '24px sans-serif' : '21px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(h.slapped ? '💥' : '🖐️', 0, 8);
+      const ico = h.slapped ? '💥' : h.kind === 'artist' ? '🕶️' : h.kind === 'phone' ? '📱' : '🖐️';
+      ctx.fillText(ico, 0, 8);
       ctx.restore();
 
-      // Floating hungry speech tag
       if (!h.slapped) {
         ctx.save();
         ctx.font = 'bold 10px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#b8252b';
-        ctx.fillText(h.label, h.x, h.y - 26);
+        ctx.fillStyle = h.kind === 'artist' ? '#5f25c2' : '#b8252b';
+        ctx.fillText(h.label, h.x, h.y - 28);
+        if (h.maxHp > 1) {
+          ctx.fillStyle = '#1b2434';
+          ctx.fillRect(h.x - 16, h.y + 24, 32, 6);
+          ctx.fillStyle = '#ff6b6b';
+          ctx.fillRect(h.x - 15, h.y + 25, (h.hp / h.maxHp) * 30, 4);
+        }
         ctx.restore();
       }
     }
 
-    // 6. Camera flashes
+    // 6. Camera Flashes & Popups
     for (const f of flashes) {
       ctx.save();
       ctx.globalAlpha = f.life / 16;
@@ -489,12 +628,10 @@ export function mountBananaGame(container, onWin) {
       ctx.fill();
       ctx.restore();
     }
-
-    // 7. Floating score popups
     for (const p of popups) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, p.life / 18);
-      ctx.font = 'bold 15px Inter, sans-serif';
+      ctx.font = 'bold 14px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
       ctx.fillText(p.text, p.x + 1, p.y + 1);
@@ -503,20 +640,20 @@ export function mountBananaGame(container, onWin) {
       ctx.restore();
     }
 
-    // Victory Auction Stamp!
+    // Victory Auction Stamp
     if (phase === 'won') {
       ctx.save();
       ctx.translate(BX, 72);
-      ctx.rotate(-0.06);
-      ctx.fillStyle = 'rgba(200, 42, 42, 0.92)';
-      ctx.fillRect(-155, -22, 310, 44);
+      ctx.rotate(-0.05);
+      ctx.fillStyle = 'rgba(200, 42, 42, 0.94)';
+      ctx.fillRect(-175, -22, 350, 44);
       ctx.strokeStyle = '#ffe066';
       ctx.lineWidth = 3;
-      ctx.strokeRect(-155, -22, 310, 44);
+      ctx.strokeRect(-175, -22, 350, 44);
       ctx.fillStyle = '#fff8dc';
-      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.font = 'bold 17px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🔨 ПРОДАНО ЗА $6 200 000!', 0, 7);
+      ctx.fillText(`🔨 ПРОДАНО ЗА $${price.toLocaleString('ru-RU')}!`, 0, 7);
       ctx.restore();
     }
   }
@@ -528,7 +665,7 @@ export function mountBananaGame(container, onWin) {
   }
 
   canvas.addEventListener('pointerdown', (ev) => {
-    if (phase === 'aim_angle' || phase === 'aim_tape') {
+    if (phase === 'aim_angle' || phase === 'aim_tape' || phase === 'aim_light') {
       handleTimingAction();
       return;
     }
@@ -536,11 +673,47 @@ export function mountBananaGame(container, onWin) {
       const rect = canvas.getBoundingClientRect();
       const mx = ((ev.clientX - rect.left) / rect.width) * W;
       const my = ((ev.clientY - rect.top) / rect.height) * H;
+
+      // Check clicking peeling banana tape first!
+      if (isPeeling && Math.hypot(mx - BX, my - BY) < 76) {
+        isPeeling = false;
+        tapePeel = 0;
+        nextPeelTick = tick + 10 * 60;
+        price += 200000;
+        sound.playStarUnlocked();
+        addPopup(BX, BY - 44, '🩹 СКОТЧ ПРИЖАТ! +$200k', '#1b7a4f');
+        updateHUD();
+        return;
+      }
+
+      // Check slapping reaching hands!
       for (const h of hands) {
-        if (!h.slapped && Math.hypot(mx - h.x, my - h.y) < 38) {
-          h.slapped = true;
-          sound.playChime();
-          addPopup(h.x, h.y - 16, 'ШЛЁП! НЕ ТРОГАЙ!', '#1b5e3c');
+        if (!h.slapped && Math.hypot(mx - h.x, my - h.y) < 42) {
+          h.hp--;
+          h.hitFlash = 10;
+          if (h.hp <= 0) {
+            h.slapped = true;
+            combo++;
+            const bonus = (h.kind === 'artist' ? 150000 : 50000) + Math.min(combo, 8) * 15000;
+            price += bonus;
+            sound.playChime();
+            addPopup(
+              h.x,
+              h.y - 18,
+              h.kind === 'artist' ? `💥 ХУДОЖНИК ОТОГНАН! +$${(bonus / 1000).toFixed(0)}k` : `ШЛЁП! +$${(bonus / 1000).toFixed(0)}k`,
+              '#1b5e3c'
+            );
+            updateHUD();
+          } else {
+            // Knock artist back slightly on first hit!
+            const dx = h.x - BX;
+            const dy = h.y - BY;
+            const d = Math.max(1, Math.hypot(dx, dy));
+            h.x += (dx / d) * 34;
+            h.y += (dy / d) * 34;
+            sound.playChime();
+            addPopup(h.x, h.y - 18, 'ЕЩЁ РАЗ!', '#6c2bd9');
+          }
           return;
         }
       }
@@ -548,11 +721,11 @@ export function mountBananaGame(container, onWin) {
   });
 
   actionBtn.addEventListener('click', () => {
-    if (phase === 'aim_angle' || phase === 'aim_tape') handleTimingAction();
+    if (phase === 'aim_angle' || phase === 'aim_tape' || phase === 'aim_light') handleTimingAction();
   });
 
   function onKeyDown(e) {
-    if (e.code === 'Space' && (phase === 'aim_angle' || phase === 'aim_tape')) {
+    if (e.code === 'Space' && (phase === 'aim_angle' || phase === 'aim_tape' || phase === 'aim_light')) {
       e.preventDefault();
       handleTimingAction();
     }

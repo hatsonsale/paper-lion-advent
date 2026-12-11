@@ -57,7 +57,7 @@ import {
   renderGes2Scene,
   handleGes2Click,
 } from './ges2Realm.js?v=36';
-import { mountBananaGame } from './bananaGame.js?v=35';
+import { mountBananaGame } from './bananaGame.js?v=37';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
