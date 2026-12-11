@@ -58,7 +58,7 @@ import {
   handleGes2Click,
 } from './ges2Realm.js?v=36';
 import { mountBananaGame } from './bananaGame.js?v=39';
-import { mountMoorhuhnGame } from './moorhuhnGame.js?v=40';
+import { mountMoorhuhnGame } from './moorhuhnGame.js?v=42';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
