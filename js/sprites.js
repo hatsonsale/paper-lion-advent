@@ -2123,3 +2123,48 @@ export function drawGes2Exterior(ctx, x, y, unlocked, tick) {
 
   ctx.restore();
 }
+
+// Festive Carnival Shooting Gallery Booth ("ТИР") at Station 12!
+export function drawShootingGallery(ctx, x, y, unlocked, tick) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Shadow
+  ctx.fillStyle = 'rgba(24, 36, 66, 0.28)';
+  ctx.fillRect(-30, 16, 60, 5);
+
+  // Wooden booth walls
+  ctx.fillStyle = '#5c3624';
+  ctx.fillRect(-26, -12, 52, 29);
+  ctx.fillStyle = '#7a4932';
+  ctx.fillRect(-24, -10, 48, 25);
+
+  // Open shooting gallery window with tiny moving bullseye target!
+  ctx.fillStyle = unlocked ? '#1e2c42' : '#2a2a38';
+  ctx.fillRect(-19, -4, 38, 13);
+  if (unlocked) {
+    const tx = Math.round(Math.sin(tick * 0.08) * 11);
+    ctx.fillStyle = '#d9383a';
+    ctx.fillRect(tx - 3, 0, 6, 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(tx - 1, 2, 2, 2);
+  }
+
+  // Striped carnival awning
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#d9383a' : '#fff7eb';
+    ctx.fillRect(-28 + i * 7, -14, 7, 6);
+  }
+
+  // Snowy roof + "ТИР" glowing sign
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillRect(-29, -18, 58, 4);
+  ctx.fillStyle = '#1b2434';
+  ctx.fillRect(-16, -26, 32, 8);
+  ctx.fillStyle = unlocked && Math.floor(tick / 14) % 2 === 0 ? '#ffe066' : '#f2b84b';
+  ctx.font = 'bold 6px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🎯 ТИР', 0, -20);
+
+  ctx.restore();
+}

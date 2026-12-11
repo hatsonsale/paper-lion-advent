@@ -2774,3 +2774,96 @@ html, body {
 .banana-action-btn.hidden {
   display: none;
 }
+
+/* Moorhuhn Carnival Shooting Gallery (Day 12) */
+.moor-shell {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 3px solid #d4a64a;
+  background: #1b2434;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+}
+
+.moor-hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 9px 14px;
+  background: #23160f;
+  border-bottom: 2px solid #b88b3a;
+  text-align: center;
+}
+
+.moor-hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.moor-hud-item span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #d6c39c;
+  font-weight: 700;
+}
+
+.moor-hud-item strong {
+  font-size: 14px;
+  color: #ffe066;
+  font-weight: 800;
+}
+
+.moor-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: none;
+  user-select: none;
+}
+
+.moor-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #23160f;
+  border-top: 2px solid #b88b3a;
+  flex-wrap: wrap;
+}
+
+.moor-log {
+  flex: 1;
+  min-width: 220px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #f8e6be;
+}
+
+.moor-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.moor-btn {
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1.5px solid #ffd166;
+  background: linear-gradient(180deg, #b8322b 0%, #8a201b 100%);
+  color: #fff8dc;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.moor-btn-sec {
+  background: rgba(255, 224, 150, 0.14);
+  border-color: rgba(255, 224, 150, 0.45);
+  color: #f7d98c;
+}

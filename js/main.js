@@ -58,6 +58,7 @@ import {
   handleGes2Click,
 } from './ges2Realm.js?v=36';
 import { mountBananaGame } from './bananaGame.js?v=39';
+import { mountMoorhuhnGame } from './moorhuhnGame.js?v=40';
 import {
   drawAnyaSprite,
   drawPaperLionSprite,
@@ -93,7 +94,8 @@ import {
   drawSnowLimousine,
   drawDreamBank,
   drawGes2Exterior,
-} from './sprites.js?v=35';
+  drawShootingGallery,
+} from './sprites.js?v=40';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
@@ -1485,6 +1487,20 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Продать за $6,2M и забрать звезду ★';
     });
+  } else if (task.type === 'moorhuhn') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Снайпер Аня 🎯';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountMoorhuhnGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = 'Забрать приз тира и звезду ★';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -1966,6 +1982,12 @@ function renderWorld() {
   const day11 = ADVENT_DAYS.find((d) => d.day === 11);
   if (day11) {
     drawGes2Exterior(ctx, day11.x + 62, day11.y - 8, isDayUnlocked(day11), tick);
+  }
+
+  // Festive Carnival Shooting Gallery Booth right beside Station 12!
+  const day12 = ADVENT_DAYS.find((d) => d.day === 12);
+  if (day12) {
+    drawShootingGallery(ctx, day12.x - 58, day12.y - 6, isDayUnlocked(day12), tick);
   }
 
   // Living winter scenes: kids throwing snowballs & someone riding a sled!
