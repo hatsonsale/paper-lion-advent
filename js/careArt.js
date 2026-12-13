@@ -1,5 +1,5 @@
-import {isNight} from './night.js?v=49';
-import {drawAnyaSprite, drawPaperLionSprite, drawPineTree, drawSnowBench} from './sprites.js?v=49';
+import {isNight} from './night.js?v=50';
+import {drawAnyaSprite, drawPaperLionSprite, drawPineTree, drawSnowBench} from './sprites.js?v=50';
 
 export const colors=['#ffc16b','#a6e2c6','#ff9175','#f6a4c4'];
 const ink='#201d33', snow='#fff5df', gold='#ffd580', red='#ac4540', pine='#255956';

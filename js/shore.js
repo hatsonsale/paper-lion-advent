@@ -1,4 +1,4 @@
-import { drawPineTree, drawFestiveTree, drawGrandChristmasTree } from "./sprites.js?v=49";
+import { drawPineTree, drawFestiveTree, drawGrandChristmasTree } from "./sprites.js?v=50";
 const snow = '#eef5ff', amber = '#ffe8b3', night = '#1b294d', blue = '#47628b';
 function brush(ctx) {
   return (color,x,y,w,h) => {

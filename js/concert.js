@@ -1,5 +1,5 @@
 import { puzzle } from './hallPuzzles.js?v=46';
-import { drawHall } from './hall.js?v=49';
+import { drawHall } from './hall.js?v=50';
 import { organ } from './organ.js?v=46';
 
 export function enterConcert(sound, award, leave, progress, saveProgress) {

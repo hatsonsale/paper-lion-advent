@@ -9,7 +9,7 @@ import {
   drawPaperLionSprite,
   drawFestiveTree,
   drawStringLights,
-} from './sprites.js?v=49';
+} from './sprites.js?v=50';
 
 export const BOOKSHOP_BOOKS = [
   {

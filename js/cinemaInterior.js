@@ -8,7 +8,7 @@ import {
   drawPaperLionSprite,
   drawFestiveTree,
   drawStringLights,
-} from './sprites.js?v=49';
+} from './sprites.js?v=50';
 
 export const CINEMA_POPCORN = [
   { id: 'caramel', label: '🍿 Карамельный (золотая классика)', note: 'карамельным попкорном' },

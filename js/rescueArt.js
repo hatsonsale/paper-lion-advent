@@ -1,5 +1,5 @@
-import {drawAnyaSprite,drawPaperLionSprite,drawPineTree} from './sprites.js?v=49';
-import {artist,fire,icon} from './careArt.js?v=49';
+import {drawAnyaSprite,drawPaperLionSprite,drawPineTree} from './sprites.js?v=50';
+import {artist,fire,icon} from './careArt.js?v=50';
 
 const gold='#ffe291',snow='#f5fbff',night='#141c37',red='#bc4154';
 const clamp=x=>Math.min(1,Math.max(0,x));

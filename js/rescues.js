@@ -1,5 +1,5 @@
-import {vignette,sparkle} from './rescueArt.js?v=49';
-import {icon,artist} from './careArt.js?v=49';
+import {vignette,sparkle} from './rescueArt.js?v=50';
+import {icon,artist} from './careArt.js?v=50';
 
 const stories=[
   ['Мандариновая забастовка','Сытость',[

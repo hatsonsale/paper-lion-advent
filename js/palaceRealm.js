@@ -2,7 +2,7 @@
 // Inspired directly by the iconic 1962 Soviet modernist glass facade, white geodesic domes,
 // checkered stone-and-lawn plaza, and Anya & Nikita's very first walk together!
 
-import { drawAnyaSprite, drawNikitaSprite, drawPaperLionSprite } from './sprites.js?v=49';
+import { drawAnyaSprite, drawNikitaSprite, drawPaperLionSprite } from './sprites.js?v=50';
 
 export function createPalaceScene() {
   return {

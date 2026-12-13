@@ -1,8 +1,8 @@
-import {isNight,twilight} from './night.js?v=49';
-import { createCare } from './care.js?v=49';
-import { enterConcert } from './concert.js?v=49';
+import {isNight,twilight} from './night.js?v=50';
+import { createCare } from './care.js?v=50';
+import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
-import { skyline, shore, valley } from './shore.js?v=49';
+import { skyline, shore, valley } from './shore.js?v=50';
 import {
   ADVENT_CONFIG,
   ADVENT_DAYS,
@@ -27,7 +27,7 @@ import {
   handleCinemaClick,
   CINEMA_POPCORN,
   CINEMA_DRINKS,
-} from './cinemaInterior.js?v=49';
+} from './cinemaInterior.js?v=50';
 import {
   createBookshopScene,
   enterBookshop,
@@ -36,7 +36,7 @@ import {
   handleBookshopClick,
   BOOKSHOP_BOOKS,
   getCarriedWeight,
-} from './bookshopInterior.js?v=49';
+} from './bookshopInterior.js?v=50';
 import { mountBookshopPuzzle } from './bookshopPuzzle.js';
 import { mountElfRpgBattle } from './elfRpgBattle.js?v=26';
 import {
@@ -45,14 +45,14 @@ import {
   updateElvenScene,
   renderElvenScene,
   handleElvenClick,
-} from './elvenRealm.js?v=49';
+} from './elvenRealm.js?v=50';
 import {
   createPalaceScene,
   enterPalaceRealm,
   updatePalaceScene,
   renderPalaceScene,
   handlePalaceClick,
-} from './palaceRealm.js?v=49';
+} from './palaceRealm.js?v=50';
 import { mountPalaceMazeGame } from './palaceMazeGame.js?v=30';
 import { mountMarioGame } from './marioGame.js?v=34';
 import {
@@ -61,7 +61,7 @@ import {
   updateGes2Scene,
   renderGes2Scene,
   handleGes2Click,
-} from './ges2Realm.js?v=49';
+} from './ges2Realm.js?v=50';
 import { mountBananaGame } from './bananaGame.js?v=39';
 import { mountMoorhuhnGame } from './moorhuhnGame.js?v=43';
 import {
@@ -105,7 +105,7 @@ import {
   drawCoffeeBookBench,
   drawFestiveArch,
   drawSnowTelescope,
-} from './sprites.js?v=49';
+} from './sprites.js?v=50';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);

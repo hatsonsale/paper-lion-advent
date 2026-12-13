@@ -1,7 +1,7 @@
-import {isNight,nightView} from './night.js?v=49';
-import {createRescues,details,frost} from './rescues.js?v=49';
-import {colors, icon, postcard, drawFeeling, drawStop} from './careArt.js?v=49';
-import {drawPortrait} from './sprites.js?v=49';
+import {isNight,nightView} from './night.js?v=50';
+import {createRescues,details,frost} from './rescues.js?v=50';
+import {colors, icon, postcard, drawFeeling, drawStop} from './careArt.js?v=50';
+import {drawPortrait} from './sprites.js?v=50';
 
 const labels=['Сытость','Энергия','Тепло','Настроение'];
 const defaults=[68,74,62,81];

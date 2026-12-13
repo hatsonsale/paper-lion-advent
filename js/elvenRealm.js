@@ -2,7 +2,7 @@
 // Everyone becomes an Elf: Anya, Nikita (Elf Ranger), Paper Lion, and little Elf kids Marta & Lev!
 // Classic HoMM3 map objects: Treasure Chest, Obelisk of Wisdom, Marta & Lev Elves, Dark Lord Boss at Castle Gate!
 
-import { drawAnyaSprite, drawPaperLionSprite } from './sprites.js?v=49';
+import { drawAnyaSprite, drawPaperLionSprite } from './sprites.js?v=50';
 
 export function createElvenScene() {
   return {
