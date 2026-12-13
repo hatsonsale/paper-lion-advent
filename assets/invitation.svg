@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" rx="18" fill="#f8eaca"/>
+<g fill="none" stroke="#965338" stroke-width="2">
+<rect x="18" y="18" width="864" height="564" rx="12"/><rect x="25" y="25" width="850" height="550" rx="8"/>
+<path d="M75 110H355M545 110H825M70 447H830" stroke-dasharray="7 6"/>
+</g>
+<g fill="#28585a"><path d="M387 133V94H399V133ZM406 133V78H418V133ZM425 133V62H437V133ZM444 133V45H456V133ZM463 133V62H475V133ZM482 133V78H494V133ZM501 133V94H513V133ZM380 138H520V145H380Z"/></g>
+<g text-anchor="middle" fill="#713828" font-family="Georgia,serif">
+<text x="450" y="201" font-size="24" letter-spacing="5">ПРИГЛАШЕНИЕ НА ДВОИХ</text>
+<text x="450" y="278" font-size="64" fill="#213c45">Органный концерт</text>
+<text x="450" y="330" font-size="32">Англиканская церковь Святого Андрея</text>
+<text x="450" y="410" font-size="46" fill="#28585a">Аня  ♥  Никита</text>
+<text x="450" y="502" font-size="34">Дату выберем вместе</text>
+<text x="450" y="548" font-size="24">Действует, пока не сходим</text>
+</g></svg>

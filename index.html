@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Бумажный лев — Новогодний адвент для Ани</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=43" />
+  <link rel="stylesheet" href="styles.css?v=45" />
 </head>
 <body>
   <div id="app">
@@ -20,7 +20,7 @@
         </div>
         <div class="hud-progress" id="progress-pill" title="Пройденные станции">
           <span class="star-icon">★</span>
-          <span id="stars-count">0 / 7</span>
+          <span id="stars-count">0 / 21</span>
         </div>
       </div>
 
@@ -40,7 +40,7 @@
 
     <!-- Main Game Stage -->
     <main id="game-stage">
-      <canvas id="game-canvas" width="480" height="270"></canvas>
+      <canvas aria-label="Зимний город. Нажми на тропу, чтобы идти, или на фонарь станции" id="game-canvas" width="480" height="270"></canvas>
 
       <!-- Floating interaction prompt -->
       <div id="interact-hint" class="hidden">
@@ -55,14 +55,11 @@
       <!-- Title / Day 1 Announcement Overlay -->
       <div id="intro-overlay" class="overlay">
         <div class="intro-card">
-          <div class="intro-eyebrow">1 ДЕКАБРЯ · АДВЕНТ-ИГРА ДЛЯ АНИ</div>
+          <canvas id="postcard" width="480" height="128" aria-hidden="true"></canvas>
+          <div class="intro-eyebrow">1–21 ДЕКАБРЯ · ДЛЯ АНИ</div>
           <h1>Ночь Бумажного льва</h1>
-          <p class="intro-subtitle">
-            Раз уж ты делаешь для меня адвент-календарь — я решил сделать ответный.
-            В этом маленьком заснеженном городке <strong>каждый день сверху вниз будет открываться новая станция</strong>:
-            с мини-задачкой про нас, парой снобских шуток и маленькими наградами, которые складываются в один большой новогодний секрет.
-          </p>
-          <div class="intro-today-pill">✨ Сегодня открыта Станция №1 — 1 декабря</div>
+          <p class="intro-subtitle">Аня, ты делаешь для меня адвент, а я придумал для тебя целый город. Иди за фонарями, заглядывай в дома и собирай звёзды. У маяка тебя ждёт мой подарок.</p>
+          <div class="intro-today-pill"></div>
           <div class="intro-actions">
             <button id="btn-start" class="btn-primary">Начать прогулку</button>
           </div>
@@ -111,6 +108,7 @@
           </div>
           <button class="icon-close" id="btn-close-album">✕</button>
         </div>
+        <p id="walk-stats"></p>
         <div id="album-grid" class="album-grid"></div>
         <div class="modal-footer-bar">
           <button id="btn-open-site-from-album" class="btn-primary hidden">✨ Открыть прототип сайта «Бумажный лев»</button>
@@ -221,6 +219,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=43"></script>
+  <script type="module" src="js/main.js?v=45"></script>
 </body>
 </html>

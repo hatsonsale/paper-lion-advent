@@ -2867,3 +2867,82 @@ html, body {
   border-color: rgba(255, 224, 150, 0.45);
   color: #f7d98c;
 }
+
+/* The map gets its own viewport. Keep the HUD clear of the northern skyline. */
+#app { height: 100dvh; }
+#hud { position: relative; background: var(--bg-night); padding: 8px 16px; }
+#game-stage { min-height: 0; background: var(--bg-night); }
+#game-canvas { touch-action: manipulation; }
+#intro-overlay { position: fixed; overflow: auto; padding: 16px; }
+.intro-card { margin: auto; padding: 0 0 24px; overflow: hidden; background: var(--panel-bg); }
+#postcard { width: 100%; display: block; image-rendering: pixelated; margin-bottom: 24px; }
+.intro-card h1 { font-size: 36px; line-height: 40px; padding: 0 16px; text-wrap: balance; }
+.intro-subtitle { padding: 0 24px; text-wrap: pretty; font-size: 16px; line-height: 24px; }
+.intro-note { padding: 0 16px; }
+.intro-today-pill { background: none; border: 0; margin-bottom: 16px; padding: 0; font-variant-numeric: tabular-nums; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hud-btn:active { transform: translateY(1px); }
+#walk-stats { padding: 12px 24px; color: var(--gold-soft); font-size: 14px; line-height: 20px; }
+.travel { align-self: start; color: var(--gold-soft); }
+.album-card.locked { opacity: .76; }
+#dialogue-layer:not(.fullscreen-mode) .dialogue-box { max-height: 90dvh; overflow-y: auto; }
+#interact-hint { max-width: 96%; white-space: normal; text-align: center; }
+@media (max-width:680px) {
+  #hud { padding: 8px; gap: 4px; }
+  .hud-left,.hud-right { gap: 4px; }
+  .hud-title { display:none; }
+  .hud-btn { padding: 8px; min-height: 40px; }
+  #btn-album span { display:inline; }
+  .intro-card h1 { font-size: 30px; line-height: 36px; }
+  .intro-subtitle { font-size: 14px; line-height: 20px; padding: 0 16px; }
+  .modal-header,#walk-stats,.album-grid { padding: 12px; }
+  .album-grid { grid-template-columns: minmax(0,1fr); }
+  .modal-header h2 { font-size: 20px; line-height: 28px; }
+  .icon-close { flex-shrink: 0; }
+  #interact-hint { bottom: 12px; width: max-content; }
+  #interact-hint .key-cap { display:none; }
+  #interact-hint { font-size: 0; }
+  #interact-label { font-size: 14px; }
+  #dialogue-layer:not(.fullscreen-mode) { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #interact-hint, #reward-toast { animation: none; }
+  .hud-btn,.choice-btn { transition: none; }
+}
+
+#concert {
+  margin: auto; padding: 0; width: min(96vw, 1060px, 119dvh);
+  max-height: 97dvh; border: 1px solid var(--panel-border);
+  background: #101327; color: var(--text-main); border-radius: 16px;
+}
+#concert::backdrop { background: rgba(5,7,18,.96); }
+#concert header, #concert .actions { display:flex; gap:8px; align-items:center; }
+#concert header { padding:8px 12px; color:var(--gold-soft); font: bold 18px Georgia,serif; }
+#concert header span { margin-right:auto; }
+#concert canvas { width:100%; display:block; image-rendering:pixelated; }
+#concert .nave { position:relative; }
+#concert button { background:#272641; border:1px solid var(--panel-border); color:var(--gold-soft); padding:8px 12px; border-radius:8px; font-size:14px; cursor:pointer; }
+#concert button:hover { border-color:var(--gold); }
+#concert .nave button { position:absolute; transform:translate(-50%,-50%); width:40px;height:40px; padding:0; border-radius:50%; font-size:24px; box-shadow:0 0 20px #ffc060aa; }
+#concert footer { padding:16px; }
+#concert p { line-height:1.5; min-height:3em; }
+#concert strong { color:var(--gold); }
+#concert .actions { flex-wrap:wrap; margin-top:12px; }
+#concert .actions button { min-height:40px; }
+#concert .actions button:only-child { background:var(--gold); color:#231825; font-weight:600; }
+#concert img { width:100%; max-height:54dvh; object-fit:contain; }
+.album-art-wrap:has(img[src$="invitation.svg"]) { aspect-ratio:3/2; }
+@media(max-width:680px){
+  #concert {width:98vw;}
+  #concert header {font-size:15px;}
+  #concert footer {padding:12px;}
+  #concert header button {white-space:nowrap;}
+  #concert .actions button {flex:1 1 45%;}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #concert {width:98vw;}
+  #concert section {display:grid;grid-template-columns:58% 42%;align-items:center;}
+  #concert header {grid-column:1/-1;}
+  #concert footer {grid-column:2;grid-row:2;font-size:14px;padding:8px;}
+  #concert img {grid-column:1;grid-row:2;}
+}

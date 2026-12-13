@@ -1,3 +1,6 @@
+import { enterConcert } from './concert.js?v=45';
+let inConcert = false;
+import { skyline, shore, valley } from './shore.js?v=45';
 import {
   ADVENT_CONFIG,
   ADVENT_DAYS,
@@ -6,7 +9,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js';
+} from './days.js?v=45';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -107,12 +110,25 @@ const urlParams = new URLSearchParams(window.location.search);
 const isDevUrl = urlParams.get('dev') === '1';
 
 // Persistent state
+let lastSave = null;
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    lastSave = raw;
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved?.completedDays)) {
+        // Old day 15 was the lighthouse. Never turn its star into a new task.
+        saved.completedDays = [...new Set(saved.completedDays.map(n =>
+          !saved.calendarVersion && n === 15 ? 21 : n
+        ))].filter(n => Number.isInteger(n) && n >= 1 && n <= ADVENT_DAYS.length);
+        return saved;
+      }
+    }
+    if (raw) lastSave = null;
   } catch {
-    // ignore
+    // Preserve malformed data instead of overwriting it on boot.
+    lastSave = null;
   }
   return {
     completedDays: [],
@@ -130,21 +146,32 @@ function saveState() {
   try {
     state.playerX = Math.round(player.x);
     state.playerY = Math.round(player.y);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const serialized = JSON.stringify(state);
+    if (localStorage.getItem(STORAGE_KEY) !== lastSave) {
+      showRewardToast('Прогресс изменился в другой вкладке', 'Обнови страницу перед продолжением.');
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY, serialized);
+    lastSave = serialized;
   } catch {
-    // ignore
+    showRewardToast('Не удалось сохранить прогулку', 'Проверь, разрешено ли браузеру хранить данные.');
   }
 }
 
 const state = loadState();
+state.calendarVersion = 2;
+if (!Array.isArray(state.discoveries)) state.discoveries = [];
+if (!Array.isArray(state.coins)) state.coins = [];
+window.addEventListener('pagehide', () => { if (gameStarted) saveState(); });
 let devUnlockAll = false;
 
 // Canvas & tall vertical world (top-to-bottom stations!)
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const VIEW_W = 480;
-const VIEW_H = 270;
-const WORLD_H = 1440;
+let VIEW_H = 270;
+const WORLD_H = ADVENT_DAYS.at(-1).y + 84;
+const footprints = [];
 
 const player = {
   x: state.playerX || 152,
@@ -273,6 +300,7 @@ const wealthCoins = [
   { id: 6, x: 248, y: 1094, collected: false },
   { id: 7, x: 198, y: 1114, collected: false },
 ];
+for (const coin of wealthCoins) coin.collected = state.coins.includes(coin.id);
 const coinPopups = []; // { x, y, text, life }
 
 // Recognizable shaped clouds drifting across the clear winter valley (Day 8 -> Day 9+)!
@@ -454,14 +482,26 @@ function openLightbox(src, title, fact) {
 }
 
 // Album Modal
+function indoors() {
+  return cinemaScene.active || bookshopScene.active || elvenScene.active || palaceScene.active || ges2Scene.active;
+}
+
 function renderAlbum() {
+  document.getElementById('walk-stats').textContent =
+    `Находки ${state.discoveries.length} / ${MAP_EASTER_EGGS.length} · Монеты ${state.coins.length} / ${wealthCoins.length} · Зимние забавы ${+!!state.builtSnowman + +!!state.madeAngel} / 2`;
   albumGrid.innerHTML = '';
   for (const d of ADVENT_DAYS) {
     const done = isDayCompleted(d.day);
     const unlocked = isDayUnlocked(d);
     const card = document.createElement('div');
-    card.className = `album-card${done ? '' : ' locked'}`;
-    if (done) {
+    card.className = `album-card${done || unlocked ? '' : ' locked'}`;
+    if (d.task?.type === 'concert' && done && !state.heardOrgan) {
+      card.innerHTML = '<div class="album-card-top">13 декабря · ★</div><h3>Концерт для двоих</h3><p>Звезда на месте. Загляни в храм за приглашением на двоих.</p>';
+    } else if (d.pending) {
+      card.innerHTML = `<div class="album-card-top">${d.dateLabel} · №${d.day}</div>
+        <h3>${done ? '★ Звезда сохранена' : 'Секретная станция'}</h3>
+        <p>${unlocked ? 'Здесь пока тихо. Задание появится позже.' : 'Фонарь загорится ' + d.dateLabel + '.'}</p>`;
+    } else if (done) {
       const imgHtml = d.reward.image
         ? `<div class="album-art-wrap" title="Нажми, чтобы открыть в полном размере"><img class="album-art" src="${d.reward.image}" alt="${d.reward.title}" /><span class="album-art-hint">🔍 Оригинал</span></div>`
         : '';
@@ -507,6 +547,29 @@ function renderAlbum() {
         <h3>Секретная станция</h3>
         <p>Откроется ${d.dateLabel}. Возвращайся каждый день!</p>
       `;
+    }
+    if (unlocked && !indoors() && !fenceHop && (state.climbedFence || d.day <= 2)) {
+      const travel = document.createElement('button');
+      travel.className = 'hud-btn travel';
+      travel.textContent = 'К фонарю №' + d.day + ' →';
+      travel.onclick = () => {
+        albumModal.classList.add('hidden');
+        Object.assign(player, {x:d.x-18,y:d.y+8,targetX:null,targetY:null,pendingAction:null,pendingDay:null});
+        if (state.metLion) Object.assign(lion, {x:player.x-17,y:player.y+3});
+        camY = Math.max(0, Math.min(WORLD_H-VIEW_H, player.y-VIEW_H/2));
+        saveState();
+      };
+      card.querySelector('.album-card-top').after(travel);
+    }
+    if (d.task?.type === 'concert' && unlocked && !indoors() && !fenceHop) {
+      const listen = document.createElement('button');
+      listen.className = 'btn-primary';
+      listen.textContent = state.heardOrgan ? 'Послушать ещё' : 'Войти в храм';
+      listen.onclick = () => {
+        albumModal.classList.add('hidden');
+        startDayDialogue(d);
+      };
+      card.querySelector('.album-card-top').after(listen);
     }
     albumGrid.appendChild(card);
   }
@@ -556,6 +619,29 @@ function startDayDialogue(dayObj) {
       'Бумажный лев',
       `Фонарь Станции №${dayObj.day} зажжётся ${dayObj.dateLabel}! Заглядывай сюда каждый день — дорога будет открываться шаг за шагом.`
     );
+    return;
+  }
+
+  if (dayObj.task?.type === 'concert') {
+    inConcert = true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for (const code in keys) keys[code] = false;
+    enterConcert(sound, () => {
+      state.heardOrgan = true;
+      if (!isDayCompleted(dayObj.day)) state.completedDays.push(dayObj.day);
+      saveState();
+      updateHUD();
+    }, () => {
+      inConcert = false;
+      if (state.heardOrgan) showRewardToast('★ Концерт для двоих', 'Приглашение сохранено в Альбоме');
+    });
+    return;
+  }
+  if (dayObj.pending) {
+    openSimpleMessage(dayObj, 'lion', 'Бумажный лев',
+      isDayCompleted(dayObj.day) ? 'Твоя звезда на месте. Заглянем сюда ещё раз, когда появится новое задание?' :
+      'Здесь пока тихо. Задание появится позже, а пока можно прогуляться дальше по тропе.',
+      dayObj.dateLabel + ' · Станция №' + dayObj.day);
     return;
   }
 
@@ -653,7 +739,15 @@ function openSimpleMessage(dayObj, speaker, name, text, tagOverride = null, medi
   renderDialogueStep();
 }
 
+function markerY(egg) {
+  return egg.y - (egg.markerOffset || (egg.id === 'panelka' ? 78 : 32)) + Math.round(2*Math.sin(tick/22));
+}
+
 function openEasterEgg(egg) {
+  if (!state.discoveries.includes(egg.id)) {
+    state.discoveries.push(egg.id);
+    saveState();
+  }
   sound.playChime();
   openSimpleMessage(
     null,
@@ -1801,6 +1895,7 @@ function renderWorld() {
   ctx.closePath();
   ctx.fill();
 
+  if (camY < 106) skyline(ctx, tick);
   // 2. Shaded snowy terrain (top to bottom)
   const snowGrad = ctx.createLinearGradient(0, 106, 0, WORLD_H);
   snowGrad.addColorStop(0, '#d8e6fa');
@@ -1862,7 +1957,7 @@ function renderWorld() {
     [146, 1244], // Station 12
     [332, 1302], // Station 13
     [168, 1358], // Station 14
-    [344, 1394], // Station 15 (Lighthouse)
+    ...ADVENT_DAYS.slice(14).map(d => [d.x, d.y+2]),
   ];
   for (let i = 0; i < waypoints.length - 1; i++) {
     drawPathSegment(
@@ -1887,6 +1982,14 @@ function renderWorld() {
   drawSnowmanSpot(ctx, SNOW_ACTIVITIES.snowman.x, SNOW_ACTIVITIES.snowman.y, state.builtSnowman, tick);
   drawGrandpaStove(ctx, 248, 556, tick);
 
+  if (camY + VIEW_H >= 960) {
+    valley(ctx, tick);
+    shore(ctx, tick, WORLD_H, isDayCompleted(ADVENT_DAYS.length));
+  }
+  for (const step of footprints) {
+    ctx.fillStyle = 'rgba(57,79,119,' + Math.max(0, .45-(tick-step.time)/500) + ')';
+    ctx.fillRect(step.x,step.y,3,2);
+  }
   // 4. Cozy buildings along the descent (Cinema at Station 6, Bookshop right at Station 7!)
   drawBuilding(ctx, 'editorial', 362, 342, isDayUnlocked(ADVENT_DAYS[3]), tick);
   drawBuilding(ctx, 'coffee', 56, 402, isDayUnlocked(ADVENT_DAYS[4]), tick);
@@ -1896,7 +1999,7 @@ function renderWorld() {
     ctx,
     'lighthouse',
     384,
-    1326,
+    WORLD_H - 150,
     isDayCompleted(ADVENT_DAYS.length) || isDayUnlocked(ADVENT_DAYS[ADVENT_DAYS.length - 1]),
     tick
   );
@@ -2000,7 +2103,16 @@ function renderWorld() {
   drawNewYearPostbox(ctx, 246, 1214, tick);
   drawCoffeeBookBench(ctx, 244, 1274, tick);
   drawFestiveArch(ctx, 252, 1326, tick);
-  drawSnowTelescope(ctx, 256, 1378);
+  drawSnowTelescope(ctx, 256, 1936);
+  for (const egg of MAP_EASTER_EGGS) {
+    if (state.discoveries.includes(egg.id)) continue;
+    const y = markerY(egg);
+    ctx.fillStyle = '#47628b';
+    ctx.fillRect(egg.x-4,y-4,9,9);
+    ctx.fillStyle = '#ffe8b3';
+    ctx.fillRect(egg.x-2,y,5,1);
+    ctx.fillRect(egg.x,y-2,1,5);
+  }
 
   // Living winter scenes: kids throwing snowballs & someone riding a sled!
   drawSnowballKids(ctx, 368, 238, tick);
@@ -2209,7 +2321,7 @@ function renderWorld() {
   }
 
   const vigAlpha = (0.44 - weatherClear * 0.24).toFixed(2);
-  const vig = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.42, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.65);
+  const vig = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.42, VIEW_W / 2, VIEW_H / 2, Math.hypot(VIEW_W, VIEW_H) * 0.62);
   vig.addColorStop(0, 'rgba(8, 12, 28, 0)');
   vig.addColorStop(1, `rgba(8, 12, 28, ${vigAlpha})`);
   ctx.fillStyle = vig;
@@ -2377,6 +2489,7 @@ function update() {
       player.targetX = null;
       player.targetY = null;
       player.pendingDay = null;
+      player.pendingAction = null;
       const len = Math.hypot(dx, dy);
       dx = (dx / len) * player.speed;
       dy = (dy / len) * player.speed;
@@ -2419,11 +2532,21 @@ function update() {
       // Gentle block at the Tiny Fence until she climbs it!
       if (!state.climbedFence && player.y <= TINY_FENCE.y - 8 && nextY > TINY_FENCE.y - 8) {
         nextY = TINY_FENCE.y - 8;
+        if (player.targetY !== null) {
+          player.targetX = TINY_FENCE.x;
+          player.targetY = nextY;
+          player.pendingDay = null;
+          player.pendingAction = 'fence';
+        }
       }
       player.x = nextX;
       player.y = nextY;
 
       player.walkTimer++;
+      if (player.walkTimer % 6 === 0) {
+        footprints.push({ x: Math.round(player.x)+(player.walkTimer%12 ? 2 : -3), y:Math.round(player.y),time:tick });
+        if (footprints.length > 32) footprints.shift();
+      }
       if (player.walkTimer % 7 === 0) {
         player.walkFrame = (player.walkFrame + 1) % 4;
       }
@@ -2488,6 +2611,8 @@ function update() {
   for (const coin of wealthCoins) {
     if (!coin.collected && Math.hypot(player.x - coin.x, player.y - coin.y) < 20) {
       coin.collected = true;
+      state.coins.push(coin.id);
+      saveState();
       const gotCount = wealthCoins.filter((c) => c.collected).length;
       if (gotCount === wealthCoins.length) {
         sound.playStarUnlocked();
@@ -2574,6 +2699,12 @@ function update() {
 }
 
 function loop() {
+  if (inConcert) { requestAnimationFrame(loop); return; }
+  const height = indoors() ? 270 : Math.max(270, Math.min(960, Math.round(VIEW_W * canvas.clientHeight / Math.max(1, canvas.clientWidth))));
+  if (height !== VIEW_H) {
+    canvas.height = VIEW_H = height;
+    camY = Math.max(0, Math.min(WORLD_H-VIEW_H, player.y-VIEW_H/2));
+  }
   update();
   renderWorld();
   requestAnimationFrame(loop);
@@ -2581,6 +2712,9 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
+  if (inConcert) return;
+  if (e.target.closest?.('button,select,input') && ['Space','Enter'].includes(e.code)) return;
+  if (e.repeat && ['Space','Enter','KeyE'].includes(e.code) && !activeMiniGameCleanup) return;
   keys[e.code] = true;
   if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') && gameStarted) {
     if (activeDialogue) {
@@ -2645,6 +2779,10 @@ window.addEventListener('keyup', (e) => {
   keys[e.code] = false;
 });
 
+window.addEventListener('blur', () => {
+  for (const code in keys) keys[code] = false;
+});
+
 // Click / tap on map (accounts for letterbox + vertical camera!)
 canvas.addEventListener('pointerdown', (e) => {
   if (!gameStarted || activeDialogue) return;
@@ -2688,8 +2826,16 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
 
+  if (gyScreen < 0 || gyScreen > VIEW_H) return;
   const gy = gyScreen + camY;
   if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
+  const building = [[400,1271,13],[94,1332,14],[396,WORLD_H-118,21]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:32) && Math.abs(gy-y)<(n===13?42:30));
+  if (building) {
+    const d = ADVENT_DAYS[building[2]-1];
+    Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
+    return;
+  }
 
   // 1. Click on companion Ladybug (after Day 1 is done) -> stops background music, plays riff + funny fact!
   if (isDayCompleted(1) && Math.hypot(gx - ladybug.x, gy - ladybug.y) < 18) {
@@ -2753,7 +2899,8 @@ canvas.addEventListener('pointerdown', (e) => {
   // 3. Click on a background Easter egg (Pigeon in puddle, Husky Panelka)
   for (const egg of MAP_EASTER_EGGS) {
     const hitY = egg.id === 'panelka' ? egg.y - 24 : egg.y;
-    if (Math.hypot(gx - egg.x, gy - hitY) < egg.radius) {
+    if (Math.hypot(gx - egg.x, gy - hitY) < egg.radius ||
+        !state.discoveries.includes(egg.id) && Math.hypot(gx - egg.x, gy - markerY(egg)) < 10) {
       if (Math.hypot(player.x - egg.x, player.y - egg.y) < egg.radius + 20) {
         openEasterEgg(egg);
       } else {
@@ -2793,8 +2940,8 @@ canvas.addEventListener('pointerdown', (e) => {
 document.getElementById('btn-start').addEventListener('click', () => {
   gameStarted = true;
   introOverlay.classList.add('hidden');
-  sound.startMusic();
-  musicLabel.textContent = 'Музыка: ВКЛ';
+  if (state.music !== false) sound.startMusic();
+  musicLabel.textContent = state.music === false ? 'Музыка выкл.' : 'Музыка вкл.';
 });
 
 btnNextDialogue.addEventListener('click', advanceDialogue);
@@ -2833,6 +2980,11 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 });
 
 btnResetProgress.addEventListener('click', () => {
+  if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  state.heardOrgan = false;
+  state.coins = [];
+  state.discoveries = [];
+  for (const coin of wealthCoins) coin.collected = false;
   state.completedDays = [];
   state.metLion = false;
   state.climbedFence = false;
@@ -2849,7 +3001,9 @@ btnResetProgress.addEventListener('click', () => {
 
 btnMusic.addEventListener('click', () => {
   const playing = sound.toggleMusic();
-  musicLabel.textContent = playing ? 'Музыка: ВКЛ' : 'Музыка: ВЫКЛ';
+  state.music = playing;
+  saveState();
+  musicLabel.textContent = playing ? 'Музыка вкл.' : 'Музыка выкл.';
 });
 
 btnDevUnlock.addEventListener('click', () => {
@@ -2858,6 +3012,44 @@ btnDevUnlock.addEventListener('click', () => {
   updateHUD();
 });
 
+// A small illustrated title card drawn with the same sprites as the map.
+const cover = document.getElementById('postcard').getContext('2d');
+cover.fillStyle = '#142045';
+cover.fillRect(0,0,480,128);
+skyline(cover,0);
+cover.fillStyle = '#ffe8b3';
+cover.beginPath();
+cover.arc(90,34,14,0,Math.PI*2);
+cover.fill();
+cover.fillStyle = '#142045';
+cover.beginPath();
+cover.arc(96,30,13,0,Math.PI*2);
+cover.fill();
+cover.fillStyle = '#d8e6fa';
+cover.fillRect(0,106,480,22);
+for (const x of [12,35,68,124,362,410,438,467]) drawPineTree(cover,x,116);
+cover.fillStyle = '#eef5ff';
+for (const s of ambientStars) cover.fillRect(s.x,s.y,1,1);
+drawAnyaSprite(cover,230,116,0,1);
+drawPaperLionSprite(cover,255,116,0);
+for (const d of ADVENT_DAYS) {
+  cover.fillStyle = isDayCompleted(d.day) ? '#ffe8b3' : '#8298bc';
+  cover.fillRect(d.starX-2,d.starY,5,1);
+  cover.fillRect(d.starX,d.starY-2,1,5);
+}
+function refreshIntro() {
+  const open = ADVENT_DAYS.filter(isDayUnlocked);
+  const last = open.at(-1);
+  document.querySelector('.intro-today-pill').textContent = last
+    ? `Открыто фонарей ${open.length} из ${ADVENT_DAYS.length} · Звёзд ${state.completedDays.length}`
+    : 'Первый фонарь зажжётся 1 декабря';
+  if (state.metLion || state.completedDays.length) {
+    document.getElementById('btn-start').textContent = 'Продолжить прогулку';
+    document.querySelector('.intro-subtitle').textContent = 'С возвращением, Аня! Я оставил закладку там, где мы остановились. В Альбоме можно вернуться к знакомым фонарям.';
+  }
+}
+refreshIntro();
+window.addEventListener('focus', refreshIntro);
 // Boot
 applySiteTheme(state.chosenTheme || 'parchment');
 updateHUD();
