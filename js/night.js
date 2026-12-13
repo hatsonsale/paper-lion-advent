@@ -1,4 +1,5 @@
 export function isNight(date=new Date()){
+  if(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('night')==='1')return true;
   const m=date.getHours()*60+date.getMinutes();
   return m>=1 && m<480;
 }
