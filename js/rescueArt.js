@@ -1,5 +1,5 @@
-import {drawAnyaSprite,drawNikitaSprite,drawPaperLionSprite,drawPineTree} from './sprites.js?v=48';
-import {artist,fire,icon} from './careArt.js?v=48';
+import {drawAnyaSprite,drawPaperLionSprite,drawPineTree} from './sprites.js?v=49';
+import {artist,fire,icon} from './careArt.js?v=49';
 
 const gold='#ffe291',snow='#f5fbff',night='#141c37',red='#bc4154';
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -12,18 +12,6 @@ function orange(r,x,y){
   r('#ffb537',x-5,y-5,10,7);r('#ffe89c',x-4,y-4,3,2);
   r('#2a8062',x,y-8,6,3);r('#70ac54',x+3,y-9,4,2);
 }
-function bouquet(r,x,y){
-  for(let i=0;i<5;i++){
-    const dx=(i-2)*4,dy=i%2?0:4;
-    for(let j=0;j<14;j++)r('#487650',x+dx*j/14,y-j+dy,2,2);
-    r(i%2?red:'#ed7991',x+dx-3,y-16+dy,7,5);
-    r(i%2?'#ff8b89':'#ffd2c6',x+dx-2,y-18+dy,5,4);
-    r(gold,x+dx,y-15+dy,2,2);
-  }
-  for(let i=0;i<7;i++)r('#f3d9aa',x-8+i,y-7+i*2,16-i*2,2);
-  r(red,x-5,y-1,11,3);
-}
-
 function setting(c,kind,t){
   const {box:r,glow}=artist(c);
   const sky=c.createLinearGradient(0,0,0,104);
@@ -156,28 +144,6 @@ export function vignette(c,kind,beat,fraction,t){
       r('#ab3c37',186,38,19,18);r('#33273d',191,39,14,13);
       r(gold,196,41,4,6);steamZ(r,196,36,bob);
     }
-  }else if(kind===3){
-    const hug=p>=3;
-    anya(139,109,0,hug);
-    if(p<2){
-      r(night,151,75,13,22);r('#96e8db',153,77,9,16);glow(155,84,21,'#a4fff477');
-      r('#f6d4ba',150,88,7,6);
-      r('#356d74',177,42,66,21);r('#356d74',177,63,7,5);
-      if(beat)r('#f7e9c9',194,67,65,21);
-      c.font='bold 9px sans-serif';c.textAlign='left';c.fillStyle=snow;c.fillText('Мне грустно',182,56);
-      if(beat){c.fillStyle=night;c.fillText('Уже бегу!',203,81);}
-    }else{
-      const x=Math.round(335-174*ease(p-2));
-      c.save();c.translate(x,109);c.scale(3,3);
-      drawNikitaSprite(c,0,0,hug?0:Math.floor(t*9)%4,-1);c.restore();
-      bouquet(r,x+(hug?15:-18),94+bob);
-      if(hug){
-        r('#a4b1c2',131,84,33,8);r('#f5d4be',129,84,7,8);
-        r('#384061',144,91,26,6);r('#e39d56',166,91,6,6);
-        for(let i=0;i<3;i++)icon(c,3,141+i*10,30+i%2*7+bob);
-      }
-    }
-    lion(94,117);
   }else{
     glow(156,74,88,'#ffcf6f9c');
     anya(147,105-Math.abs(Math.sin(t*3))*9);

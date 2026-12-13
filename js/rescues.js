@@ -1,5 +1,5 @@
-import {vignette,sparkle} from './rescueArt.js?v=48';
-import {icon,artist} from './careArt.js?v=48';
+import {vignette,sparkle} from './rescueArt.js?v=49';
+import {icon,artist} from './careArt.js?v=49';
 
 const stories=[
   ['Мандариновая забастовка','Сытость',[
@@ -17,16 +17,12 @@ const stories=[
     ['Бумажный лев','Две веточки, одна искра… Отлично. А я, пожалуй, встану подальше. Я всё-таки бумажный.'],
     ['Аня','Кажется, оттаяла левая бровь. Ещё чуть-чуть… Ой, лёд за воротник!'],
     ['Аня','Наконец-то я могу пошевелить пальцами. Давай ещё погреем ладошки и пойдём.']]],
-  ['Уже бегу','Настроение',[
-    ['Аня → Никите','Мне грустно.'],
-    ['Никита → Ане','Уже бегу!'],
-    ['Аня','Серьёзно бежит. В одной толстовке. И где он только успел найти цветы?'],
-    ['Никита','Иди сюда. Можем ничего не говорить. Давай я просто тебя обниму.']]],
+  null, // Retired story. Keep the saved achievement at ID 4.
   ['Жизнь удалась','Счастливая Аня',[
     ['Аня','Я сыта, мне тепло, я выспалась. И ты рядом. А можно запомнить, как мне сейчас хорошо?'],
     ['Бумажный лев','Уже вклеил этот момент в Альбом. Спорим, ты сейчас даже меня обгонишь?']]],
 ];
-const order=[0,2,1,3];
+const order=[0,2,1];
 const art=[0,2,1,3,4];
 const melody=[74,78,81,83,81,78,76,74,71,74,78,81,79,78,76,73];
 function chime(sound,notes,volume=.05){
@@ -58,7 +54,8 @@ export function createRescues({state,sound,save,refresh,available,hud,reduced}){
   document.getElementById('album-grid').before(memories);
   let frame,rest=0,fatigue=0,grumble=0,remark='',remarkTime=0;
   let mode=false,happyTime=0,nextNote=0,note=0,themePlaying=false;
-  if(!Array.isArray(state.winterStories))state.winterStories=[];
+  state.winterStories=Array.isArray(state.winterStories)
+    ? state.winterStories.filter(id=>[0,1,2,4].includes(id)) : [];
   function music(on){
     if(on===themePlaying)return;
     themePlaying=on;
@@ -84,7 +81,7 @@ export function createRescues({state,sound,save,refresh,available,hud,reduced}){
       next.textContent=beat===lines.length-1?(replay?'В Альбом':'Дальше по тропе'):'Дальше';
       const tones=[[50,55,62],[62,57,54],[83,81,78],[76,83],[74,78,81,86]][id];
       if(beat===0||beat===lines.length-1)chime(sound,beat===0?tones:[62,69,74,78]);
-      if(id===3&&beat===1)chime(sound,[81,88]);
+
       if(id===2&&beat===2)chime(sound,[86,83,90]);
     }
     function finish(){
@@ -138,6 +135,10 @@ export function createRescues({state,sound,save,refresh,available,hud,reduced}){
     const v=state.needs.map(Math.round);
     const outside=available()&&!document.hidden;
     if(!outside||dlg.open){music(false);return;}
+    if(v[3]===0){
+      state.needs[3]=v[3]=55;
+      refresh();save();
+    }
     const zero=order.find(i=>v[i]===0);
     if(zero!==undefined){music(false);show(zero);return;}
     if(v.every(n=>n===100)){

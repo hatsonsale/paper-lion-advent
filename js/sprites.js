@@ -1,4 +1,4 @@
-import {isNight,eveningWear,nightPortrait} from './night.js?v=48';
+import {isNight,eveningWear,nightPortrait} from './night.js?v=49';
 // Richer To the Moon / RPG Maker XP inspired pixel-art sprites, buildings & portraits
 
 export function drawAnyaSprite(ctx, x, y, walkFrame, dir = 1) {
