@@ -1,4 +1,4 @@
-import { enterConcert } from './concert.js?v=45';
+import { enterConcert } from './concert.js?v=46';
 let inConcert = false;
 import { skyline, shore, valley } from './shore.js?v=45';
 import {
@@ -564,10 +564,10 @@ function renderAlbum() {
     if (d.task?.type === 'concert' && unlocked && !indoors() && !fenceHop) {
       const listen = document.createElement('button');
       listen.className = 'btn-primary';
-      listen.textContent = state.heardOrgan ? 'Послушать ещё' : 'Войти в храм';
+      listen.textContent = state.hallSolved ? 'Послушать ещё' : 'Войти в храм';
       listen.onclick = () => {
         albumModal.classList.add('hidden');
-        startDayDialogue(d);
+        startDayDialogue(d, !!state.hallSolved);
       };
       card.querySelector('.album-card-top').after(listen);
     }
@@ -610,7 +610,7 @@ function finishTypewriter() {
 }
 
 // Dialogue & Mini-task engine
-function startDayDialogue(dayObj) {
+function startDayDialogue(dayObj, listenOnly=false) {
   if (!isDayUnlocked(dayObj)) {
     sound.playWrong();
     openSimpleMessage(
@@ -626,14 +626,22 @@ function startDayDialogue(dayObj) {
     inConcert = true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
     for (const code in keys) keys[code] = false;
+    let received=false;
+    const progress=Array.isArray(state.hallProgress)?state.hallProgress:[];
     enterConcert(sound, () => {
+      received=true;
+      state.hallSolved=true;
+      if (!listenOnly) state.hallProgress=[];
       state.heardOrgan = true;
       if (!isDayCompleted(dayObj.day)) state.completedDays.push(dayObj.day);
       saveState();
       updateHUD();
     }, () => {
       inConcert = false;
-      if (state.heardOrgan) showRewardToast('★ Концерт для двоих', 'Приглашение сохранено в Альбоме');
+      if (received) showRewardToast('★ Концерт для двоих', 'Приглашение сохранено в Альбоме');
+    }, listenOnly ? "listen" : progress, solved => {
+      state.hallProgress=solved;
+      saveState();
     });
     return;
   }
@@ -2981,6 +2989,8 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  state.hallSolved = false;
+  state.hallProgress = [];
   state.heardOrgan = false;
   state.coins = [];
   state.discoveries = [];

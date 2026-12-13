@@ -121,5 +121,15 @@ export function drawHall(c, scene, t) {
     const x=(i*93+Math.sin(i+t/1700)*6+480)%480;
     r('#fff1aa99',x,(i*71+t/130)%260,1,1);
   }
+  if(!seated) {
+    const ready=lights && glass && tuned;
+    for(const s of scene.stops) {
+      if(scene[s.id] || (s.id==='seated' && !ready)) continue;
+      const x=s.mx, y=s.my-25+2*Math.sin(t/360);
+      halo(x,y,16,'rgba(255,195,77,.82)');
+      r(white,x-1,y-6,3,13);r(white,x-5,y-1,11,3);
+      r(gold,x-2,y-2,5,5);
+    }
+  }
   c.restore();
 }

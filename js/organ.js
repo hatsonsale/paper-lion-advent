@@ -60,6 +60,7 @@ export function organ(ctx) {
     }
   }
   return {
+    key(i) { note([62,64,66,69,71][i],ctx.currentTime,.43,.115); },
     tune() { [50,57,66,74].forEach((m,i)=>note(m,ctx.currentTime+i*.31,.95,.08)); },
     begin() { play(); timer=setInterval(play,140); },
     mute(off) { output.gain.setTargetAtTime(off?0:1,ctx.currentTime,.04); },
