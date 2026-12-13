@@ -2987,3 +2987,75 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #concert .glass .pieces {min-width:100px;min-height:100px;}
   #concert .actions button {flex:auto;}
 }
+
+/* Anya's pocket portrait and four embroidered gauges */
+#anya-care:not([hidden]) {
+  display:flex;align-items:center;gap:8px;cursor:pointer;background:#151e37;
+  border:1px solid #49516a;border-radius:12px;padding:4px 12px 4px 4px;color:var(--text-main);
+}
+#anya-care:hover, #anya-care.boosted {border-color:var(--gold);}
+#anya-care>canvas {width:40px;height:40px;border-radius:8px;image-rendering:pixelated;background:#34365b;}
+#anya-care .mini,.readings {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.reading {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;font-size:12px;font-variant-numeric:tabular-nums;}
+.reading canvas,.options canvas {display:block;width:14px;height:14px;image-rendering:pixelated;}
+.reading b {color:var(--tone);font-weight:600;}
+.reading i {display:block;grid-column:1/-1;background:#37425c;height:5px;border-radius:2px;overflow:hidden;}
+.reading em {display:block;height:100%;background:var(--tone);transition:width .25s;}
+.reading.low i {outline:1px solid #ffab73;}
+.reading.low b {color:#ffd69b;}
+#break-room {margin:auto;width:min(94vw,560px);max-height:94dvh;border:1px solid #72644e;border-radius:18px;background:#141d35;color:var(--text-main);overflow:auto;box-shadow:0 20px 72px #02061bad;}
+#break-room::backdrop {background:#080c1dbd;backdrop-filter:blur(4px);}
+#break-room header {display:flex;align-items:center;justify-content:space-between;padding:16px 20px;}
+#break-room small {font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);}
+#break-room h2 {font:700 28px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--gold-soft);margin-top:4px;}
+#break-room .view:not([hidden]) {display:block;width:100%;image-rendering:pixelated;}
+#break-room .readings {padding:16px 20px 0;}
+#break-room p {line-height:1.45;font-size:15px;min-height:4.7em;padding:12px 20px;text-wrap:pretty;}
+#break-room .options {display:grid;gap:6px;padding:0 20px;}
+#break-room .options button {
+  text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px;border:1px solid #414a62;border-radius:10px;background:#202c49;color:var(--text-main);cursor:pointer;
+}
+#break-room .options button:not(:disabled):hover {border-color:var(--gold);background:#263656;}
+#break-room .options button:disabled {opacity:.55;cursor:default;}
+#break-room strong {font-size:14px;font-weight:600;}
+#break-room .options button>span,.receipt {display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:flex-end;color:#d4deed;font-size:12px;}
+#break-room .view[hidden]~.options {max-height:45dvh;overflow-y:auto;}
+#break-room .view[hidden]~.options button {display:grid;grid-template-columns:20px auto;justify-content:start;gap:4px 8px;}
+#break-room .options canvas {grid-row:1/3;}
+#break-room .view[hidden]~.options button>span {justify-content:start;}
+#break-room .directions {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;color:#c1cce1;font-size:13px;line-height:1.45;}
+#break-room .receipt {justify-content:start;}
+#break-room .directions button {flex-shrink:0;padding:10px 14px;font-size:14px;}
+@media(max-width:1150px) {
+  #anya-care .reading>span {display:none;}
+  #anya-care .mini {gap:8px;}
+  #anya-care .reading {grid-template-columns:auto auto;gap:4px;}
+  #anya-care .reading canvas {width:12px;height:12px;}
+}
+@media(max-width:900px) { .hud-title {display:none;} }
+@media(max-width:620px) {
+  #hud {flex-wrap:wrap;gap:4px;}
+  #anya-care:not([hidden]) {padding:4px;gap:4px;}
+  #anya-care>canvas {width:30px;height:30px;}
+  #anya-care .mini {gap:5px;}
+  #anya-care .reading {font-size:11px;gap:2px;}
+  #btn-album span {display:none;}
+  .hud-progress {font-size:12px;padding:5px 7px;gap:3px;}
+  #hud .hud-btn {padding:6px;min-height:36px;}
+  #break-room .readings {grid-template-columns:1fr 1fr;gap:12px 20px;}
+  #break-room .options button {align-items:start;flex-direction:column;gap:5px;}
+  #break-room .options button>span {justify-content:start;}
+  #break-room h2 {font-size:24px;}
+  #break-room p,#break-room header,#break-room .directions {padding:12px 16px;}
+  #break-room .options {padding:0 16px;}
+  #break-room .directions {flex-wrap:wrap;}
+  #break-room .directions button {width:100%;}
+}
+@media(max-width:375px) {#anya-care>canvas {display:none;} #anya-care .mini {gap:4px;}}
+#break-room .reading {color:inherit;background:transparent;border:0;text-align:left;font-family:inherit;opacity:1;}
+#break-room .reading:not(:disabled) {cursor:pointer;}
+#break-room .reading[aria-pressed=true], #break-room .reading:not(:disabled):hover {color:var(--tone);outline:1px solid var(--tone);outline-offset:4px;border-radius:4px;}
+#anya-care {position:relative;}
+#anya-care.boosted:after {content:"";position:absolute;bottom:0;left:4%;height:2px;width:min(92%,var(--time));background:#ffd681;}
+#walk-destination {position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;pointer-events:none;background:#121a32ed;border:1px solid var(--panel-border);color:var(--gold-soft);font-size:13px;border-radius:14px;padding:6px 12px;}

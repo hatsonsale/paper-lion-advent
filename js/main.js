@@ -1,3 +1,4 @@
+import { createCare } from './care.js?v=47';
 import { enterConcert } from './concert.js?v=46';
 let inConcert = false;
 import { skyline, shore, valley } from './shore.js?v=45';
@@ -414,6 +415,16 @@ const btnMusic = document.getElementById('btn-music');
 const musicLabel = document.getElementById('music-label');
 const btnDevUnlock = document.getElementById('btn-dev-unlock');
 
+function walkToStop(stop){
+  Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
+}
+function canVisit(){
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !indoors() &&
+    [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
+}
+const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
+let nearStop=null;
+
 if (isDevUrl) {
   btnDevUnlock.classList.remove('hidden');
   btnResetProgress.classList.remove('hidden');
@@ -452,6 +463,7 @@ function completeDay(dayObj) {
   const already = isDayCompleted(dayObj.day);
   if (!already) {
     state.completedDays.push(dayObj.day);
+    care.reward();
     saveState();
     sound.playStarUnlocked();
     showRewardToast(`★ ${dayObj.reward.title}`, dayObj.reward.badge);
@@ -633,7 +645,7 @@ function startDayDialogue(dayObj, listenOnly=false) {
       state.hallSolved=true;
       if (!listenOnly) state.hallProgress=[];
       state.heardOrgan = true;
-      if (!isDayCompleted(dayObj.day)) state.completedDays.push(dayObj.day);
+      if (!isDayCompleted(dayObj.day)) { state.completedDays.push(dayObj.day); care.reward(); }
       saveState();
       updateHUD();
     }, () => {
@@ -754,6 +766,7 @@ function markerY(egg) {
 function openEasterEgg(egg) {
   if (!state.discoveries.includes(egg.id)) {
     state.discoveries.push(egg.id);
+    care.joy();
     saveState();
   }
   sound.playChime();
@@ -791,6 +804,7 @@ function interactSnowActivity(kind) {
   if (kind === 'snowman') {
     if (!state.builtSnowman) {
       state.builtSnowman = true;
+      care.joy();
       saveState();
       sound.playStarUnlocked();
       openSimpleMessage(null, 'anya', 'Аня', cfg.buildText, 'ЗИМНЯЯ ЗАБАВА · СНЕГОВИК ⛄');
@@ -801,6 +815,7 @@ function interactSnowActivity(kind) {
   } else if (kind === 'angel') {
     if (!state.madeAngel) {
       state.madeAngel = true;
+      care.joy();
       saveState();
       sound.playStarUnlocked();
       openSimpleMessage(null, 'anya', 'Аня', cfg.buildText, 'ЗИМНЯЯ ЗАБАВА · СНЕЖНЫЙ АНГЕЛ ❄️');
@@ -2000,7 +2015,7 @@ function renderWorld() {
   }
   // 4. Cozy buildings along the descent (Cinema at Station 6, Bookshop right at Station 7!)
   drawBuilding(ctx, 'editorial', 362, 342, isDayUnlocked(ADVENT_DAYS[3]), tick);
-  drawBuilding(ctx, 'coffee', 56, 402, isDayUnlocked(ADVENT_DAYS[4]), tick);
+  drawBuilding(ctx, 'coffee', 56, 402, true, tick);
   drawBuilding(ctx, 'cinema', 356, 464, isDayUnlocked(ADVENT_DAYS[5]), tick);
   drawBuilding(ctx, 'bookshop', 64, 524, isDayUnlocked(ADVENT_DAYS[6]), tick);
   drawBuilding(
@@ -2128,6 +2143,7 @@ function renderWorld() {
   drawSnowballKids(ctx, 392, 848, tick + 19);
   drawSledder(ctx, 348, 464, tick);
 
+  care.draw(ctx,camY,VIEW_H,tick);
   // 6. Station Lanterns (top to bottom)
   for (const d of ADVENT_DAYS) {
     const done = isDayCompleted(d.day);
@@ -2200,12 +2216,15 @@ function renderWorld() {
   const jumpOffset = fenceHop
     ? Math.round(Math.sin((fenceHop.frame / fenceHop.total) * Math.PI) * 34)
     : 0;
+  const shiver=care.cold && tick%150<42 ? Math.round(Math.sin(tick*1.7)) : 0;
+  const skip=care.happy && player.walkFrame ? Math.max(0,Math.sin(tick/5)*3) : 0;
   const worldActors = [
     { y: lion.y, draw: () => drawPaperLionSprite(ctx, lion.x, lion.y, tick) },
-    { y: player.y, draw: () => drawAnyaSprite(ctx, player.x, player.y - jumpOffset, player.walkFrame, player.dir) },
+    { y: player.y, draw: () => drawAnyaSprite(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
   ];
   worldActors.sort((a, b) => a.y - b.y);
   for (const act of worldActors) act.draw();
+  if(!fenceHop && state.metLion) care.feeling(ctx,tick);
 
   // Waiting speech bubble above Paper Lion until Anya talks to him
   if (!state.metLion) {
@@ -2280,7 +2299,10 @@ function renderWorld() {
     ctx.restore();
   }
 
-  if (cloudBubble) {
+  const thought=care.thought();
+  if(thought) {
+    drawWalkBubble(player.x,player.y,'Аня',thought,'#ffe8b3');
+  } else if (cloudBubble) {
     drawWalkBubble(player.x, player.y, 'Аня', cloudBubble.text, '#85ffcf');
   } else if (activeBanter) {
     const st = activeBanter.stop;
@@ -2485,6 +2507,7 @@ function update() {
   }
 
   if (canMove) {
+    const walkingSpeed=player.speed*care.speed;
     let dx = 0;
     let dy = 0;
 
@@ -2499,8 +2522,8 @@ function update() {
       player.pendingDay = null;
       player.pendingAction = null;
       const len = Math.hypot(dx, dy);
-      dx = (dx / len) * player.speed;
-      dy = (dy / len) * player.speed;
+      dx = (dx / len) * walkingSpeed;
+      dy = (dy / len) * walkingSpeed;
     } else if (player.targetX !== null && player.targetY !== null) {
       const distX = player.targetX - player.x;
       const distY = player.targetY - player.y;
@@ -2508,7 +2531,11 @@ function update() {
       if (dist <= 4) {
         player.targetX = null;
         player.targetY = null;
-        if (player.pendingAction === 'lion') {
+        if (player.pendingAction?.stop) {
+          const {stop}=player.pendingAction;
+          player.pendingAction=null;
+          care.open(stop);
+        } else if (player.pendingAction === 'lion') {
           player.pendingAction = null;
           startLionWelcome();
         } else if (player.pendingAction === 'fence') {
@@ -2528,8 +2555,8 @@ function update() {
           startDayDialogue(targetDay);
         }
       } else {
-        dx = (distX / dist) * player.speed;
-        dy = (distY / dist) * player.speed;
+        dx = (distX / dist) * walkingSpeed;
+        dy = (distY / dist) * walkingSpeed;
       }
     }
 
@@ -2547,6 +2574,7 @@ function update() {
           player.pendingAction = 'fence';
         }
       }
+      care.step(Math.hypot(nextX-player.x,nextY-player.y),nextY);
       player.x = nextX;
       player.y = nextY;
 
@@ -2666,6 +2694,7 @@ function update() {
     }
   }
 
+  nearStop=care.near();
   nearEasterEgg = null;
   for (const egg of MAP_EASTER_EGGS) {
     if (Math.hypot(player.x - egg.x, player.y - egg.y) < egg.radius + 14) {
@@ -2693,6 +2722,9 @@ function update() {
       ? `Станция ${nearDay.day}: ${nearDay.locationName}`
       : `Станция ${nearDay.day} (откроется ${nearDay.dateLabel})`;
     interactHintEl.classList.remove('hidden');
+  } else if (nearStop && canMove) {
+    interactLabelEl.textContent=nearStop.name;
+    interactHintEl.classList.remove('hidden');
   } else if (nearSnowActivity && canMove) {
     const cfg = SNOW_ACTIVITIES[nearSnowActivity];
     const done = nearSnowActivity === 'snowman' ? state.builtSnowman : state.madeAngel;
@@ -2707,7 +2739,8 @@ function update() {
 }
 
 function loop() {
-  if (inConcert) { requestAnimationFrame(loop); return; }
+  if (inConcert || care.paused) { requestAnimationFrame(loop); return; }
+  care.show(gameStarted && !indoors());
   const height = indoors() ? 270 : Math.max(270, Math.min(960, Math.round(VIEW_W * canvas.clientHeight / Math.max(1, canvas.clientWidth))));
   if (height !== VIEW_H) {
     canvas.height = VIEW_H = height;
@@ -2720,7 +2753,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inConcert) return;
+  if (inConcert || care.paused) return;
   if (e.target.closest?.('button,select,input') && ['Space','Enter'].includes(e.code)) return;
   if (e.repeat && ['Space','Enter','KeyE'].includes(e.code) && !activeMiniGameCleanup) return;
   keys[e.code] = true;
@@ -2764,6 +2797,10 @@ window.addEventListener('keydown', (e) => {
     } else if (nearDay && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startDayDialogue(nearDay);
+    } else if (nearStop && canVisit()) {
+      e.preventDefault();
+      Object.assign(player,{targetX:null,targetY:null,pendingAction:null,pendingDay:null});
+      care.open(nearStop);
     } else if (nearSnowActivity && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       interactSnowActivity(nearSnowActivity);
@@ -2837,6 +2874,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if (gyScreen < 0 || gyScreen > VIEW_H) return;
   const gy = gyScreen + camY;
   if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
+  const rest=care.find(gx,gy);
+  if(rest){walkToStop(rest);return;}
   const building = [[400,1271,13],[94,1332,14],[396,WORLD_H-118,21]]
     .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
@@ -2989,6 +3028,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  care.reset();
   state.hallSolved = false;
   state.hallProgress = [];
   state.heardOrgan = false;
