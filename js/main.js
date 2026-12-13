@@ -1,3 +1,4 @@
+import {createLion} from './lion.js?v=56';
 import {isNight,twilight} from './night.js?v=54';
 import { createCare } from './care.js?v=54';
 import { enterConcert } from './concert.js?v=50';
@@ -424,6 +425,8 @@ function canVisit(){
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
+const pet=createLion({state,player,lion,care,sound,save:saveState,available:canVisit,keys});
+drawPaperLionSprite(document.querySelector('#lion-pocket canvas').getContext('2d'),8,12,0);
 let nearStop=null;
 
 if (isDevUrl) {
@@ -501,6 +504,7 @@ function indoors() {
 
 function renderAlbum() {
   care.stories.album();
+  pet.sync();
   document.getElementById('walk-stats').textContent =
     `Находки ${state.discoveries.length} / ${MAP_EASTER_EGGS.length} · Монеты ${state.coins.length} / ${wealthCoins.length} · Зимние забавы ${+!!state.builtSnowman + +!!state.madeAngel} / 2`;
   albumGrid.innerHTML = '';
@@ -2225,7 +2229,7 @@ function renderWorld() {
   const skip=care.happy && player.walkFrame ? Math.max(0,Math.sin(tick/5)*3) : 0;
   const leap=care.radiant?Math.abs(Math.sin(tick*.14))*8:0;
   const worldActors = [
-    { y: lion.y, draw: () => drawPaperLionSprite(ctx, lion.x, lion.y-leap, tick) },
+    { y: lion.y, draw: () => pet.draw(ctx,tick,leap) },
     { y: player.y, draw: () => drawAnyaSprite(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
   ];
   worldActors.sort((a, b) => a.y - b.y);
@@ -2580,7 +2584,9 @@ function update() {
           player.pendingAction = 'fence';
         }
       }
-      care.step(Math.hypot(nextX-player.x,nextY-player.y),nextY);
+      const distanceMoved=Math.hypot(nextX-player.x,nextY-player.y);
+      care.step(distanceMoved,nextY);
+      pet.step(distanceMoved);
       player.x = nextX;
       player.y = nextY;
 
@@ -2601,16 +2607,6 @@ function update() {
   // Smooth To the Moon camera follow
   const desiredCamY = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H * 0.52));
   camY += (desiredCamY - camY) * 0.08;
-
-  // Paper Lion waits at lookout until greeted, then follows Anya smoothly
-  if (state.metLion) {
-    const ldx = player.x - player.dir * 16 - lion.x;
-    const ldy = player.y + 3 - lion.y;
-    if (Math.hypot(ldx, ldy) > 4) {
-      lion.x += ldx * 0.09;
-      lion.y += ldy * 0.09;
-    }
-  }
 
   // Companion Nikita removed from outdoor road per user preference
   nikitaWalker.active = false;
@@ -2754,7 +2750,7 @@ function loop() {
     if(!gameStarted)drawCover();
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
-  if (inConcert || care.paused) {
+  if (inConcert || care.paused || pet.paused) {
     care.stories.suspend();
     requestAnimationFrame(loop);
     return;
@@ -2771,6 +2767,7 @@ function loop() {
     camY = Math.max(0, Math.min(WORLD_H-VIEW_H, player.y-VIEW_H/2));
   }
   update();
+  pet.tick(gameStarted && !indoors());
   renderWorld();
   if(canVisit())care.border(ctx,VIEW_W,VIEW_H,tick);
   requestAnimationFrame(loop);
@@ -2778,7 +2775,11 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inConcert || care.paused) return;
+  if (inConcert || care.paused || pet.paused) return;
+  if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
+    if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
+    if(e.code==='KeyF' && pet.pending){e.preventDefault();pet.adventure();return;}
+  }
   if (e.target.closest?.('button,select,input') && ['Space','Enter'].includes(e.code)) return;
   if (e.repeat && ['Space','Enter','KeyE'].includes(e.code) && !activeMiniGameCleanup) return;
   keys[e.code] = true;
@@ -2906,6 +2907,13 @@ canvas.addEventListener('pointerdown', (e) => {
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
+    return;
+  }
+
+  // The lion can be tapped, but never block a nearby lantern.
+  if(state.metLion && Math.hypot(gx-lion.x,gy-lion.y+5)<11 &&
+     !ADVENT_DAYS.some(d=>Math.hypot(gx-d.x,gy-d.y+10)<18)){
+    pet.open();
     return;
   }
 
@@ -3062,6 +3070,7 @@ btnResetProgress.addEventListener('click', () => {
   for (const coin of wealthCoins) coin.collected = false;
   state.completedDays = [];
   state.metLion = false;
+  pet.reset();
   state.climbedFence = false;
   state.builtSnowman = false;
   state.madeAngel = false;

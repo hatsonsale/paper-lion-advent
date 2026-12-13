@@ -3106,3 +3106,60 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .after-dark #hud {background:#0b1027;}
 .after-dark .lion-badge {font-size:0;}
 .after-dark .lion-badge::after {content:"☾";font-size:24px;color:var(--gold-soft);}
+
+/* The paper lion and his travel diary */
+#lion-pocket[hidden],#lion-index[hidden],#lion-encounter[hidden] {display:none;}
+#lion-pocket {position:relative;}
+#lion-pocket canvas {width:24px;height:21px;image-rendering:pixelated;}
+#lion-pocket.has-news:after {content:"";width:8px;height:8px;border-radius:50%;background:#ffcb6b;position:absolute;top:-2px;right:-2px;box-shadow:0 0 8px #f4bf62;}
+#lion-index {margin:0 20px 8px;color:var(--gold-soft);align-self:flex-start;text-align:left;}
+#lion-encounter {position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:16;display:flex;background:#141d35f5;border:1px solid #e8ba6e;border-radius:14px;max-width:95%;width:max-content;}
+#lion-encounter button {cursor:pointer;background:transparent;color:var(--gold-soft);border:none;display:flex;align-items:center;gap:12px;padding:10px 14px;font-weight:600;}
+#lion-encounter canvas,#lion-home canvas {image-rendering:pixelated;}
+#lion-encounter canvas {width:24px;height:20px;}
+#lion-encounter button+button {border-left:1px solid var(--panel-border);}
+#lion-home {width:min(94vw,560px);margin:auto;max-height:95dvh;color:var(--text-main);background:#121c34;border:1px solid #927758;border-radius:18px;overflow:auto;box-shadow:0 18px 80px #02061ba8;}
+#lion-home::backdrop {background:#080c1dbd;backdrop-filter:blur(5px);}
+#lion-home header,#lion-home footer {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 20px;}
+#lion-home small {display:block;color:var(--gold);letter-spacing:.13em;font-size:11px;text-transform:uppercase;margin-bottom:4px;}
+#lion-home h2 {font:700 29px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--gold-soft);}
+.lion-view {position:relative;}
+.lion-view canvas {display:block;width:100%;}
+#lion-home p {min-height:74px;padding:14px 20px;font-size:15px;line-height:1.55;text-wrap:pretty;}
+.pet-meters:not(:empty) {display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px 20px 0;font-size:13px;font-variant-numeric:tabular-nums;}
+.pet-meters div {--meter:#f4c679;}
+.pet-meters div:nth-child(2) {--meter:#88dac2;}
+.pet-meters div:last-child {--meter:#ff9eba;}
+.pet-meters b {float:right;color:var(--meter);}
+.pet-meters i {display:block;height:5px;margin-top:6px;border-radius:4px;background:#354363;overflow:hidden;}
+.pet-meters em {display:block;background:var(--meter);height:100%;}
+.pet-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 20px;}
+.pet-actions button,#lion-home footer button {border:1px solid #485571;color:#f8efd9;background:#21304d;cursor:pointer;padding:11px 8px;min-height:42px;border-radius:9px;font:600 14px/1.25 system-ui;}
+.pet-actions button:hover,#lion-home footer button:hover {border-color:var(--gold);}
+.pet-actions button:last-child:nth-child(odd),.pet-actions .pet-gold {grid-column:1/-1;}
+.pet-actions .pet-gold,#lion-home footer button:last-child {color:#261e2b;background:var(--gold);border-color:#f8dca6;font-weight:600;}
+#lion-home footer {justify-content:flex-end;flex-wrap:wrap;}
+#lion-home footer button:first-child:not(:only-child) {margin-right:auto;}
+.pet-actions.souvenirs {max-height:29dvh;overflow-y:auto;}
+.souvenirs button {display:flex;align-items:center;text-align:left;gap:12px;}
+.souvenirs canvas {width:36px;height:30px;flex-shrink:0;}
+.catch-ball {position:absolute;transform:translate(-50%,-50%);left:20%;top:52%;cursor:pointer;border:none;background:#fff;border-radius:50%;width:46px;height:46px;box-shadow:inset -5px -7px #c6dffa,0 0 20px #bdeaff;}
+@media(max-width:1260px){#lion-pocket span {display:none;}}
+@media(max-width:990px){.hud-title{display:none;}}
+@media(max-width:620px){
+  #lion-home header,#lion-home footer,#lion-home p {padding:12px;}
+  .pet-actions {padding:0 12px;}
+  .pet-meters:not(:empty) {padding:12px 12px 0;gap:10px;font-size:12px;}
+  #lion-index {margin:0 12px 8px;}
+  .souvenirs button {flex-direction:column;justify-content:center;gap:4px;text-align:center;}
+  #lion-home footer button {flex:auto;}
+  #lion-pocket canvas {width:20px;height:18px;}
+  #anya-care>canvas {display:none;}
+}
+@media(max-width:360px) {
+  #anya-care .reading b {display:none;}
+  #anya-care .reading {grid-template-columns:20px;justify-items:center;}
+  #anya-care .reading i {width:100%;}
+  #hud .hud-btn {padding:4px;}
+}
+#lion-home footer button.pass-by:last-child {color:var(--text-muted);border-color:#485571;background:transparent;}
