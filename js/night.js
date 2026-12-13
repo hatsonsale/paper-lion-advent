@@ -19,16 +19,7 @@ export function eveningWear(c,walk,dir){
     r(ink,x-3+(dir<0?-2:0),3+dy,8,2);
     r(crimson,x-1-dir*2,5+dy,2,2); // stiletto heel!
   }
-  // High-contrast golden Lioness tail with fluffy tuft (clearly readable at game scale!)
-  const tSway=walk%2===1?3:0;
-  const tx=dir>=0?-9:9;
-  const ts=dir>=0?-1:1;
-  c.strokeStyle='#140e18';c.lineWidth=4.5;
-  c.beginPath();c.moveTo(tx,-9);c.bezierCurveTo(tx+ts*11,-5+tSway,tx+ts*16,-16-tSway,tx+ts*12,-23+tSway);c.stroke();
-  c.strokeStyle='#f2b84b';c.lineWidth=2.5;
-  c.beginPath();c.moveTo(tx,-9);c.bezierCurveTo(tx+ts*11,-5+tSway,tx+ts*16,-16-tSway,tx+ts*12,-23+tSway);c.stroke();
-  r('#5e321e',tx+ts*12-3,-27+tSway,6,6);
-  r('#f7d06b',tx+ts*12-2,-26+tSway,4,4);
+  // Flowing chestnut back hair (clean pixel silhouette!)
   r('#452427',-10,-38,20,20);
   r('#583432',-12,-32,7,17);
   // Bare shoulders & sleek long black opera gloves
@@ -66,16 +57,17 @@ export function eveningWear(c,walk,dir){
   r('#97092d',-2,-18,4,3);r('#ec1637',-2,-18,3,2);
   r('#ffb6a4',-1,-18,1,1);r('#be0b32',-1,-15,2,1);
 
-  // Side part, chestnut waves, red lipstick & BOLD rounded golden Lioness Ears!
+  // Side part, chestnut waves, red lipstick & refined pixel-art Lioness ears on a delicate gold headband!
   r('#50302c',-10,-37,20,12);r('#603832',-8,-41,16,9);
   r('#5b332a',-5,-42,10,6);
-  // Bright gold headband + large, instantly readable rounded Lioness Ears!
-  r('#ffe082',-9,-42,18,2);
-  for(const ex of [-12,4]){
-    r('#261510',ex,-51,8,10);    // dark outline so ears pop against dark night sky!
-    r('#e5a345',ex+1,-50,6,8);   // warm golden lioness ear fur
-    r('#ffcf75',ex+2,-49,4,6);   // bright gold highlight
-    r('#f7a899',ex+2,-47,4,4);   // cute pink-peach inner ear
+  // Delicate gold band + sleek rounded dark-chestnut/copper ears matching her hair palette!
+  r('#c9944c',-7,-41,14,1);
+  for(const ex of [-9,4]){
+    r('#2c1816',ex,-46,5,5);
+    r('#6b3b2c',ex+1,-46,3,4);
+    r('#a86642',ex+1,-45,2,2);
+    r('#e6a994',ex+2,-44,1,2);
+    r('#f2c46d',ex+1,-42,3,1);
   }
   r('#f2c7af',-7,-35,15,12);r(skin,-5,-23,11,2);
   for(let i=0;i<9;i++){
@@ -93,26 +85,22 @@ export function eveningWear(c,walk,dir){
   r('#c0052c',shift-2,-24,4,1);r('#a80a29',shift+2,-25,1,1);r('#ed2538',shift-1,-23,2,1);
   r('#ffe39e',8,-26,1,4);r('#fff8d8',7,-23,3,1);
 
-  // High-contrast Lioness whip with bright gold handle & glossy outline!
-  const hx=dir>=0?10:-12;
+  // Crisp 1px pixel-art coiled whip held in gloved hand (matches night.js native art style!)
+  const hx=dir>=0?10:-11;
   const s=dir>=0?1:-1;
-  const sway=walk%2===1?2:0;
-  r('#ffe082',hx,-12,3,7);
-  r(crimson,hx,-13,3,2);
-  c.strokeStyle='#0a0810';
-  c.lineWidth=3.5;
-  c.beginPath();
-  c.moveTo(hx+1,-6);
-  c.bezierCurveTo(hx+s*15,-11+sway,hx+s*22,3-sway,hx+s*11,9+sway);
-  c.bezierCurveTo(hx+s*4,14,hx+s*18,18-sway,hx+s*26,10+sway);
-  c.stroke();
-  c.strokeStyle='#9a8cb8';
-  c.lineWidth=1.2;
-  c.beginPath();
-  c.moveTo(hx+1,-6);
-  c.bezierCurveTo(hx+s*15,-11+sway,hx+s*22,3-sway,hx+s*11,9+sway);
-  c.stroke();
-  r('#ff2e4c',hx+s*25,8+sway,4,3);
+  const sway=walk%2===1?1:0;
+  r('#d9a857',hx,-10,2,4); // gold handle
+  r('#9e0d2e',hx,-11,2,1); // crimson pommel
+  // Pure pixel-stepped whip curve (no blurry thick vector strokes!)
+  const pts=[
+    [1,-6],[3,-7],[5,-7],[7,-6],[9,-4],[10,-2],[10,0],[9,2],[7,3],
+    [6,4],[7,6],[9,7],[12,7],[14,6],[16,4+sway],[17,3+sway]
+  ];
+  for(const [dx,dy] of pts){
+    r(ink,hx+s*dx,dy,2,2);
+  }
+  r(gloss,hx+s*4,-7,2,1);r(gloss,hx+s*9,-3,1,2);
+  r(crimson,hx+s*17,2+sway,2,2);
 
   c.restore();
 }

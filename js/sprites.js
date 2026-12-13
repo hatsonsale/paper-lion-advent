@@ -1,4 +1,4 @@
-import {isNight,eveningWear,nightPortrait} from './night.js?v=54';
+import {isNight,eveningWear,nightPortrait} from './night.js?v=57';
 // Richer To the Moon / RPG Maker XP inspired pixel-art sprites, buildings & portraits
 
 export function drawAnyaSprite(ctx, x, y, walkFrame, dir = 1) {
@@ -127,41 +127,28 @@ export function drawPaperLionSprite(ctx, x, y, tick) {
   ctx.fillStyle = '#d98c45';
   ctx.fillRect(4, -5 + hop, 2, 2);
 
-  // Midnight hilarious sleek leather rockstar look for Paper Lion!
+  // Midnight sleek pixel-art leather biker jacket & tiny shades for Paper Lion (keeps his iconic origami mane!)
   if (isNight()) {
-    // Black leather harness / vest with golden studs on body
-    ctx.fillStyle = '#14111c';
-    ctx.fillRect(-4, -5 + hop, 8, 4);
-    ctx.fillStyle = '#4a3f5c'; // leather gloss
-    ctx.fillRect(-3, -4 + hop, 1, 2);
-    ctx.fillStyle = '#ffd166'; // tiny gold studs & belt buckle!
-    ctx.fillRect(-2, -4 + hop, 1, 1);
-    ctx.fillRect(1, -4 + hop, 1, 1);
-    ctx.fillRect(0, -3 + hop, 1, 1);
+    // Crisp black leather moto jacket with diagonal silver zipper & crimson collar accent
+    ctx.fillStyle = '#181422';
+    ctx.fillRect(-4, -5 + hop, 8, 5);
+    ctx.fillStyle = '#3d354f'; // leather lapel highlight
+    ctx.fillRect(-3, -4 + hop, 2, 3);
+    ctx.fillStyle = '#d4dce8'; // tiny diagonal silver zipper!
+    ctx.fillRect(0, -4 + hop, 1, 1);
+    ctx.fillRect(1, -3 + hop, 1, 1);
+    ctx.fillRect(2, -2 + hop, 1, 1);
+    ctx.fillStyle = '#c80f35'; // tiny crimson bandana/collar dot
+    ctx.fillRect(-1, -5 + hop, 2, 1);
 
-    // Black leather spiked choker collar with crimson ring
-    ctx.fillStyle = '#14111c';
-    ctx.fillRect(-4, -5 + hop, 8, 1);
-    ctx.fillStyle = '#ff2e4c';
-    ctx.fillRect(0, -5 + hop, 1, 1);
-
-    // Cool narrow black sunglasses with white glint!
-    ctx.fillStyle = '#0e0c14';
+    // Sleek dark sunglasses over his eyes with crisp 1px shine!
+    ctx.fillStyle = '#120f1a';
     ctx.fillRect(-3, -7 + hop, 6, 1);
     ctx.fillRect(-3, -7 + hop, 2, 2);
     ctx.fillRect(1, -7 + hop, 2, 2);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#f5e8c8';
     ctx.fillRect(-2, -7 + hop, 1, 1);
     ctx.fillRect(2, -7 + hop, 1, 1);
-
-    // Little black leather biker cap with gold badge on top of his mane!
-    ctx.fillStyle = '#14111c';
-    ctx.fillRect(-4, -12 + hop, 8, 3);
-    ctx.fillRect(-5, -10 + hop, 10, 1); // glossy visor brim
-    ctx.fillStyle = '#4a3f5c';
-    ctx.fillRect(-3, -11 + hop, 2, 1);
-    ctx.fillStyle = '#ffd166';
-    ctx.fillRect(0, -11 + hop, 1, 1); // gold cap badge!
   }
 
   ctx.restore();
