@@ -1,4 +1,4 @@
-import { drawAnyaSprite, drawNikitaSprite, drawPaperLionSprite } from './sprites.js?v=41';
+import { drawAnyaSprite, drawNikitaSprite, drawPaperLionSprite } from './sprites.js?v=48';
 
 export function drawHall(c, scene, t) {
   const {lights, glass, tuned, seated, player, zoom}=scene;

@@ -1,4 +1,5 @@
-import {drawAnyaSprite, drawPaperLionSprite, drawPineTree, drawSnowBench} from './sprites.js?v=41';
+import {isNight} from './night.js?v=48';
+import {drawAnyaSprite, drawPaperLionSprite, drawPineTree, drawSnowBench} from './sprites.js?v=48';
 
 export const colors=['#ffc16b','#a6e2c6','#ff9175','#f6a4c4'];
 const ink='#201d33', snow='#fff5df', gold='#ffd580', red='#ac4540', pine='#255956';
@@ -8,7 +9,7 @@ const icons=[
   ['   x   ','   xx  ',' x xxx ',' xxxxxx','xxxxxxx',' xxxxx ','  xxx  '],
   [' xx xx ','xxxxxxx','xxxxxxx',' xxxxx ','  xxx  ','   x   ','       '],
 ];
-function artist(c){
+export function artist(c){
   function box(color,x,y,w,h) {
     c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);
   }
@@ -43,7 +44,7 @@ function cat(c,x,y,t){
   for(const dx of [-6,-1]) r(ink,x+dx,y-8,2,t%160<12?1:2);
   r(red,x-3,y-6,1,1);
 }
-function fire(c,x,y,t){
+export function fire(c,x,y,t){
   const {box:r,glow}=artist(c);
   glow(x,y-8,32,'#ff942ccd');
   for(let i=-5;i<=5;i++){
@@ -101,12 +102,12 @@ export function drawFeeling(c,p,v,t,boost){
     steam(r,x+5*p.dir,y-11,t);
     for(const side of [-1,1]) r('#dd8153',x+side*3-1,y-8+Math.sin(t/3),3,3);
   }
-  if(v[1]<30 && t%180<80) {
+  if(Math.round(v[1])<=30 && t%(v[1]<=15.49?110:180)<80) {
     r('#6c3926',x-3,y-14,2,1);r('#6c3926',x+1,y-14,2,1);
     r('#88433c',x-1,y-12,2,2);
   }
   const n=boost?1:v[0]<35?0:v[2]<35?2:v[1]<30?1:v[3]<35||v[3]>90?3:-1;
-  if(n>=0 && t%245<104) {
+  if(n>=0 && v[3]>=15.5 && t%245<104) {
     const h=y-36-Math.round(Math.sin(t/12)*2);
     r(ink,x-6,h-6,13,12);r(ink,x-1,h+6,3,2);icon(c,n,x-3,h-3);
   }
@@ -116,7 +117,7 @@ export function drawFeeling(c,p,v,t,boost){
 export function postcard(c,s,t,action,age){
   const {box:r,glow}=artist(c);
   const room=['cafe','inn','tea'].includes(s.kind);
-  const night=s.kind==='pier'||s.kind==='fire';
+  const night=isNight()||s.kind==='pier'||s.kind==='fire';
   r(night?'#101937':'#23345a',0,0,288,100);
   r(night?'#2a4167':'#4b6091',0,30,288,50);
   for(let i=0;i<32;i++) r(snow,(i*73)%288,(i*37)%37,1,1);

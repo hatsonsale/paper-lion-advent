@@ -1,7 +1,8 @@
-import { createCare } from './care.js?v=47';
-import { enterConcert } from './concert.js?v=46';
+import {isNight,twilight} from './night.js?v=48';
+import { createCare } from './care.js?v=48';
+import { enterConcert } from './concert.js?v=48';
 let inConcert = false;
-import { skyline, shore, valley } from './shore.js?v=45';
+import { skyline, shore, valley } from './shore.js?v=48';
 import {
   ADVENT_CONFIG,
   ADVENT_DAYS,
@@ -26,7 +27,7 @@ import {
   handleCinemaClick,
   CINEMA_POPCORN,
   CINEMA_DRINKS,
-} from './cinemaInterior.js';
+} from './cinemaInterior.js?v=48';
 import {
   createBookshopScene,
   enterBookshop,
@@ -35,7 +36,7 @@ import {
   handleBookshopClick,
   BOOKSHOP_BOOKS,
   getCarriedWeight,
-} from './bookshopInterior.js';
+} from './bookshopInterior.js?v=48';
 import { mountBookshopPuzzle } from './bookshopPuzzle.js';
 import { mountElfRpgBattle } from './elfRpgBattle.js?v=26';
 import {
@@ -44,14 +45,14 @@ import {
   updateElvenScene,
   renderElvenScene,
   handleElvenClick,
-} from './elvenRealm.js?v=26';
+} from './elvenRealm.js?v=48';
 import {
   createPalaceScene,
   enterPalaceRealm,
   updatePalaceScene,
   renderPalaceScene,
   handlePalaceClick,
-} from './palaceRealm.js?v=28';
+} from './palaceRealm.js?v=48';
 import { mountPalaceMazeGame } from './palaceMazeGame.js?v=30';
 import { mountMarioGame } from './marioGame.js?v=34';
 import {
@@ -60,7 +61,7 @@ import {
   updateGes2Scene,
   renderGes2Scene,
   handleGes2Click,
-} from './ges2Realm.js?v=36';
+} from './ges2Realm.js?v=48';
 import { mountBananaGame } from './bananaGame.js?v=39';
 import { mountMoorhuhnGame } from './moorhuhnGame.js?v=43';
 import {
@@ -104,7 +105,7 @@ import {
   drawCoffeeBookBench,
   drawFestiveArch,
   drawSnowTelescope,
-} from './sprites.js?v=41';
+} from './sprites.js?v=48';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
@@ -499,6 +500,7 @@ function indoors() {
 }
 
 function renderAlbum() {
+  care.stories.album();
   document.getElementById('walk-stats').textContent =
     `Находки ${state.discoveries.length} / ${MAP_EASTER_EGGS.length} · Монеты ${state.coins.length} / ${wealthCoins.length} · Зимние забавы ${+!!state.builtSnowman + +!!state.madeAngel} / 2`;
   albumGrid.innerHTML = '';
@@ -635,6 +637,7 @@ function startDayDialogue(dayObj, listenOnly=false) {
   }
 
   if (dayObj.task?.type === 'concert') {
+    care.stories.suspend();
     inConcert = true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
     for (const code in keys) keys[code] = false;
@@ -2143,6 +2146,7 @@ function renderWorld() {
   drawSnowballKids(ctx, 392, 848, tick + 19);
   drawSledder(ctx, 348, 464, tick);
 
+  if(nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
   care.draw(ctx,camY,VIEW_H,tick);
   // 6. Station Lanterns (top to bottom)
   for (const d of ADVENT_DAYS) {
@@ -2216,15 +2220,17 @@ function renderWorld() {
   const jumpOffset = fenceHop
     ? Math.round(Math.sin((fenceHop.frame / fenceHop.total) * Math.PI) * 34)
     : 0;
-  const shiver=care.cold && tick%150<42 ? Math.round(Math.sin(tick*1.7)) : 0;
+  const shiver=care.cold && tick%150<(care.frozen?95:42) ?
+    Math.round(Math.sin(tick*1.7)*(care.frozen?2:1)) : 0;
   const skip=care.happy && player.walkFrame ? Math.max(0,Math.sin(tick/5)*3) : 0;
+  const leap=care.radiant?Math.abs(Math.sin(tick*.14))*8:0;
   const worldActors = [
-    { y: lion.y, draw: () => drawPaperLionSprite(ctx, lion.x, lion.y, tick) },
+    { y: lion.y, draw: () => drawPaperLionSprite(ctx, lion.x, lion.y-leap, tick) },
     { y: player.y, draw: () => drawAnyaSprite(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
   ];
   worldActors.sort((a, b) => a.y - b.y);
   for (const act of worldActors) act.draw();
-  if(!fenceHop && state.metLion) care.feeling(ctx,tick);
+  if(!fenceHop) care.feeling(ctx,tick);
 
   // Waiting speech bubble above Paper Lion until Anya talks to him
   if (!state.metLion) {
@@ -2301,7 +2307,7 @@ function renderWorld() {
 
   const thought=care.thought();
   if(thought) {
-    drawWalkBubble(player.x,player.y,'Аня',thought,'#ffe8b3');
+    drawWalkBubble(player.x,player.y-22,'Аня',thought,'#ffe8b3');
   } else if (cloudBubble) {
     drawWalkBubble(player.x, player.y, 'Аня', cloudBubble.text, '#85ffcf');
   } else if (activeBanter) {
@@ -2342,7 +2348,7 @@ function renderWorld() {
     ctx.fillStyle = `rgba(215, 232, 255, ${mistPulse.toFixed(3)})`;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   }
-  if (weatherClear > 0.05) {
+  if (!nightMode && weatherClear > 0.05) {
     const sunGlow = ctx.createRadialGradient(VIEW_W * 0.82, 26, 10, VIEW_W * 0.82, 26, 220);
     sunGlow.addColorStop(0, `rgba(255, 244, 200, ${(0.22 * weatherClear).toFixed(3)})`);
     sunGlow.addColorStop(1, 'rgba(255, 244, 200, 0)');
@@ -2507,7 +2513,7 @@ function update() {
   }
 
   if (canMove) {
-    const walkingSpeed=player.speed*care.speed;
+    const walkingSpeed=care.stories.resting?0:player.speed*care.speed;
     let dx = 0;
     let dy = 0;
 
@@ -2738,9 +2744,27 @@ function update() {
   }
 }
 
+let nightMode;
 function loop() {
-  if (inConcert || care.paused) { requestAnimationFrame(loop); return; }
+  const night=isNight();
+  if(nightMode!==night){
+    nightMode=night;
+    document.body.classList.toggle('after-dark',night);
+    drawPortrait(document.querySelector('#anya-care canvas'),'anya');
+    if(!gameStarted)drawCover();
+    if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
+  }
+  if (inConcert || care.paused) {
+    care.stories.suspend();
+    requestAnimationFrame(loop);
+    return;
+  }
   care.show(gameStarted && !indoors());
+  if(care.paused){
+    for(const code in keys)keys[code]=false;
+    requestAnimationFrame(loop);
+    return;
+  }
   const height = indoors() ? 270 : Math.max(270, Math.min(960, Math.round(VIEW_W * canvas.clientHeight / Math.max(1, canvas.clientWidth))));
   if (height !== VIEW_H) {
     canvas.height = VIEW_H = height;
@@ -2748,6 +2772,7 @@ function loop() {
   }
   update();
   renderWorld();
+  if(canVisit())care.border(ctx,VIEW_W,VIEW_H,tick);
   requestAnimationFrame(loop);
 }
 
@@ -3063,6 +3088,7 @@ btnDevUnlock.addEventListener('click', () => {
 });
 
 // A small illustrated title card drawn with the same sprites as the map.
+function drawCover(){
 const cover = document.getElementById('postcard').getContext('2d');
 cover.fillStyle = '#142045';
 cover.fillRect(0,0,480,128);
@@ -3086,6 +3112,7 @@ for (const d of ADVENT_DAYS) {
   cover.fillStyle = isDayCompleted(d.day) ? '#ffe8b3' : '#8298bc';
   cover.fillRect(d.starX-2,d.starY,5,1);
   cover.fillRect(d.starX,d.starY-2,1,5);
+}
 }
 function refreshIntro() {
   const open = ADVENT_DAYS.filter(isDayUnlocked);

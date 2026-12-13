@@ -1,3 +1,4 @@
+import {isNight,eveningWear,nightPortrait} from './night.js?v=48';
 // Richer To the Moon / RPG Maker XP inspired pixel-art sprites, buildings & portraits
 
 export function drawAnyaSprite(ctx, x, y, walkFrame, dir = 1) {
@@ -12,6 +13,8 @@ export function drawAnyaSprite(ctx, x, y, walkFrame, dir = 1) {
   ctx.fillStyle = 'rgba(18, 28, 56, 0.38)';
   ctx.fillRect(-5, 2, 10, 3);
   ctx.fillRect(-4, 1, 8, 1);
+
+  if(isNight()){ctx.translate(0,bob);eveningWear(ctx,walkFrame,dir);ctx.restore();return;}
 
   // Boots
   ctx.fillStyle = '#231d26';
@@ -1181,6 +1184,7 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillRect(18, 18, 5, 16);
     ctx.fillRect(41, 18, 5, 14);
 
+    if(!isNight()){
     // Emerald & Crimson Elf Hat with golden jingle bells + pointed elf ear!
     ctx.fillStyle = '#f5d5c0';
     ctx.fillRect(15, 25, 5, 3); // cute pointed elf ear on left!
@@ -1206,6 +1210,7 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillStyle = '#f5cf6b';
     ctx.fillRect(47, 10, 5, 5); // golden bell!
 
+    }
     // Eyebrows
     ctx.fillStyle = '#704429';
     ctx.fillRect(23, 25, 6, 2);
@@ -1229,6 +1234,7 @@ export function drawPortrait(canvas, speaker) {
     ctx.fillStyle = '#c47b6c';
     ctx.fillRect(28, 37, 8, 2);
     ctx.fillRect(36, 36, 2, 1);
+    if(isNight())nightPortrait(ctx);
   } else if (speaker === 'lion') {
     // Origami Paper Lion portrait
     ctx.fillStyle = '#d98c45';

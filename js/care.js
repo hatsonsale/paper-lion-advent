@@ -1,5 +1,7 @@
-import {colors, icon, postcard, drawFeeling, drawStop} from './careArt.js?v=47';
-import {drawPortrait} from './sprites.js?v=41';
+import {isNight,nightView} from './night.js?v=48';
+import {createRescues,details,frost} from './rescues.js?v=48';
+import {colors, icon, postcard, drawFeeling, drawStop} from './careArt.js?v=48';
+import {drawPortrait} from './sprites.js?v=48';
 
 const labels=['Сытость','Энергия','Тепло','Настроение'];
 const defaults=[68,74,62,81];
@@ -72,6 +74,11 @@ export function createCare({state,player,sound,save,walk,available}){
   }
   drawPortrait(hud.querySelector('canvas'),'anya');
   const small=meters(hud.querySelector('.mini')),big=meters(readings);
+  const nightCard=document.createElement('canvas');
+  nightCard.width=288;nightCard.height=94;nightCard.className='night-view';
+  nightCard.setAttribute('aria-label','Аня на ночной набережной');
+  picture.before(nightCard);
+  nightView(nightCard.getContext('2d'));
   function updateBoost(){
     hud.style.setProperty('--time',Math.ceil(boost/200)+'%');
   }
@@ -89,6 +96,7 @@ export function createCare({state,player,sound,save,walk,available}){
     hud.title='Как Аня? '+labels.map((n,i)=>n+' '+values[i]).join(' · ');
     hud.setAttribute('aria-label',hud.title+'. Места для отдыха');
   }
+  const stories=createRescues({state,sound,save,refresh,available,hud,reduced});
   reset(state.needs);
   function adjust(changes){
     const gain=changes.map((n,i)=>{
@@ -135,8 +143,9 @@ export function createCare({state,player,sound,save,walk,available}){
     noticed=0;
     active=s;effect=null;
     options.replaceChildren();
-    el('small').textContent=s?s.area:'Зимняя прогулка';
+    el('small').textContent=s?s.area:(isNight()?'Ночная Москва':'Зимняя прогулка');
     el('h2').textContent=s?s.name:'Как Аня?';
+    nightCard.hidden=!!s;
     picture.hidden=!s;
     big.forEach(part=>{
       part.disabled=!!s;
@@ -172,7 +181,7 @@ export function createCare({state,player,sound,save,walk,available}){
       foot.querySelector('button').onclick=dismiss;
     }else{
       const low=v.indexOf(Math.min(...v));
-      status.textContent='Аня · '+(v[low]<50?wishes[low]:'Мне хорошо! А куда пойдём дальше?');
+      status.textContent=stories.radiant?'Счастливая Аня · У меня сегодня даже шаги танцуют!':'Аня · '+(v[low]<50?wishes[low]:'Мне хорошо! А куда пойдём дальше?');
       const distance=s=>Math.hypot(s.x-player.x,s.y-player.y);
       const places=stops.filter(s=>state.climbedFence||s.y<274).sort((a,b)=>distance(a)-distance(b));
       let selection=-1;
@@ -201,16 +210,21 @@ export function createCare({state,player,sound,save,walk,available}){
   }
   hud.onclick=()=>{if(available())open(null);};
   return {
-    get paused(){return dialog.open;},
-    get speed(){return boost>0?1.5:1;},
+    stories,
+    get paused(){return dialog.open||stories.paused;},
+    get speed(){return (boost>0?1.5:stories.radiant?1.3:1)*(Math.round(v[0])<=15 ? 0.8 : 1);},
     get cold(){return !reduced&&v[2]<35;},
     get happy(){return !reduced&&v[3]>90;},
-    reset,open,
+    get radiant(){return !reduced&&stories.radiant;},
+    get frozen(){return Math.round(v[2])<=30;},
+    border(c,w,h,t){if(Math.round(v[2])<=15)frost(c,w,h,reduced?0:t);},
+    reset(){reset();stories.reset();},open,
     reward(){adjust([0,-6,0,12]);},
     joy(){adjust([0,0,0,9]);},
     show(visible){
       const now=performance.now();
       frameMs=Math.min(100,now-lastFrame);lastFrame=now;
+      stories.update(frameMs);
       if(hud.hidden===visible)hud.hidden=!visible;
       const target=player.pendingAction?.stop;
       if(visible && target && available()){
@@ -232,8 +246,13 @@ export function createCare({state,player,sound,save,walk,available}){
     draw(c,cam,h,t){
       for(const s of stops) if(s.y>cam-12&&s.y-s.h-22<cam+h)drawStop(c,s,reduced?0:t);
     },
-    feeling(c,t){drawFeeling(c,player,v,reduced?28:t,boost);},
+    feeling(c,t){
+      const time=reduced?28:t;
+      if(!stories.radiant)drawFeeling(c,player,v,time,boost);
+      details(c,player,v,time,stories.radiant,stories.resting);
+    },
     thought(){
+      if(stories.remark)return stories.remark;
       if(noticed>0){noticed--;return wishes[v.indexOf(Math.min(...v))];}
       return '';
     },

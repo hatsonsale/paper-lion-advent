@@ -2,7 +2,7 @@
 // Station 11 (11 декабря): Anya visited last Saturday, Nikita visited yesterday — walking the iconic
 // white GES-2 Prospekt past Paleolithic Venus, Stoned Fox, Big Clay #4, Peter I & Cattelan's Banana!
 
-import { drawAnyaSprite, drawNikitaSprite, drawPaperLionSprite } from './sprites.js?v=35';
+import { drawAnyaSprite, drawNikitaSprite, drawPaperLionSprite } from './sprites.js?v=48';
 
 export function createGes2Scene() {
   return {

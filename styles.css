@@ -3059,3 +3059,50 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #anya-care {position:relative;}
 #anya-care.boosted:after {content:"";position:absolute;bottom:0;left:4%;height:2px;width:min(92%,var(--time));background:#ffd681;}
 #walk-destination {position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;pointer-events:none;background:#121a32ed;border:1px solid var(--panel-border);color:var(--gold-soft);font-size:13px;border-radius:14px;padding:6px 12px;}
+
+/* Winter stories */
+#winter-story {
+  margin:auto; padding:0; width:min(94vw,740px,125dvh);max-height:96dvh;
+  border:1px solid #aa8757;border-radius:18px;background:#131c34;color:var(--text-main);
+  box-shadow:0 24px 80px #02061ba8; overflow:auto;
+}
+#winter-story::backdrop {background:#080c1dbd;backdrop-filter:blur(5px);}
+#winter-story header,#winter-story footer {display:flex;align-items:center;gap:12px;padding:14px 20px;}
+#winter-story header div,#winter-story footer span {margin-right:auto;}
+#winter-story small {color:var(--gold);font-size:11px;letter-spacing:.13em;text-transform:uppercase;}
+#winter-story h2 {font:700 29px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--gold-soft);margin-top:4px;}
+#winter-story canvas {display:block;width:100%;image-rendering:pixelated;}
+#winter-story .story-progress {height:3px;background:#37425c;}
+#winter-story .story-progress i {display:block;height:100%;background:#ffcb77;}
+#winter-story section {min-height:110px;padding:16px 20px 4px;line-height:1.55;}
+#winter-story strong {color:var(--gold);font-size:14px;}
+#winter-story p {margin-top:4px;text-wrap:pretty;}
+#winter-story footer span {color:#b4edcf;font-size:14px;}
+#winter-story footer button {padding:10px 14px;font-size:14px;}
+#winter-memories:not(:empty) {display:flex;gap:8px;overflow-x:auto;padding:4px 20px 12px;flex-shrink:0;}
+#winter-memories button {white-space:nowrap;color:var(--gold-soft);border:1px solid var(--panel-border);border-radius:8px;padding:8px 12px;background:#263451;cursor:pointer;}
+#winter-memories button:hover {border-color:var(--gold);}
+#anya-care.radiant {border-color:#ffcf77;box-shadow:0 0 16px #f7bd4c66;}
+#anya-care.radiant>canvas {background:#825539;}
+@media (max-width:560px),(max-height:480px) {
+  #winter-story header,#winter-story footer {padding:12px;gap:8px;}
+  #winter-story h2 {font-size:23px;}
+  #winter-story section {padding:12px;min-height:126px;font-size:15px;}
+  #winter-story footer {flex-wrap:wrap;}
+  #winter-story footer span {width:100%;}
+  #winter-story footer button {flex-grow:1;}
+}
+@media (max-height:480px) and (orientation:landscape) {
+  #winter-story {width:96vw;display:none;}
+  #winter-story[open] {display:grid;grid-template-columns:52% 48%;align-items:center;}
+  #winter-story header,#winter-story footer {grid-column:1/-1;}
+  #winter-story section {grid-column:2;grid-row:2;}
+  #winter-story .story-progress {grid-column:1/-1;grid-row:3;}
+  #winter-story footer span {width:auto;}
+}
+#break-room .night-view {display:none;}
+.after-dark #break-room .night-view:not([hidden]) {display:block;width:100%;image-rendering:pixelated;}
+.after-dark #break-room .view[hidden]~.options {max-height:31dvh;}
+.after-dark #hud {background:#0b1027;}
+.after-dark .lion-badge {font-size:0;}
+.after-dark .lion-badge::after {content:"☾";font-size:24px;color:var(--gold-soft);}
