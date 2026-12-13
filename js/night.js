@@ -19,7 +19,13 @@ export function eveningWear(c,walk,dir){
     r(ink,x-3+(dir<0?-2:0),3+dy,8,2);
     r(crimson,x-1-dir*2,5+dy,2,2); // stiletto heel!
   }
-  // Flowing chestnut back hair
+  // Flowing chestnut back hair + playful lioness tail with golden tuft!
+  const tSway=walk%2===1?2:0;
+  const tx=dir>=0?-9:9;
+  const ts=dir>=0?-1:1;
+  c.strokeStyle='#b8743c';c.lineWidth=2;
+  c.beginPath();c.moveTo(tx,-8);c.bezierCurveTo(tx+ts*8,-4+tSway,tx+ts*12,-14-tSway,tx+ts*9,-18+tSway);c.stroke();
+  r(gold,tx+ts*9-1,-20+tSway,3,3);r('#68392a',tx+ts*9,-21+tSway,2,2);
   r('#452427',-10,-38,20,20);
   r('#583432',-12,-32,7,17);
   // Bare shoulders & sleek long black opera gloves
@@ -57,9 +63,15 @@ export function eveningWear(c,walk,dir){
   r('#97092d',-2,-18,4,3);r('#ec1637',-2,-18,3,2);
   r('#ffb6a4',-1,-18,1,1);r('#be0b32',-1,-15,2,1);
 
-  // Side part, chestnut waves, red lipstick & warm temple highlight
+  // Side part, chestnut waves, red lipstick & rounded Lioness Ears on a gold headband!
   r('#50302c',-10,-37,20,12);r('#603832',-8,-41,16,9);
   r('#5b332a',-5,-42,10,6);
+  // Gold headband + cute rounded lioness ears!
+  r(gold,-7,-41,14,1);
+  for(const ex of [-9,4]){
+    r('#4d2c22',ex,-47,5,6);r('#8f5432',ex+1,-46,3,4);
+    r('#f2b699',ex+1,-45,2,2);r(gold,ex,-42,5,1);
+  }
   r('#f2c7af',-7,-35,15,12);r(skin,-5,-23,11,2);
   for(let i=0;i<9;i++){
     r('#74422d',2-i,-39+i,3,4);
@@ -76,29 +88,26 @@ export function eveningWear(c,walk,dir){
   r('#c0052c',shift-2,-24,4,1);r('#a80a29',shift+2,-25,1,1);r('#ed2538',shift-1,-23,2,1);
   r('#ffe39e',8,-26,1,4);r('#fff8d8',7,-23,3,1);
 
-  // Iconic Catwoman-style coiled black leather whip with golden handle in hand!
+  // Iconic Lioness coiled black leather whip with golden handle in hand!
   const hx=dir>=0?10:-11;
   const s=dir>=0?1:-1;
   const sway=walk%2===1?2:0;
-  // Gold & crimson handle held in gloved hand
-  r(gold,hx,-10,2,5);
-  r(crimson,hx,-11,2,1);
-  // Flowing curved whip lash trailing dynamically!
+  r(gold,hx,-11,2,6);
+  r(crimson,hx,-12,2,1);
   c.strokeStyle=ink;
   c.lineWidth=2;
   c.beginPath();
   c.moveTo(hx+1,-6);
-  c.bezierCurveTo(hx+s*11,-8+sway,hx+s*16,4-sway,hx+s*8,8+sway);
-  c.bezierCurveTo(hx+s*2,11,hx+s*14,15-sway,hx+s*20,10+sway);
+  c.bezierCurveTo(hx+s*13,-10+sway,hx+s*20,3-sway,hx+s*10,9+sway);
+  c.bezierCurveTo(hx+s*3,13,hx+s*17,17-sway,hx+s*24,10+sway);
   c.stroke();
-  // Subtle gloss highlight + crimson whip tip!
   c.strokeStyle=gloss;
   c.lineWidth=1;
   c.beginPath();
   c.moveTo(hx+1,-6);
-  c.quadraticCurveTo(hx+s*10,-7+sway,hx+s*12,0);
+  c.quadraticCurveTo(hx+s*12,-8+sway,hx+s*15,0);
   c.stroke();
-  r(crimson,hx+s*19,9+sway,3,2);
+  r(crimson,hx+s*23,9+sway,3,2);
 
   c.restore();
 }
@@ -111,6 +120,13 @@ export function nightPortrait(c){
     r('#efc979',x-2,y,5,1);r('#fff2d6',x,y-2,1,5);
   }
   r(hair,14,16,35,42);r(hair,18,10,28,12);r(hair,23,7,18,9);
+  // Rounded Lioness Ears on a thin gold headband!
+  r('#f2c46d',18,12,28,2);
+  for(const ex of [14,40]){
+    r('#3d221c',ex,2,10,11);r('#875032',ex+1,3,8,9);
+    r('#b87444',ex+2,4,6,6);r('#f0b095',ex+3,5,4,5);
+    r('#f2c46d',ex+1,11,8,1);
+  }
   r('#66392c',12,25,11,31);r('#814934',10,40,8,14);
   r('#d8a189',28,37,11,13);r(skin,17,48,32,14);
   for(let i=0;i<16;i++){
@@ -134,7 +150,7 @@ export function nightPortrait(c){
   r(skin,22,18,24,21);r(skin,25,15,18,8);r(skin,24,39,20,3);r(skin,28,42,13,2);
   r('#e5af94',22,26,2,10);r('#e9b297',34,30,2,4);r('#d5917d',34,33,3,1);
   for(const x of [26,38]){
-    r('#98644b',x,24,6,1);r('#5e362b',x,28,6,1);
+    r('#98644b',x,24,6,1);r('#261717',x-1,28,8,1);r('#261717',x+(x<32?-2:7),27,1,1); // fierce feline eyeliner wings!
     r('#f9e3ce',x,29,6,2);r('#47322a',x+1,28,3,3);r('#fff3df',x+1,28,1,1);
     r('#eead96',x,33,5,2);
   }

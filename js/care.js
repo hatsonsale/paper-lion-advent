@@ -1,4 +1,4 @@
-import {isNight,nightView} from './night.js?v=52';
+import {isNight,nightView} from './night.js?v=53';
 import {createRescues,details,frost} from './rescues.js?v=50';
 import {colors, icon, postcard, drawFeeling, drawStop} from './careArt.js?v=50';
 import {drawPortrait} from './sprites.js?v=50';
