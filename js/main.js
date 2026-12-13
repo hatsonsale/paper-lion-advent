@@ -1,5 +1,5 @@
-import {isNight,twilight} from './night.js?v=50';
-import { createCare } from './care.js?v=50';
+import {isNight,twilight} from './night.js?v=51';
+import { createCare } from './care.js?v=51';
 import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
 import { skyline, shore, valley } from './shore.js?v=50';
@@ -105,7 +105,7 @@ import {
   drawCoffeeBookBench,
   drawFestiveArch,
   drawSnowTelescope,
-} from './sprites.js?v=50';
+} from './sprites.js?v=51';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);

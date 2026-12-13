@@ -7,45 +7,56 @@ export function eveningWear(c,walk,dir){
   c.save();
   c.scale(.5,.5);
   const r=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
-  const ink='#110f1b',black='#1d1928',silk='#373040',skin='#ecc0a5',copper='#cc7945';
-  // Walking boots, sheer tights and a slanted wrap skirt.
+  const ink='#0c0a14',black='#181422',gloss='#4b415e',skin='#ecc0a5',gold='#f2c46d',crimson='#c80f35';
+  // Sleek high-gloss thigh-high boots on heels & sheer tights.
   for(const s of [-1,1]){
     const x=s*4,dy=walk===(s===1?3:1)?-2:0;
-    r('#71505a',x-2,-8,4,11);
-    r(ink,x-3,-2,6,6+dy);r('#534457',x-2,-1,1,4+dy);
-    r(ink,x-3+(dir<0?-2:0),3+dy,8,2);r(ink,x-1-dir*2,5+dy,2,1);
-    r(copper,x-2,-2,4,1);
+    r('#6a4a55',x-2,-9,4,11); // sheer dark tights
+    r(ink,x-3,-5,6,9+dy);    // tall thigh-high leather boots
+    r(gloss,x-2,-4,1,7+dy);  // glossy leather shine!
+    r(crimson,x-2,-5,4,1);   // crimson boot cuff accent
+    r(ink,x-3+(dir<0?-2:0),3+dy,8,2);
+    r(crimson,x-1-dir*2,5+dy,2,2); // stiletto heel!
   }
+  // Flowing chestnut back hair
   r('#452427',-10,-38,20,20);
   r('#583432',-12,-32,7,17);
+  // Bare shoulders & sleek long black opera gloves
   for(const s of [-1,1]) {
     const x=s<0?-11:8;
     const dy=(s>0?walk===1:walk===3)?-2:0;
-    r(skin,x,-20,3,13+dy);r('#201525ae',x,-20,3,13+dy);
-    r(black,x,-21,3,2);
-    for(let i=0;i<4;i++)r('#a77260',x+i%2,-18+i*2,1,1);
-    r(copper,x,-9+dy,3,1);r(skin,x,-7+dy,3,3);
+    r(skin,x,-21,3,5);
+    r(ink,x,-16,3,10+dy);    // long glossy black gloves
+    r(gloss,x+1,-15,1,7+dy); // glove highlight
+    r(gold,x,-16,3,1);       // gold cuff trim
   }
+  // Fitted black leather corset bodice with sweetheart plunge & crimson lacing!
   r(skin,-8,-22,16,6);
-  for(let i=0;i<7;i++){
+  for(let i=0;i<8;i++){
     const w=8-Math.floor(i/3);
     r(black,-w,-21+i,2*w,1);
     const v=Math.max(0,5-i);
     r(skin,-v,-21+i,2*v,1);
   }
-  r(ink,-6,-14,12,4);r(silk,3,-17,2,5);
-  r('#884029',-6,-12,12,2);r('#ffc982',-2,-12,3,2);
+  r(ink,-6,-14,12,5);
+  r(gloss,-4,-19,1,6);r(gloss,3,-19,1,6); // leather corset sheen
+  r(crimson,-1,-14,2,4); // subtle corset lacing accent
+  r(gold,-6,-12,12,2);r('#fff0b3',-2,-12,4,2); // gold waist belt & buckle
+  // High-slit asymmetrical evening mini skirt with glossy shine
   for(let i=0;i<17;i++){
-    const x=i-8, hem=-5+Math.floor(i/4);
+    const x=i-8, hem=-5+Math.floor(i/5);
     r(x<0?black:ink,x,-10,1,hem+11);
-    r(i%4===0?'#f7b76c':'#923e2f',x,hem,1,1);
-    if(i%4===2)r(copper,x,hem-2,1,1);
+    if(i===4||i===12)r(gloss,x,-9,1,6);
+    r(i%4===0?gold:crimson,x,hem,1,1);
   }
-  for(let i=0;i<6;i++)r('#a04b35',4-i,-10+i,1,1);
+  // Black velvet choker + glowing ruby pendant
+  r(ink,-4,-22,8,2);
+  r(gold,-1,-22,2,1);
   r('#dbab63',-1,-19,2,1);
   r('#97092d',-2,-18,4,3);r('#ec1637',-2,-18,3,2);
   r('#ffb6a4',-1,-18,1,1);r('#be0b32',-1,-15,2,1);
-  // Side part, chestnut waves and one warm highlight along the temple.
+
+  // Side part, chestnut waves, red lipstick & warm temple highlight
   r('#50302c',-10,-37,20,12);r('#603832',-8,-41,16,9);
   r('#5b332a',-5,-42,10,6);
   r('#f2c7af',-7,-35,15,12);r(skin,-5,-23,11,2);
@@ -63,6 +74,31 @@ export function eveningWear(c,walk,dir){
   }
   r('#c0052c',shift-2,-24,4,1);r('#a80a29',shift+2,-25,1,1);r('#ed2538',shift-1,-23,2,1);
   r('#ffe39e',8,-26,1,4);r('#fff8d8',7,-23,3,1);
+
+  // Iconic Catwoman-style coiled black leather whip with golden handle in hand!
+  const hx=dir>=0?10:-11;
+  const s=dir>=0?1:-1;
+  const sway=walk%2===1?2:0;
+  // Gold & crimson handle held in gloved hand
+  r(gold,hx,-10,2,5);
+  r(crimson,hx,-11,2,1);
+  // Flowing curved whip lash trailing dynamically!
+  c.strokeStyle=ink;
+  c.lineWidth=2;
+  c.beginPath();
+  c.moveTo(hx+1,-6);
+  c.bezierCurveTo(hx+s*11,-8+sway,hx+s*16,4-sway,hx+s*8,8+sway);
+  c.bezierCurveTo(hx+s*2,11,hx+s*14,15-sway,hx+s*20,10+sway);
+  c.stroke();
+  // Subtle gloss highlight + crimson whip tip!
+  c.strokeStyle=gloss;
+  c.lineWidth=1;
+  c.beginPath();
+  c.moveTo(hx+1,-6);
+  c.quadraticCurveTo(hx+s*10,-7+sway,hx+s*12,0);
+  c.stroke();
+  r(crimson,hx+s*19,9+sway,3,2);
+
   c.restore();
 }
 
@@ -89,6 +125,8 @@ export function nightPortrait(c){
     }
   }
   for(let i=0;i<5;i++){r('#c18e57',27+i,47+i,1,1);r('#c18e57',38-i,47+i,1,1);}
+  // Velvet choker with golden ring & ruby pendant
+  r('#12101a',27,45,12,3);r('#f2c46d',32,45,3,3);r('#12101a',33,46,1,1);
   r('#a97342',31,51,4,2);r('#850e2a',30,53,6,4);
   r('#dc0028',30,53,5,3);r('#ff3341',31,53,3,2);
   r('#ffd4c3',31,53,1,1);r('#ac0028',31,57,4,1);r('#840c2a',32,58,2,1);
@@ -109,6 +147,11 @@ export function nightPortrait(c){
   r('#66382a',16,26,6,24);r(light,17,29,2,20);
   r('#ad714b',17,39,1,7);r('#64372e',19,43,5,10);r(light,22,50,5,2);
   r('#ffda90',46,33,1,8);r('#fff6de',45,39,3,3);
+  // Gloved hand & coiled leather whip handle peeking at lower-right corner of portrait!
+  r('#12101a',50,47,8,15);r('#4b415e',52,49,2,10);
+  r('#f2c46d',53,42,3,8);r('#c80f35',53,41,3,2);
+  c.strokeStyle='#12101a';c.lineWidth=2;
+  c.beginPath();c.moveTo(54,41);c.bezierCurveTo(60,34,62,48,57,54);c.stroke();
 }
 
 export function twilight(c,cam,h,days,lit,t){
