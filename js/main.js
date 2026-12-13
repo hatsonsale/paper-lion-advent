@@ -105,7 +105,7 @@ import {
   drawCoffeeBookBench,
   drawFestiveArch,
   drawSnowTelescope,
-} from './sprites.js?v=54';
+} from './sprites.js?v=55';
 
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
