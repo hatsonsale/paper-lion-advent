@@ -3224,3 +3224,44 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #bureau section {padding:8px;max-height:72dvh;overflow:auto;}
   #bureau p {font-size:14px;}
 }
+
+/* The city stops at the third click. */
+#blackout {
+  position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;background:transparent;color:#f5efdf;overflow:hidden;
+}
+#blackout::backdrop {background:#080f1c55;}
+#blackout [hidden] {display:none!important;}
+#blackout.still-city {background:#030611;}
+#blackout .still {position:absolute;inset:0;width:100%;height:100%;display:block;}
+#blackout .outage-card {
+  position:absolute;bottom:9%;left:50%;transform:translateX(-50%);width:min(94vw,760px);
+  display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:18px;
+  padding:20px;background:#111b2ef7;border:1px solid #b99864;border-radius:14px;
+  box-shadow:0 20px 70px #0009;
+}
+#blackout .outage-card canvas {width:80px;height:80px;image-rendering:pixelated;border-radius:8px;}
+#blackout small {font:600 13px/1.5 ui-monospace,monospace;letter-spacing:.1em;color:#ffda90;}
+#blackout p {font:16px/1.5 system-ui;margin-top:6px;max-width:48ch;}
+#blackout section {
+  position:absolute;left:0;right:0;bottom:0;padding:9vh 16px max(6vh,env(safe-area-inset-bottom));
+  text-align:center;background:linear-gradient(transparent,#030613ed 45%);pointer-events:none;
+}
+#blackout h2 {font:700 clamp(32px,5vw,56px)/1.1 'Cormorant Garamond',Georgia,serif;color:#fff0d2;margin:8px 0;}
+#blackout section p {margin:8px auto 18px;text-wrap:pretty;color:#e3e7f2;}
+#blackout section button {pointer-events:auto;}
+#blackout .only-light {position:absolute;width:clamp(90px,19vw,210px);height:clamp(115px,30vh,220px);transform:translate(-50%,-50%);border:none;cursor:pointer;background:transparent;}
+@media(max-width:650px){
+  #blackout .outage-card {grid-template-columns:58px 1fr;gap:12px;padding:14px;}
+  #blackout .outage-card canvas {width:58px;height:58px;}
+  #blackout .outage-card button {grid-column:1/-1;}
+  #blackout section {padding-bottom:10vh;}
+}
+@media(max-height:520px) {
+  #blackout section {padding:20px 8px 9px;}
+  #blackout h2 {font-size:23px;margin:2px;}
+  #blackout section p {font-size:13px;margin:4px auto 8px;}
+  #blackout section small {display:none;}
+  #blackout section button {padding:9px 16px;}
+  #blackout .outage-card {bottom:4%;padding:10px;}
+}

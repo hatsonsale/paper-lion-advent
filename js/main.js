@@ -1,3 +1,4 @@
+import {lightsOut,caseNight} from './blackout.js?v=59';
 import {investigation,verdicts} from './case14.js?v=58';
 import {detective,cap} from './caseArt.js?v=58';
 let inBureau=false;
@@ -642,6 +643,43 @@ function finishTypewriter() {
   dialogueTextEl.textContent = typewriterFull;
 }
 
+// Capture the whole street without moving Anya or writing camera coordinates to her save.
+function stillCity(){
+  const image=document.createElement('canvas');
+  image.width=VIEW_W;image.height=WORLD_H;
+  const oldY=camY,oldH=VIEW_H;
+  try {
+    camY=0;canvas.height=VIEW_H=WORLD_H;
+    renderWorld(true);
+    image.getContext('2d').drawImage(canvas,0,0);
+  } finally {
+    canvas.height=VIEW_H=oldH;camY=oldY;
+  }
+  return image;
+}
+let speakingBeforeCase=false;
+function stopForCase(){
+  care.stories.suspend();inBureau=true;
+  Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+  for(const code in keys)keys[code]=false;
+  interactHintEl.classList.add('hidden');
+}
+function beginOutage(){
+  if(inBureau)return;
+  stopForCase();
+  const station=ADVENT_DAYS[13];
+  speakingBeforeCase=true;
+  lightsOut({
+    station,state,sound,save:saveState,world:stillCity,
+    freeze(){speakingBeforeCase=false;},
+    investigate(done){investigation(sound,state,saveState,()=>completeDay(station),done);},
+    finish(){inBureau=false;renderWorld();}
+  });
+}
+function needsOutage(){
+  return caseNight() && state.case14?.stage!=='done' && !inBureau && canVisit();
+}
+
 // Dialogue & Mini-task engine
 function startDayDialogue(dayObj, listenOnly=false) {
   if (!isDayUnlocked(dayObj)) {
@@ -656,11 +694,11 @@ function startDayDialogue(dayObj, listenOnly=false) {
   }
 
   if(dayObj.task?.type==='investigation'){
-    care.stories.suspend();inBureau=true;
-    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
-    for(const code in keys)keys[code]=false;
-    investigation(sound,state,saveState,()=>completeDay(dayObj),()=>{inBureau=false;});
-    renderWorld();
+    if(state.case14?.stage!=='done') beginOutage();
+    else {
+      stopForCase();
+      investigation(sound,state,saveState,()=>completeDay(dayObj),()=>{inBureau=false;});
+    }
     return;
   }
   if (dayObj.task?.type === 'concert') {
@@ -1859,8 +1897,8 @@ function drawPathSegment(x1, y1, x2, y2, width = 18) {
 }
 
 // World rendering (with smooth vertical camera, or indoor Cinema / Bookshop scene!)
-function renderWorld() {
-  const missing=state.case14 && state.case14.stage!=='done';
+function renderWorld(still=false) {
+  const missing=still || state.case14 && state.case14.stage!=='done';
   if (cinemaScene.active) {
     renderCinemaScene(ctx, cinemaScene, tick);
     return;
@@ -2184,6 +2222,7 @@ function renderWorld() {
   if(missing){
     ctx.fillStyle='rgba(16,28,49,.33)';ctx.fillRect(0,camY,480,VIEW_H);
   }
+  if(still){ctx.restore();return;}
   care.draw(ctx,camY,VIEW_H,tick);
   // 6. Station Lanterns (top to bottom)
   for (const d of ADVENT_DAYS) {
@@ -2783,7 +2822,9 @@ function loop() {
     if(!gameStarted)drawCover();
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
+  if(!care.paused && !pet.paused && needsOutage())beginOutage();
   if (inBureau || inConcert || care.paused || pet.paused) {
+    if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
     return;
@@ -2889,7 +2930,7 @@ window.addEventListener('blur', () => {
 
 // Click / tap on map (accounts for letterbox + vertical camera!)
 canvas.addEventListener('pointerdown', (e) => {
-  if (!gameStarted || activeDialogue) return;
+  if (!gameStarted || activeDialogue || inBureau) return;
   const rect = canvas.getBoundingClientRect();
   const scale = Math.min(rect.width / VIEW_W, rect.height / VIEW_H);
   const drawW = VIEW_W * scale;
@@ -3055,6 +3096,7 @@ document.getElementById('btn-start').addEventListener('click', () => {
   introOverlay.classList.add('hidden');
   if (state.music !== false) sound.startMusic();
   musicLabel.textContent = state.music === false ? 'Музыка выкл.' : 'Музыка вкл.';
+  if(needsOutage())beginOutage();
 });
 
 btnNextDialogue.addEventListener('click', advanceDialogue);
@@ -3094,6 +3136,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.outage14;
   delete state.case14;
   care.reset();
   state.hallSolved = false;
