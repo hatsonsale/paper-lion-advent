@@ -94,19 +94,19 @@ export function shore(ctx,t,height,lit) {
 }
 
 // Scenery stays independent of the stories assigned to the lanterns.
-export function valley(ctx,t) {
+export function valley(ctx,t,missing=false) {
   const box=brush(ctx);
   for (let i=0;i<24;i++) {
     const y=1025+i*41;
     for (const x of [18+(i*29)%40,465-(i*17)%32]) {
       if ((x>410 && y>1220 && y<1320) || (x<100 && ((y>1390 && y<1510) || (y>1750 && y<1840))) ||
           (x>400 && ((y>1510 && y<1600) || (y>1880 && y<2000)))) continue;
-      if (i%5===1) drawFestiveTree(ctx,x,y,t);
+      if (!missing && i%5===1) drawFestiveTree(ctx,x,y,t);
       else drawPineTree(ctx,x,y,1+(i%3)*.25);
     }
   }
   for(const [x,y] of [[78,1298],[398,1416],[82,1620],[394,1740],[98,1960]])
-    drawGrandChristmasTree(ctx,x,y,t);
+    if(missing)drawPineTree(ctx,x,y,1.6);else drawGrandChristmasTree(ctx,x,y,t);
 
   // A pair of skaters circling the ice.
   for(let i=-14;i<=14;i++){
@@ -146,7 +146,7 @@ export function valley(ctx,t) {
   }
   cottage(ctx,408,1546,false,t,true);
   cottage(ctx,76,1820,false,t,true);
-  for(const y of [1680,1860]) {
+  if(!missing)for(const y of [1680,1860]) {
     const start=y===1680?300:26;
     for(let i=0;i<=120;i++) {
       const h=y-14+12*Math.sin(i*Math.PI/120);

@@ -1,9 +1,12 @@
+import {investigation,verdicts} from './case14.js?v=58';
+import {detective,cap} from './caseArt.js?v=58';
+let inBureau=false;
 import {createLion} from './lion.js?v=56';
 import {isNight,twilight} from './night.js?v=57';
 import { createCare } from './care.js?v=57';
 import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
-import { skyline, shore, valley } from './shore.js?v=50';
+import { skyline, shore, valley } from './shore.js?v=58';
 import {
   ADVENT_CONFIG,
   ADVENT_DAYS,
@@ -12,7 +15,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=45';
+} from './days.js?v=58';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -421,7 +424,7 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
@@ -513,7 +516,9 @@ function renderAlbum() {
     const unlocked = isDayUnlocked(d);
     const card = document.createElement('div');
     card.className = `album-card${done || unlocked ? '' : ' locked'}`;
-    if (d.task?.type === 'concert' && done && !state.heardOrgan) {
+    if (d.day===14 && done && state.case14?.stage!=='done') {
+      card.innerHTML='<div class="album-card-top">14 декабря · ★</div><h3>Дело №1412</h3><p>Звезда на месте. Осталось раскрыть дело.</p>';
+    } else if (d.task?.type === 'concert' && done && !state.heardOrgan) {
       card.innerHTML = '<div class="album-card-top">13 декабря · ★</div><h3>Концерт для двоих</h3><p>Звезда на месте. Загляни в храм за приглашением на двоих.</p>';
     } else if (d.pending) {
       card.innerHTML = `<div class="album-card-top">${d.dateLabel} · №${d.day}</div>
@@ -589,6 +594,16 @@ function renderAlbum() {
       };
       card.querySelector('.album-card-top').after(listen);
     }
+    if(d.day===14 && unlocked){
+      if(state.case14?.stage==='done')card.querySelector('p').textContent='Лев вернул украшения. Приговор — '+verdicts[state.case14.verdict].toLowerCase()+'.';
+      if(!indoors()&&!fenceHop){
+        const enter=document.createElement('button');
+        enter.className='btn-primary';enter.id='open-bureau';
+        enter.textContent=state.case14?.stage==='done'?'Досье и наряды':state.case14?'Продолжить дело':'Открыть дело №1412';
+        enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+        card.querySelector('.album-card-top').after(enter);
+      }
+    }
     albumGrid.appendChild(card);
   }
   updateHUD();
@@ -640,6 +655,14 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='investigation'){
+    care.stories.suspend();inBureau=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    investigation(sound,state,saveState,()=>completeDay(dayObj),()=>{inBureau=false;});
+    renderWorld();
+    return;
+  }
   if (dayObj.task?.type === 'concert') {
     care.stories.suspend();
     inConcert = true;
@@ -1837,6 +1860,7 @@ function drawPathSegment(x1, y1, x2, y2, width = 18) {
 
 // World rendering (with smooth vertical camera, or indoor Cinema / Bookshop scene!)
 function renderWorld() {
+  const missing=state.case14 && state.case14.stage!=='done';
   if (cinemaScene.active) {
     renderCinemaScene(ctx, cinemaScene, tick);
     return;
@@ -2013,7 +2037,7 @@ function renderWorld() {
   drawGrandpaStove(ctx, 248, 556, tick);
 
   if (camY + VIEW_H >= 960) {
-    valley(ctx, tick);
+    valley(ctx,tick,missing);
     shore(ctx, tick, WORLD_H, isDayCompleted(ADVENT_DAYS.length));
   }
   for (const step of footprints) {
@@ -2062,10 +2086,11 @@ function renderWorld() {
     { x: 96, y: 1212 },
   ];
   for (const ft of festiveTrees) {
-    drawFestiveTree(ctx, ft.x, ft.y, tick);
+    if(missing)drawPineTree(ctx,ft.x,ft.y);else drawFestiveTree(ctx, ft.x, ft.y, tick);
   }
 
   // Festive glowing string lights draped over the snowy road!
+  if(!missing){
   drawStringLights(ctx, 134, 128, 286, 132, tick);
   drawStringLights(ctx, 128, 212, 264, 224, tick);
   drawStringLights(ctx, 140, 354, 336, 366, tick);
@@ -2074,18 +2099,23 @@ function renderWorld() {
   drawStringLights(ctx, 120, 728, 368, 738, tick);
   drawStringLights(ctx, 150, 990, 344, 1002, tick);
 
+    if(state.case14?.stage==='done'){
+      for(const [x,y] of [[44,194],[278,262],[82,689],[162,870],[167,1209],[185,1342],[206,1480],[164,1930]])
+        drawStringLights(ctx,x,y,x+124,y+5,tick);
+    }
+  }
   // Christmas Plaza & winter wonderland right next to Station 8 and down the road!
   drawChristmasMarket(ctx, 354, 604, tick);
-  drawGrandChristmasTree(ctx, 424, 636, tick);
+  if(missing)drawPineTree(ctx,424,636,2);else drawGrandChristmasTree(ctx,424,636,tick);
   drawIceRink(ctx, 304, 774, tick);
-  drawSantaSleigh(ctx, 84, 922, tick);
+  if(!missing)drawSantaSleigh(ctx, 84, 922, tick);
 
   // Candy canes framing the portal & Christmas plaza
   const candyCanes = [
     [226, 616], [286, 616], [316, 618], [392, 620], [326, 940], [174, 1002],
   ];
   for (const [cx, cy] of candyCanes) {
-    drawCandyCane(ctx, cx, cy);
+    if(!missing)drawCandyCane(ctx, cx, cy);
   }
 
   // Magical Elven Portal right at Station 8 (8 декабря)!
@@ -2132,7 +2162,7 @@ function renderWorld() {
   drawOutdoorClayArtifact(ctx, 256, 1152);
   drawNewYearPostbox(ctx, 246, 1214, tick);
   drawCoffeeBookBench(ctx, 244, 1274, tick);
-  drawFestiveArch(ctx, 252, 1326, tick);
+  if(!missing)drawFestiveArch(ctx, 252, 1326, tick);
   drawSnowTelescope(ctx, 256, 1936);
   for (const egg of MAP_EASTER_EGGS) {
     if (state.discoveries.includes(egg.id)) continue;
@@ -2151,6 +2181,9 @@ function renderWorld() {
   drawSledder(ctx, 348, 464, tick);
 
   if(nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
+  if(missing){
+    ctx.fillStyle='rgba(16,28,49,.33)';ctx.fillRect(0,camY,480,VIEW_H);
+  }
   care.draw(ctx,camY,VIEW_H,tick);
   // 6. Station Lanterns (top to bottom)
   for (const d of ADVENT_DAYS) {
@@ -2229,8 +2262,8 @@ function renderWorld() {
   const skip=care.happy && player.walkFrame ? Math.max(0,Math.sin(tick/5)*3) : 0;
   const leap=care.radiant?Math.abs(Math.sin(tick*.14))*8:0;
   const worldActors = [
-    { y: lion.y, draw: () => pet.draw(ctx,tick,leap) },
-    { y: player.y, draw: () => drawAnyaSprite(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
+    { y: lion.y, draw: () => {pet.draw(ctx,tick,leap);if(state.case14?.hat||missing)cap(ctx,Math.round(lion.x),Math.round(lion.y-leap),state.case14.verdict===3);} },
+    { y: player.y, draw: () => (state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
   ];
   worldActors.sort((a, b) => a.y - b.y);
   for (const act of worldActors) act.draw();
@@ -2750,7 +2783,7 @@ function loop() {
     if(!gameStarted)drawCover();
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
-  if (inConcert || care.paused || pet.paused) {
+  if (inBureau || inConcert || care.paused || pet.paused) {
     care.stories.suspend();
     requestAnimationFrame(loop);
     return;
@@ -2775,7 +2808,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inConcert || care.paused || pet.paused) return;
+  if (inBureau || inConcert || care.paused || pet.paused) return;
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
     if(e.code==='KeyF' && pet.pending){e.preventDefault();pet.adventure();return;}
@@ -3061,6 +3094,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.case14;
   care.reset();
   state.hallSolved = false;
   state.hallProgress = [];

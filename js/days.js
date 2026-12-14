@@ -726,9 +726,19 @@ export const ADVENT_DAYS = [
     },
   },
 
+  {
+    day:14, dateLabel:'14 декабря', locationName:'Дело №1412 · Кто украл Новый год?',
+    x:168, y:1356, starX:356, starY:54,
+    task:{type:'investigation'},
+    reward:{
+      title:'Дело №1412 · Раскрыто',
+      note:'Пять улик, три допроса и один очень маленький организатор большого сюрприза.',
+      badge:'★ Частный детектив Аня',
+    },
+  },
+
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [14, 168, 1356, 356, 54],
     [15, 322, 1440, 432, 52],
     [16, 136, 1520, 104, 72],
     [17, 348, 1624, 176, 68],
