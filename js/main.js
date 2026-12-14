@@ -1,10 +1,10 @@
-import {lightsOut,caseNight} from './blackout.js?v=59';
+import {lightsOut,caseNight} from './blackout.js?v=60';
 import {investigation,verdicts} from './case14.js?v=58';
 import {detective,cap} from './caseArt.js?v=58';
 let inBureau=false;
 import {createLion} from './lion.js?v=56';
 import {isNight,twilight} from './night.js?v=57';
-import { createCare } from './care.js?v=57';
+import { createCare } from './care.js?v=60';
 import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
 import { skyline, shore, valley } from './shore.js?v=58';
@@ -670,7 +670,7 @@ function beginOutage(){
   const station=ADVENT_DAYS[13];
   speakingBeforeCase=true;
   lightsOut({
-    station,state,sound,save:saveState,world:stillCity,
+    station,days:ADVENT_DAYS,state,sound,save:saveState,world:stillCity,
     freeze(){speakingBeforeCase=false;},
     investigate(done){investigation(sound,state,saveState,()=>completeDay(station),done);},
     finish(){inBureau=false;renderWorld();}
@@ -2075,7 +2075,7 @@ function renderWorld(still=false) {
   drawGrandpaStove(ctx, 248, 556, tick);
 
   if (camY + VIEW_H >= 960) {
-    valley(ctx,tick,missing);
+    valley(ctx,still?395:tick,missing);
     shore(ctx, tick, WORLD_H, isDayCompleted(ADVENT_DAYS.length));
   }
   for (const step of footprints) {
@@ -2202,7 +2202,7 @@ function renderWorld(still=false) {
   drawCoffeeBookBench(ctx, 244, 1274, tick);
   if(!missing)drawFestiveArch(ctx, 252, 1326, tick);
   drawSnowTelescope(ctx, 256, 1936);
-  for (const egg of MAP_EASTER_EGGS) {
+  if(!still)for (const egg of MAP_EASTER_EGGS) {
     if (state.discoveries.includes(egg.id)) continue;
     const y = markerY(egg);
     ctx.fillStyle = '#47628b';
@@ -2218,11 +2218,11 @@ function renderWorld(still=false) {
   drawSnowballKids(ctx, 392, 848, tick + 19);
   drawSledder(ctx, 348, 464, tick);
 
-  if(nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
-  if(missing){
+  if(!still && nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
+  if(missing && !still){
     ctx.fillStyle='rgba(16,28,49,.33)';ctx.fillRect(0,camY,480,VIEW_H);
   }
-  if(still){ctx.restore();return;}
+  if(still){care.draw(ctx,0,WORLD_H,tick,true);ctx.restore();return;}
   care.draw(ctx,camY,VIEW_H,tick);
   // 6. Station Lanterns (top to bottom)
   for (const d of ADVENT_DAYS) {

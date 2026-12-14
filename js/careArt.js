@@ -55,7 +55,7 @@ export function fire(c,x,y,t){
   }
   for(const j of [-1,1]) for(let i=-6;i<=6;i++) r(j>0?'#532c31':'#86503b',x+2*i,y+i*.5*j,2,4);
 }
-export function drawStop(c,s,t){
+export function drawStop(c,s,t,frozen=false){
   c.save();c.translate(s.x,s.y);
   const {box:r,glow}=artist(c);
   if(s.kind==='cart'){
@@ -81,15 +81,17 @@ export function drawStop(c,s,t){
     if(s.kind==='cat') cat(c,7,-5,t);
     else { r(red,7,-14,4,9);r(snow,7,-15,4,2);steam(r,8,-16,t); }
     r(ink,-23,-29,2,30);r(ink,-27,-34,10,8);
-    r(gold,-25,-33,6,6);r(snow,-28,-36,12,3);glow(-22,-29,20);
+    if(!frozen){r(gold,-25,-33,6,6);glow(-22,-29,20);}
+    r(snow,-28,-36,12,3);
   } else if(s.kind==='fire'){
     for(let i=0;i<14;i++){
       const a=i*Math.PI/7;
       r('#7484a1',17*Math.cos(a)-3,7*Math.sin(a)-2,7,4);
       r(snow,17*Math.cos(a)-3,7*Math.sin(a)-3,6,2);
     }
-    fire(c,0,0,t);
+    if(!frozen)fire(c,0,0,t);
   }
+  if(frozen){c.restore();return;}
   const h=-s.h-10;
   r('#1a233b',-7,h-6,15,13);r('#1a233b',-2,h+7,5,2);
   r(colors[s.icon],-6,h-6,13,1);icon(c,s.icon,-3,h-3);

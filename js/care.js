@@ -1,6 +1,6 @@
 import {isNight,nightView} from './night.js?v=57';
 import {createRescues,details,frost} from './rescues.js?v=50';
-import {colors, icon, postcard, drawFeeling, drawStop} from './careArt.js?v=50';
+import {colors, icon, postcard, drawFeeling, drawStop} from './careArt.js?v=60';
 import {drawPortrait} from './sprites.js?v=50';
 
 const labels=['Сытость','Энергия','Тепло','Настроение'];
@@ -243,8 +243,8 @@ export function createCare({state,player,sound,save,walk,available}){
     },
     find(x,y){return stops.find(s=>Math.abs(x-s.x)<(s.h>40?30:23)&&y>=s.y-s.h-19&&y<=s.y+9);},
     near(){return stops.find(s=>Math.hypot(s.x-player.x,s.y-player.y)<27);},
-    draw(c,cam,h,t){
-      for(const s of stops) if(s.y>cam-12&&s.y-s.h-22<cam+h)drawStop(c,s,reduced?0:t);
+    draw(c,cam,h,t,frozen=false){
+      for(const s of stops) if(s.y>cam-12&&s.y-s.h-22<cam+h)drawStop(c,s,reduced?0:t,frozen);
     },
     feeling(c,t){
       const time=reduced?28:t;
