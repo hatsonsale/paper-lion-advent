@@ -3290,7 +3290,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #silva .picks>div button:last-child {flex:1;}
 #silva .sub:not(:empty) {margin-top:8px;justify-content:center;}
 #silva .sub button {background:none;border:none;color:#dfc4d2;min-height:32px;}
-#silva a {font-size:12px;color:#b9e8e4;}
 #silva input {font:16px system-ui;background:#fff2dc;color:#241a30;border:2px solid #9a7583;border-radius:8px;padding:10px;}
 #silva-ball {position:absolute;bottom:12px;right:14px;background:#1f1931e8;z-index:12;}
 @media(max-width:680px){
@@ -3320,4 +3319,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #silva .sub button {padding:4px 8px;min-height:24px;}
 }
 @media(min-width:1000px) and (max-width:1220px){#hud .hud-title {display:none;}}
-#silva .picks>div a {line-height:20px;}
+
+#silva .listen {position:relative;overflow:hidden;}
+#silva .listen[data-playing=true] {border-color:#8ce4d0;color:#8ce4d0;}
+#silva .listen::after {content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--elapsed,0%);background:#8ce4d0;}

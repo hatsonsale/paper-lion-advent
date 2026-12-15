@@ -1,4 +1,4 @@
-import {openSilva,companion,scoreOf} from './silva.js?v=62';
+import {openSilva,companion,scoreOf} from './silva.js?v=63';
 import {storefront,corgi} from './silvaArt.js?v=62';
 let inStore=false;
 import {lightsOut,caseNight} from './blackout.js?v=60';

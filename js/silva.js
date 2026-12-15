@@ -1,5 +1,6 @@
+import {playChip} from './chip.js?v=63';
 import {corgi,street,trails,scents,storeRoom,pairArt,portrait} from './silvaArt.js?v=62';
-import {records} from './records.js?v=62';
+import {records} from './records.js?v=63';
 
 const cinema=[
   [{name:'Амели',year:2001,art:'metro'}, {name:'Бразилия',year:1985,art:'pipes'}],
@@ -56,9 +57,12 @@ export function openSilva({state,save,sound,finish,leave}){
   clearTimeout(sound.resumeTimer);sound.stopMusic(true);
   function tone(n=659){if(!muted){sound.ensureContext();sound.playPianoNote(n,.48,.06);}}
   function silence(){
-    if(player){player.pause();player.removeAttribute('src');player.load();player=null;}
+    if(player){player.pause();player=null;}
     playing=-1;
-    for(const b of dlg.querySelectorAll('.listen'))b.textContent='▶ Слушать';
+    for(const b of dlg.querySelectorAll('.listen')){
+      b.textContent='▶ Слушать';b.removeAttribute('data-playing');
+      b.style.removeProperty('--elapsed');
+    }
   }
   function volume(){el('.audio-toggle').textContent=muted?'Звук выкл.':'Звук вкл.';}
   el('.audio-toggle').onclick=()=>{muted=!muted;volume();if(muted)silence();else tone();};
@@ -167,34 +171,30 @@ export function openSilva({state,save,sound,finish,leave}){
   }
   function floorMessage(){say(counts(),'Слева телевизор, справа проигрыватель. В центре касса.');}
   function listen(i,b){
-    if(playing===i && player){
-      if(player.paused){player.play().catch(()=>silence());b.textContent='Ⅱ Пауза';}
-      else {player.pause();b.textContent='▶ Продолжить';}
-      return;
+    try{
+      sound.ensureContext();
+      if(playing===i && player){
+        if(player.paused)player.play();else player.pause();
+      }else{
+        silence();muted=false;volume();playing=i;
+        player=playChip(sound.ctx,round[i].score,silence);
+      }
+      b.textContent=player.paused?'▶ Продолжить':'Ⅱ Пауза';
+      b.dataset.playing=String(!player.paused);
+    }catch{
+      silence();say('Нет звука','Разреши звук в браузере или выбери ответ по названию.');
     }
-    silence();
-    muted=false;volume();playing=i;
-    const audio=new Audio(round[i].url);player=audio;audio.volume=.58;
-    b.textContent='…';
-    function failed(){
-      if(player!==audio)return;
-      silence();say('Нет связи с проигрывателем','Можно открыть трек в Apple Music или выбрать по названию.');
-    }
-    audio.onerror=failed;
-    audio.onended=()=>{if(player===audio)silence();};
-    audio.play().then(()=>{if(player===audio)b.textContent='Ⅱ Пауза';}).catch(failed);
   }
   function quiz(type){
     const music=type==='music',n=file[type];
     round=(music?vinyl:cinema)[n];
-    show(type,music?'Что вышло раньше?':'Какой фильм старше?',(music?'СТОРОНА Б  /  ВИНИЛ':'СТОРОНА А  /  ВИДЕО')+'   '+(n+1)+' ИЗ '+shelfSize[type]);
-    say('Сильва на посту',music?'Послушай обе пластинки и выбери более ранний релиз.':'Выбери более ранний фильм. На экранах подсказки, которые нарисовал Лев.');
+    show(type,music?'Что вышло раньше?':'Какой фильм старше?',(music?'СТОРОНА Б  /  8-БИТ':'СТОРОНА А  /  ВИДЕО')+'   '+(n+1)+' ИЗ '+shelfSize[type]);
+    say('Сильва на посту',music?'Сравни две 8-битные версии. Какой трек вышел раньше?':'Выбери более ранний фильм. На экранах подсказки, которые нарисовал Лев.');
     round.forEach((item,i)=>{
       const box=document.createElement('div');choices.append(box);
       const prefix=i?'Б':'А';
       if(music){
         let b=btn('▶ Слушать',()=>listen(i,b),box);b.className='listen';
-        const a=document.createElement('a');a.textContent='Apple Music ↗';a.href=item.link;a.target='_blank';a.rel='noopener noreferrer';box.append(a);
       }
       btn(prefix+' · '+item.name,()=>{
         silence();
@@ -273,7 +273,13 @@ export function openSilva({state,save,sound,finish,leave}){
     if(view==='shop')room(dt);
     c.imageSmoothingEnabled=false;
     if(view==='trail')street(c,reduced?0:t,dog);
-    else if(view==='film'||view==='music')pairArt(c,t,round,view==='music',playing);
+    else if(view==='film'||view==='music'){
+      pairArt(c,t,round,view==='music',player?.paused?-1:playing);
+      if(player&&!player.paused){
+        const b=choices.querySelectorAll('.listen')[playing];
+        if(b)b.style.setProperty('--elapsed',(100*player.progress).toFixed(1)+'%');
+      }
+    }
     else if(view==='shop')storeRoom(c,t,{...shop,film:file.film,music:file.music,filmCount:cinema.length,musicCount:vinyl.length});
     else portrait(c,reduced?0:t,['meet','done'].includes(view),scoreOf(file));
     raf=requestAnimationFrame(draw);

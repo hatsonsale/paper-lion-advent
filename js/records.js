@@ -1,98 +1,96 @@
+// One symbol per sixteenth. Letters are semitones from the root (A);
+// a lower-case letter raises the note an octave. A dash sustains, a dot rests.
+// Pulse, triangle and noise voices are rendered locally in chip.js.
+const scores=[
+  // Close Eyes
+  [96,53,'phonk',
+    'D-D..aHH.D.K..HH A-A...HH.B.I.AHH H.H...KK.H.H..KK .HHH.HKK.HHA.HKK',
+    'A--.A...A--.A.A. H--.H...H--.H... D--.D...D--.D.D. D---D...D--.D...'],
+  // Murder In My Mind
+  [120,50,'phonk',
+    'a.a..a.IHH.IHHI. H-H.a..IHH.IHHII I-I.a..IHH.IHHI. H-H.a..IHH.IHHIK',
+    'A.A...A.A.A...A. A.A...A.A.A...A. A.A...A.A.A...A. D.D...B.A.A...A.'],
+  // Midnight City
+  [105,55,'neon',
+    'E---.HJJH-H-L--- E--.L--H-J--L-J- J--.L-H-H-c-J-L- H-J--H--J-J-H---',
+    'A--.Aa..A--.Aa.. E--.Ee..E--.Ee.. J--.Jj..J--.Jj.. H--.Hh..H--.Hh..',
+    'A-H-L-H-A-H-L-H- E-H-L-H-E-H-L-H- J-a-e-a-J-a-e-a- H-L-c-L-H-L-c-L-'],
+  // Nightcall
+  [91,57,'neon',
+    'A-H-a-d-a-H-D-H- K-f-k-c-k-f-C-f- I-d-i-a-i-d-A-d- F-a-f-i-f-a-I-a-',
+    'A---A-A-A---A-A- K---K-K-K---K-K- I---I-I-I---I-I- F---F-F-F---F-F-'],
+  // Around the World
+  [121,52,'disco',
+    'h-f-d-c-a---.a.. h-f-d-c-a---.a.. h-f-d-c-a---.a.. h-f-d-c-a-------',
+    'A.a.A.a.K..H.I.. F.f.F.f.E.F.H... A.a.A.a.K..H.I.. F.f.F.f.E.F.H.K.',
+    '..H...L...H...L. ..I...a...H...L. ..H...L...H...L. ..I...a...H...L.'],
+  // D.A.N.C.E.
+  [113,57,'disco',
+    'a.a.c-c-e...c-a- H-H.J.J-H...E-G- a-a.c.c-e-e.g-e- c-a.H-J-H...E---',
+    'D..D..d...D.H... A..A..a...A.E... F..F..f...F.a... H..H..h...H.L...'],
+  // METAMORPHOSIS
+  [87,58,'phonk',
+    'a--.h.h-h--.a--. a...h.h-h--..... a--.h.h-h--.a--. a...h.g-f-e-d-c-',
+    'D--.D.D.D--.D.A. A...A--.A..A..A. D--.D.D.D--.D.A. A...A--.A..A..C.',
+    'E.D.E..J.E.J.E.. E...C...C..C..D. E.D.E..J.E.J.E.. E...C...C..C..D.'],
+  // NEON BLADE
+  [190,55,'rush',
+    'a.a..a.d.h..a.d. a.a..a.d.h..a.d. a.a..a.d.h..a.d. a.a..a.d.c..d.c. H.a..a.d.h..a.d. a.a..a.d.h..a.d. a.a..a.d.h..a.d. a.a..a.d.c..I.H.',
+    'A...A..A..A.A... A...A..A..A.A... I...I..I..I.I... H...H..H..H.H...'],
+  // Glory Box
+  [120,51,'dust',
+    'J---H--.a---J--- H---F---H------- D---F--.H---F--- E---D---A-------',
+    'a-------a------- L-------L------- K-------K------- J-------J-------',
+    'D-------H------- D-------H------- D-------H------- D-------H-------'],
+  // Teardrop
+  [77,57,'dust',
+    'a---H--.e-H-a-H- K---F--.c-F-K-F- F---a--.e-a-f-a- a---H--.e-H-a-H-',
+    'A---.A..A---.A.. K---.K..K---.K.. F---.F..F---.F.. A---.A..A---.A..',
+    '..E...H...E...H. ..C...F...C...F. ..J...a...J...a. ..E...H...E...H.'],
+  // Clint Eastwood
+  [84,51,'dust',
+    'a---.H..a--.H... a---.H..a--.K-H- a---.H..a--.H... a--.K-H-I-H-F-D-',
+    'A...A--.A...A.H. A...A--.A...A.H. A...A--.A...A.H. A...A--.A...A.H.',
+    '...D..H....D..H. ...D..H....D..H.'],
+  // MONTAGEM
+  [126,58,'baile',
+    'J--.J.J..J.A.J.. J--.J.J..J.F.C.. J--.J.J..J.A.J.. J--.H.F..D.C.A..',
+    'A..A..A...A..A.. A..A..A...A..A.. A..A..A...A..A.. A..A..A.H.A..A..'],
+  // Seven Nation Army
+  [121,52,'rock',
+    'a-----a-d--a---K ----I-------H--- a-----a-d--a---K ----I---K-I-H---',
+    'a-----a-d--a---K ----I-------H--- a-----a-d--a---K ----I---K-I-H---'],
+  // Sweet Dreams
+  [126,60,'neon',
+    'A.a.A.a.H.a.D.a. I.i.I.i.H.h.H.h. A.a.A.a.H.a.D.a. I.i.I.i.H.h.H.h.',
+    'A---A---A---A--- I---I---H---H---',
+    'D---.D--F-D-C--- A--.C---D------- D---.D--F-D-C--- A--.C---D---H---'],
+  // Disaster
+  [117.5,54,'phonk',
+    'a--.H.a.b-a..H.a G-F-G-I-G.F-E.HH F.E-F.H-F-H-E.HH E-H-F-H-F-F-H-H-',
+    'A.A...A.A--.A... A.A...A.A--.A... F.F...F.F--.F... H.H...H.H--.H...'],
+  // Enjoy the Silence
+  [113,60,'neon',
+    'D---C---D---C-A- K---A---K---H--- I---K---a---K-I- H---F-D-C---A---',
+    'A.A.A.a.A.A.A.a. D.D.D.d.D.D.D.d. I.I.I.i.I.I.I.i. I.I.I.i.I.I.I.i.',
+    '..H.D...H.D...H. ..K.H...K.H...K. ..D.A...D.A...D. ..D.A...D.A...D.']
+];
+
 export const records=[
-  {
-    "name": "DVRST · Close Eyes",
-    "year": 2021,
-    "link": "https://music.apple.com/us/song/1573608260",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/71/d8/da/71d8da0a-7624-65a7-4af3-b8e70d78c2bb/mzaf_16109348193838812246.plus.aac.p.m4a"
-  },
-  {
-    "name": "Kordhell · Murder In My Mind",
-    "year": 2022,
-    "link": "https://music.apple.com/us/song/1604263038",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/18/9c/2f189c77-781c-ce1a-f07e-33ea93181e94/mzaf_4723051846735525688.plus.aac.p.m4a"
-  },
-  {
-    "name": "M83 · Midnight City",
-    "year": 2011,
-    "link": "https://music.apple.com/us/song/1674217008",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/a2/d3/74a2d361-c6bb-9880-a8d1-d999833d2891/mzaf_15783493292556356203.plus.aac.p.m4a"
-  },
-  {
-    "name": "Kavinsky · Nightcall",
-    "year": 2010,
-    "link": "https://music.apple.com/us/song/1442447970",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/45/fb/d245fbf9-8570-fdc0-5e6b-aa528c130486/mzaf_11947081694159530687.plus.aac.p.m4a"
-  },
-  {
-    "name": "Daft Punk · Around the World",
-    "year": 1997,
-    "link": "https://music.apple.com/us/song/696886431",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4c/a5/d7/4ca5d77c-d5d9-efeb-9838-600f5b60bde8/mzaf_7271503176898847087.plus.aac.p.m4a"
-  },
-  {
-    "name": "Justice · D.A.N.C.E",
-    "year": 2007,
-    "link": "https://music.apple.com/us/song/259751997",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/63/b1/af/63b1af61-3560-ba2c-2a00-93ec85ab468b/mzaf_3622860630613781873.plus.aac.p.m4a"
-  },
-  {
-    "name": "INTERWORLD · METAMORPHOSIS",
-    "year": 2021,
-    "link": "https://music.apple.com/us/song/1610017784",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/ce/7d/94ce7d52-4732-896c-4d09-866d116755eb/mzaf_16702756641712523922.plus.aac.p.m4a"
-  },
-  {
-    "name": "MoonDeity · NEON BLADE",
-    "year": 2022,
-    "link": "https://music.apple.com/us/song/1627535463",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/40/59/e0/4059e0ff-c2a4-7c8b-41c6-00c7ee3b7579/mzaf_6565042906784657415.plus.aac.p.m4a"
-  },
-  {
-    "name": "Portishead · Glory Box",
-    "year": 1994,
-    "link": "https://music.apple.com/us/song/1582707681",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/31/7a/27/317a27a3-1200-3000-40a0-75f8c7f68f7f/mzaf_3198590736099916747.plus.aac.p.m4a"
-  },
-  {
-    "name": "Massive Attack · Teardrop",
-    "year": 1998,
-    "link": "https://music.apple.com/us/song/1692116722",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bc/dc/78/bcdc787e-398b-9b9c-2a27-498ef6604ce3/mzaf_9679438729303403151.plus.aac.p.m4a"
-  },
-  {
-    "name": "Gorillaz · Clint Eastwood",
-    "year": 2001,
-    "link": "https://music.apple.com/us/song/1683152181",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/7f/59/71/7f597176-e640-bf56-4495-9f3ff6972af4/mzaf_15567368584412081348.plus.aac.p.m4a"
-  },
-  {
-    "name": "S3BZS, Q Park & 6YNTHMANE · MONTAGEM - PR DANÇA FUNK",
-    "year": 2023,
-    "link": "https://music.apple.com/us/song/1699055601",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/6d/a2/5d/6da25dcf-cfef-b10f-4cfe-7b4ba90cec12/mzaf_1764206219390809528.plus.aac.p.m4a"
-  },
-  {
-    "name": "The White Stripes · Seven Nation Army",
-    "year": 2003,
-    "link": "https://music.apple.com/us/song/1543262843",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c7/41/bc/c741bcad-8bb1-4ccb-58c7-98f3a3fad85a/mzaf_9450515588724143475.plus.aac.p.m4a"
-  },
-  {
-    "name": "Eurythmics · Sweet Dreams (Are Made of This)",
-    "year": 1983,
-    "link": "https://music.apple.com/us/song/313873056",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/19/b5/1619b521-fed8-416a-bf52-72d41e4f63de/mzaf_6486649442123370311.plus.aac.p.m4a"
-  },
-  {
-    "name": "KSLV Noh · Disaster",
-    "year": 2020,
-    "link": "https://music.apple.com/us/song/1676703520",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/48/71/f7/4871f7ab-ba1e-ece1-e522-614846e89018/mzaf_4920942197958516677.plus.aac.p.m4a"
-  },
-  {
-    "name": "Depeche Mode · Enjoy the Silence",
-    "year": 1990,
-    "link": "https://music.apple.com/us/song/1612544004",
-    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/eb/ea/96/ebea965e-31b5-b75d-9e9b-260e35a7013c/mzaf_11893712329603215445.plus.aac.p.m4a"
-  }
+  {name:"DVRST · Close Eyes",year:2021,score:scores[0]},
+  {name:"Kordhell · Murder In My Mind",year:2022,score:scores[1]},
+  {name:"M83 · Midnight City",year:2011,score:scores[2]},
+  {name:"Kavinsky · Nightcall",year:2010,score:scores[3]},
+  {name:"Daft Punk · Around the World",year:1997,score:scores[4]},
+  {name:"Justice · D.A.N.C.E",year:2007,score:scores[5]},
+  {name:"INTERWORLD · METAMORPHOSIS",year:2021,score:scores[6]},
+  {name:"MoonDeity · NEON BLADE",year:2022,score:scores[7]},
+  {name:"Portishead · Glory Box",year:1994,score:scores[8]},
+  {name:"Massive Attack · Teardrop",year:1998,score:scores[9]},
+  {name:"Gorillaz · Clint Eastwood",year:2001,score:scores[10]},
+  {name:"S3BZS, Q Park & 6YNTHMANE · MONTAGEM - PR DANÇA FUNK",year:2023,score:scores[11]},
+  {name:"The White Stripes · Seven Nation Army",year:2003,score:scores[12]},
+  {name:"Eurythmics · Sweet Dreams (Are Made of This)",year:1983,score:scores[13]},
+  {name:"KSLV Noh · Disaster",year:2020,score:scores[14]},
+  {name:"Depeche Mode · Enjoy the Silence",year:1990,score:scores[15]},
 ];
