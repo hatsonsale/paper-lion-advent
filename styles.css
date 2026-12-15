@@ -3265,3 +3265,59 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #blackout .guide {bottom:4px;padding:4px 8px;font-size:12px;}
   #blackout .outage-card {bottom:4%;padding:10px;}
 }
+
+/* Сильва и магазин «Вне времени» */
+#silva {
+  margin:auto; padding:0; width:min(96vw,920px,125dvh);max-height:97dvh;
+  border:1px solid #a47765;border-radius:16px;background:#1f1931;
+  color:#fff1df;box-shadow:0 20px 70px #08080be0;overflow:auto;
+}
+#silva::backdrop {background:#080b1ace;backdrop-filter:blur(4px);}
+#silva header {padding:12px 18px;display:flex;align-items:center;gap:8px;}
+#silva header div {margin-right:auto;}
+#silva small,#silva strong {font:600 13px/1.45 ui-monospace,monospace;color:#8ce4d0;letter-spacing:.04em;}
+#silva h2 {font:700 29px/1.2 Georgia,serif;color:#ffddbb;}
+#silva button,#silva-ball {background:#342941;border:1px solid #725568;color:#ffedce;cursor:pointer;border-radius:8px;min-height:42px;padding:8px 14px;font:600 14px/1.35 system-ui;}
+#silva button:hover,#silva-ball:hover {border-color:#ffd07b;}
+#silva canvas {display:block;width:100%;image-rendering:pixelated;touch-action:manipulation;outline:none;}
+#silva:is([data-stage="trail"],[data-stage="shop"]) canvas {cursor:crosshair;touch-action:none;}
+#silva section {padding:14px 20px 18px;}
+#silva p {font:16px/1.45 system-ui;min-height:2.9em;margin:4px 0 10px;text-wrap:pretty;overflow-wrap:anywhere;}
+#silva .picks,#silva .sub {display:flex;align-items:stretch;gap:10px;}
+#silva .picks>* {flex:1;min-width:0;}
+#silva .picks>div {display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center;}
+#silva .picks>div button:last-child,#silva .picks>button:only-child,#silva .picks>button:first-of-type:not(.listen){color:#311d2c;background:#ffd18b;border:1px solid #f6d79e;}
+#silva .picks>div button:last-child {flex:1;}
+#silva .sub:not(:empty) {margin-top:8px;justify-content:center;}
+#silva .sub button {background:none;border:none;color:#dfc4d2;min-height:32px;}
+#silva a {font-size:12px;color:#b9e8e4;}
+#silva input {font:16px system-ui;background:#fff2dc;color:#241a30;border:2px solid #9a7583;border-radius:8px;padding:10px;}
+#silva-ball {position:absolute;bottom:12px;right:14px;background:#1f1931e8;z-index:12;}
+@media(max-width:680px){
+  #silva {width:98vw;}
+  #silva header,#silva section {padding:12px;}
+  #silva h2 {font-size:20px;}
+  #silva small {font-size:10px;}
+  #silva button {padding:8px;font-size:13px;}
+  #silva .audio-toggle {white-space:nowrap;}
+  #silva p {font-size:15px;}
+  #silva[data-stage="promise"] .picks {flex-direction:column;}
+  #silva-ball {bottom:auto;top:8px;right:8px;font-size:12px;padding:6px;min-height:32px;}
+  #game-stage:has(#lion-encounter:not([hidden])) #silva-ball {top:64px;}
+}
+@media (orientation:landscape) and (max-height:510px) {
+  #silva {width:97vw;}
+  #silva article {display:grid;grid-template-columns:58% 42%;align-items:center;}
+  #silva header {grid-column:1/-1;padding:6px 12px;}
+  #silva h2 {font-size:18px;}
+  #silva section {padding:8px;max-height:72dvh;overflow:auto;}
+  #silva p {font-size:14px;}
+  #silva .picks {flex-wrap:wrap;}
+  #silva button {font-size:12px;padding:6px;}
+}
+@media(min-width:681px) and (min-height:511px) {
+  #silva[data-stage="music"],#silva[data-stage="film"] {width:min(96vw,920px,108dvh);}
+  #silva .sub button {padding:4px 8px;min-height:24px;}
+}
+@media(min-width:1000px) and (max-width:1220px){#hud .hud-title {display:none;}}
+#silva .picks>div a {line-height:20px;}

@@ -737,9 +737,19 @@ export const ADVENT_DAYS = [
     },
   },
 
+  {
+    day:15, dateLabel:'15 декабря', locationName:'Сильва · Вне времени',
+    x:322,y:1440,starX:432,starY:52,
+    task:{type:'silva'},
+    reward:{
+      title:'Вечер на троих',
+      note:'Никита обещал посмотреть с Аней старый фильм. Сильва заняла диван.',
+      badge:'★ Сильва — свидетель',
+    },
+  },
+
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [15, 322, 1440, 432, 52],
     [16, 136, 1520, 104, 72],
     [17, 348, 1624, 176, 68],
     [18, 152, 1712, 252, 76],

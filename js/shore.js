@@ -100,12 +100,12 @@ export function valley(ctx,t,missing=false) {
     const y=1025+i*41;
     for (const x of [18+(i*29)%40,465-(i*17)%32]) {
       if ((x>410 && y>1220 && y<1320) || (x<100 && ((y>1390 && y<1510) || (y>1750 && y<1840))) ||
-          (x>400 && ((y>1510 && y<1600) || (y>1880 && y<2000)))) continue;
+          (x>400 && ((y>1360 && y<1445) || (y>1510 && y<1600) || (y>1880 && y<2000)))) continue;
       if (!missing && i%5===1) drawFestiveTree(ctx,x,y,t);
       else drawPineTree(ctx,x,y,1+(i%3)*.25);
     }
   }
-  for(const [x,y] of [[78,1298],[398,1416],[82,1620],[394,1740],[98,1960]])
+  for(const [x,y] of [[78,1298],[82,1620],[394,1740],[98,1960]])
     if(missing)drawPineTree(ctx,x,y,1.6);else drawGrandChristmasTree(ctx,x,y,t);
 
   // A pair of skaters circling the ice.

@@ -1,3 +1,6 @@
+import {openSilva,companion} from './silva.js?v=61';
+import {storefront,corgi} from './silvaArt.js?v=61';
+let inStore=false;
 import {lightsOut,caseNight} from './blackout.js?v=60';
 import {investigation,verdicts} from './case14.js?v=58';
 import {detective,cap} from './caseArt.js?v=58';
@@ -7,7 +10,7 @@ import {isNight,twilight} from './night.js?v=57';
 import { createCare } from './care.js?v=60';
 import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
-import { skyline, shore, valley } from './shore.js?v=58';
+import { skyline, shore, valley } from './shore.js?v=61';
 import {
   ADVENT_CONFIG,
   ADVENT_DAYS,
@@ -16,7 +19,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=58';
+} from './days.js?v=61';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -425,10 +428,11 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inBureau && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
+const silva=companion(state,player,lion,care,saveState,sound);
 const pet=createLion({state,player,lion,care,sound,save:saveState,available:canVisit,keys});
 drawPaperLionSprite(document.querySelector('#lion-pocket canvas').getContext('2d'),8,12,0);
 let nearStop=null;
@@ -605,6 +609,20 @@ function renderAlbum() {
         card.querySelector('.album-card-top').after(enter);
       }
     }
+    if(d.day===15 && unlocked){
+      if(done){
+        const info=document.createElement('p'), f=state.silva15;
+        info.textContent=(f?.movie?'Фильм на вечер — «'+f.movie+'». ':'')+'Угадано '+(f?.points||0)+' из 9 · Мяч принесён '+(f?.catches||0)+' раз';
+        card.append(info);
+      }
+      if(!indoors()&&!fenceHop){
+        const enter=document.createElement('button');
+        enter.className='btn-primary';enter.id='open-silva';
+        enter.textContent=done?'Вечер с Сильвой':state.silva15?'Продолжить с Сильвой':'Найти Аню';
+        enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+        card.querySelector('.album-card-top').after(enter);
+      }
+    }
     albumGrid.appendChild(card);
   }
   updateHUD();
@@ -693,6 +711,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='silva'){
+    care.stories.suspend();inStore=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const key in keys)keys[key]=false;
+    openSilva({state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inStore=false;}});
+    return;
+  }
   if(dayObj.task?.type==='investigation'){
     if(state.case14?.stage!=='done') beginOutage();
     else {
@@ -2076,6 +2101,8 @@ function renderWorld(still=false) {
 
   if (camY + VIEW_H >= 960) {
     valley(ctx,still?395:tick,missing);
+    storefront(ctx,399,1426);
+    if(!state.silva15?.walking)corgi(ctx,356,1432,tick,-1,"sit",.75);
     shore(ctx, tick, WORLD_H, isDayCompleted(ADVENT_DAYS.length));
   }
   for (const step of footprints) {
@@ -2304,6 +2331,7 @@ function renderWorld(still=false) {
     { y: lion.y, draw: () => {pet.draw(ctx,tick,leap);if(state.case14?.hat||missing)cap(ctx,Math.round(lion.x),Math.round(lion.y-leap),state.case14.verdict===3);} },
     { y: player.y, draw: () => (state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
   ];
+  if(state.silva15?.walking)worldActors.push({y:silva.y,draw:()=>silva.draw(ctx)});
   worldActors.sort((a, b) => a.y - b.y);
   for (const act of worldActors) act.draw();
   if(!fenceHop) care.feeling(ctx,tick);
@@ -2823,7 +2851,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inBureau || inConcert || care.paused || pet.paused) {
+  if (inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -2842,6 +2870,7 @@ function loop() {
   }
   update();
   pet.tick(gameStarted && !indoors());
+  silva.update(canVisit()&&!pet.paused&&!care.paused);
   renderWorld();
   if(canVisit())care.border(ctx,VIEW_W,VIEW_H,tick);
   requestAnimationFrame(loop);
@@ -2849,7 +2878,8 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inBureau || inConcert || care.paused || pet.paused) return;
+  if (inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
     if(e.code==='KeyF' && pet.pending){e.preventDefault();pet.adventure();return;}
@@ -2974,16 +3004,18 @@ canvas.addEventListener('pointerdown', (e) => {
   if (gyScreen < 0 || gyScreen > VIEW_H) return;
   const gy = gyScreen + camY;
   if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
+  if(silva.click(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[400,1271,13],[94,1332,14],[396,WORLD_H-118,21]]
-    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:32) && Math.abs(gy-y)<(n===13?42:30));
+  const building = [[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
     return;
   }
 
+  if(!ADVENT_DAYS.some(d=>Math.hypot(gx-d.x,gy-d.y+10)<22) && silva.pet(gx,gy))return;
   // The lion can be tapped, but never block a nearby lantern.
   if(state.metLion && Math.hypot(gx-lion.x,gy-lion.y+5)<11 &&
      !ADVENT_DAYS.some(d=>Math.hypot(gx-d.x,gy-d.y+10)<18)){
@@ -3136,6 +3168,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.silva15;
   delete state.outage14;
   delete state.case14;
   care.reset();
