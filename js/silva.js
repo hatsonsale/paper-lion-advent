@@ -1,15 +1,31 @@
-import {corgi,street,trails,scents,storeRoom,pairArt,portrait} from './silvaArt.js?v=61';
-import {records} from './records.js?v=61';
+import {corgi,street,trails,scents,storeRoom,pairArt,portrait} from './silvaArt.js?v=62';
+import {records} from './records.js?v=62';
 
 const cinema=[
   [{name:'Амели',year:2001,art:'metro'}, {name:'Бразилия',year:1985,art:'pipes'}],
   [{name:'Артист',year:2011,art:'silent'}, {name:'Она',year:2013,art:'heart'}],
   [{name:'Вечное сияние чистого разума',year:2004,art:'ice'}, {name:'Гаттака',year:1997,art:'space'}],
+  [{name:'12 обезьян',year:1995,art:'clock'}, {name:'Пятый элемент',year:1997,art:'stones'}],
+  [{name:'Трудности перевода',year:2003,art:'tokyo'}, {name:'Любовное настроение',year:2000,art:'corridor'}],
+  [{name:'Новые времена',year:1936,art:'gears'}, {name:'Метрополис',year:1927,art:'towers'}],
+  [{name:'Труп невесты',year:2005,art:'wedding'}, {name:'Коралина в Стране Кошмаров',year:2009,art:'button'}],
+  [{name:'Драйв',year:2011,art:'highway'}, {name:'Выживут только любовники',year:2013,art:'nocturne'}],
 ];
-const vinyl=[[records[4],records[5]],[records[2],records[3]],[records[0],records[1]]];
+const vinyl=[[4,5],[2,3],[0,1],[9,8],[10,12],[15,13],[14,7],[11,6]].map(pair=>pair.map(i=>records[i]));
+const shelfSize={film:cinema.length,music:vinyl.length};
 const jokes={
-  film:['Никита · А «Бразилию» точно можно смотреть без знания португальского?','Никита · Так «Артист» младше меня? Я думал, он старше моего дедушки.','Бумажный лев · У Никиты избирательная память. Всё, что до двухтысячного, стирается само.'],
-  music:['Сильва успела обежать вокруг прилавка. Судя по всему, кругосветка удалась.','Никита · Обе звучат так, будто я еду по ночному городу. Хотя у меня даже нет прав на этот проигрыватель.','Бумажный лев · Записываю. Никита официально послушал старый фонк. Свидетелей двое.']
+  film:['Никита · А «Бразилию» точно можно смотреть без знания португальского?','Никита · Так «Артист» младше меня? Я думал, он старше моего дедушки.','Бумажный лев · У Никиты избирательная память. Всё, что до двухтысячного, стирается само.',
+    'Лев · У нас есть пять элементов и двенадцать обезьян. Кто будет всё это убирать?',
+    'Никита · Кажется, я согласен на вечер кино. Только давай тоже закажем лапшу.',
+    'Аня · Проверка связи. Никита, ты ещё с нами? Это всего лишь двадцатый век.',
+    'Сильва внимательно осмотрела все пуговицы на пальто Никиты.',
+    'Лев · Одни ездят по ночам, другие вообще не выходят днём. По мне, так обе компании странные.'],
+  music:['Сильва успела обежать вокруг прилавка. Судя по всему, кругосветка удалась.','Никита · Обе звучат так, будто я еду по ночному городу. Хотя у меня даже нет прав на этот проигрыватель.','Бумажный лев · Записываю. Никита официально послушал старый фонк. Свидетелей двое.',
+    'Аня · Если ты называешь это музыкой для работы, почему уже три минуты сидишь с закрытыми глазами?',
+    'Никита · Так вот откуда этот бас! А я думал, его сочинили на стадионе.',
+    'Сильва одобряет песню про тишину. Особенно после соседского ремонта.',
+    'Лев · Под этот фонк Сильва прошла весь путь до магазина за девять секунд.',
+    'Аня · Пластинка кончилась. А кое-кто всё ещё кивает головой.']
 };
 const tests=[
  ['Нашлась плёнка 1962 года. Никита уже тянется выключить проектор.','Слишком старое','Ладно, посмотрю',0,'Никита · Шестьдесят второй? Я на всякий случай проверю, нет ли ремейка.'],
@@ -18,6 +34,10 @@ const tests=[
 ];
 
 
+export const total=cinema.length+vinyl.length+tests.length;
+export function scoreOf(f){
+  return f.points+' из '+(f.film===3&&f.music===3&&f.guess===3?9:total);
+}
 export function openSilva({state,save,sound,finish,leave}){
   const file=state.silva15??={stage:'intro',index:0,film:0,music:0,guess:0,points:0,treats:0};
   const dlg=document.createElement('dialog');dlg.id='silva';dlg.setAttribute('aria-label','Сильва · Вне времени');
@@ -121,19 +141,21 @@ export function openSilva({state,save,sound,finish,leave}){
       ['Никита','Добро пожаловать во «Вне времени». Предупреждаю, всё, что вышло до 2015 года, я смотреть не буду.'],
       ['Аня','Господи, Никита. Давай проверим, сможешь ли ты вообще отличить старое от нового.']],()=>stage('shop'));
   }
+  const both=()=>file.film===cinema.length&&file.music===vinyl.length;
+  const counts=()=>`Кино ${file.film}/${cinema.length} · Музыка ${file.music}/${vinyl.length}`;
   function floor(){
     show('shop','Вне времени','ВИДЕОКАССЕТЫ  /  ВИНИЛ');
     shop.moving=false;near=-1;
-    say('Кино '+file.film+'/3 · Музыка '+file.music+'/3',file.film+file.music===6?'Подойди к Никите за кассой. Сильва уже приготовилась его судить.':'Теперь ты Аня. Подойди к телевизору слева или проигрывателю справа. Нажми на предмет или используй стрелки и пробел.');
+    say(counts(),both()?'Подойди к Никите за кассой. Сильва уже приготовилась его судить.':'Теперь ты Аня. Подойди к телевизору слева или проигрывателю справа. Нажми на предмет или используй стрелки и пробел.');
   }
   function approach(i){
     if(i===2){
-      if(file.film+file.music===6)stage(file.guess===3?'done':'guess');
-      else say('Никита','Сначала проверь обе полки. У телевизора '+file.film+' из 3, у проигрывателя '+file.music+' из 3.');
+      if(both())stage(file.guess===3?'done':'guess');
+      else say('Никита','Сначала проверь обе полки. У телевизора '+file.film+' из '+cinema.length+', у проигрывателя '+file.music+' из '+vinyl.length+'.');
     }else{
       const type=shelves[i][2];
-      if(file[type]<3)quiz(type);
-      else say('Сильва','Здесь всё проверено. '+(file.film+file.music===6?'Теперь к Никите!':'Осталась другая полка.'));
+      if(file[type]<shelfSize[type])quiz(type);
+      else say('Сильва','Здесь всё проверено. '+(both()?'Теперь к Никите!':'Осталась другая полка.'));
     }
   }
   function room(dt){
@@ -143,7 +165,7 @@ export function openSilva({state,save,sound,finish,leave}){
     const i=shelves.findIndex(([x,y])=>Math.hypot(x-shop.x,y-shop.y)<28);
     if(i!==near){near=i;if(i>=0)say(['Кино','Музыка','Касса'][i],'Пробел или касание, чтобы начать.');else floorMessage();}
   }
-  function floorMessage(){say('Кино '+file.film+'/3 · Музыка '+file.music+'/3','Слева телевизор, справа проигрыватель. В центре касса.');}
+  function floorMessage(){say(counts(),'Слева телевизор, справа проигрыватель. В центре касса.');}
   function listen(i,b){
     if(playing===i && player){
       if(player.paused){player.play().catch(()=>silence());b.textContent='Ⅱ Пауза';}
@@ -165,7 +187,7 @@ export function openSilva({state,save,sound,finish,leave}){
   function quiz(type){
     const music=type==='music',n=file[type];
     round=(music?vinyl:cinema)[n];
-    show(type,music?'Что вышло раньше?':'Какой фильм старше?',(music?'СТОРОНА Б  /  ВИНИЛ':'СТОРОНА А  /  ВИДЕО')+'   '+(n+1)+' ИЗ 3');
+    show(type,music?'Что вышло раньше?':'Какой фильм старше?',(music?'СТОРОНА Б  /  ВИНИЛ':'СТОРОНА А  /  ВИДЕО')+'   '+(n+1)+' ИЗ '+shelfSize[type]);
     say('Сильва на посту',music?'Послушай обе пластинки и выбери более ранний релиз.':'Выбери более ранний фильм. На экранах подсказки, которые нарисовал Лев.');
     round.forEach((item,i)=>{
       const box=document.createElement('div');choices.append(box);
@@ -181,7 +203,7 @@ export function openSilva({state,save,sound,finish,leave}){
         file[type]++;save();
         choices.replaceChildren();sub.replaceChildren();
         say((correct?'Верно! ':'Старше другая. ')+round.map(r=>r.name+' — '+r.year).join('  /  '),jokes[type][n]);
-        btn(n<2?'Следующая пара':'Вернуться в зал',()=>n<2?quiz(type):floor());
+        btn(file[type]<shelfSize[type]?'Следующая пара':'Вернуться в зал',()=>file[type]<shelfSize[type]?quiz(type):floor());
       },box);
     });
     btn('Отойти от полки',floor,sub);
@@ -201,7 +223,7 @@ export function openSilva({state,save,sound,finish,leave}){
   }
   function promise(){
     show('promise','Один старый фильм','НИКИТА  /  ОБЕЩАНИЕ');
-    say('Угадано '+file.points+' из 9','Ань, выбирай любой старый фильм. Я обязуюсь посмотреть его вместе с тобой. И даже не буду спрашивать, есть ли ремейк.');
+    say('Угадано '+scoreOf(file),'Ань, выбирай любой старый фильм. Я обязуюсь посмотреть его вместе с тобой. И даже не буду спрашивать, есть ли ремейк.');
     const input=document.createElement('input');input.placeholder='Напиши название фильма';input.setAttribute('aria-label','Фильм для двоих');input.maxLength=100;input.value=file.movie||'';
     choices.append(input);
     function commit(){
@@ -212,9 +234,10 @@ export function openSilva({state,save,sound,finish,leave}){
     input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();confirm.click();}};
   }
   function done(){
-    show('done','Вечер на троих','★ 15 ДЕКАБРЯ  /  '+file.points+' ИЗ 9');
+    show('done','Вечер на троих','★ 15 ДЕКАБРЯ  /  '+scoreOf(file));
     say('Аня, Никита и Сильва',file.movie?'Смотрим «'+file.movie+'». Никита обещал. Сильва — свидетель. На диване свободно полтора места.':'Сильва теперь гуляет с тобой. Название фильма можно вписать в любой момент.');
     btn('На прогулку',exit);btn(file.movie?'Изменить фильм':'Выбрать фильм',promise);
+    if(!both())btn('Только новые пары',()=>stage('shop'));
     btn('Повторить квиз',()=>{file.film=0;file.music=0;file.guess=0;file.points=0;stage('shop');},sub);
     btn('Снова искать Аню',()=>{file.index=0;file.treats=0;dog.x=44;dog.y=142;dog.paws=[];sniff=0;foodSeen=false;stage('trail');},sub);
   }
@@ -251,8 +274,8 @@ export function openSilva({state,save,sound,finish,leave}){
     c.imageSmoothingEnabled=false;
     if(view==='trail')street(c,reduced?0:t,dog);
     else if(view==='film'||view==='music')pairArt(c,t,round,view==='music',playing);
-    else if(view==='shop')storeRoom(c,t,{...shop,film:file.film,music:file.music});
-    else portrait(c,reduced?0:t,['meet','done'].includes(view),file.points);
+    else if(view==='shop')storeRoom(c,t,{...shop,film:file.film,music:file.music,filmCount:cinema.length,musicCount:vinyl.length});
+    else portrait(c,reduced?0:t,['meet','done'].includes(view),scoreOf(file));
     raf=requestAnimationFrame(draw);
   }
   function exit(){
@@ -327,7 +350,7 @@ export function companion(state,anya,lion,care,save,sound){
     if(affection){c.font='bold 10px sans-serif';c.fillStyle='#cd2453';c.textAlign='center';c.fillText('♥',x,y-19);}
     if(ball){
       const q=Math.min(1,ball.t/.48);
-      const bx=ball.back?x+9*dir:ball.sx+(ball.x-ball.sx)*q;
+      const bx=ball.back?x+14*dir:ball.sx+(ball.x-ball.sx)*q;
       const by=ball.back?y-6:ball.sy+(ball.y-ball.sy)*q-130*q*(1-q);
       c.fillStyle='#b42345';c.fillRect(Math.round(bx)-3,Math.round(by)-3,7,7);
       c.fillStyle='#fff7c1';c.fillRect(Math.round(bx)-2,Math.round(by)-2,3,2);

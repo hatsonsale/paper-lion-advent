@@ -1,5 +1,5 @@
-import {openSilva,companion} from './silva.js?v=61';
-import {storefront,corgi} from './silvaArt.js?v=61';
+import {openSilva,companion,scoreOf} from './silva.js?v=62';
+import {storefront,corgi} from './silvaArt.js?v=62';
 let inStore=false;
 import {lightsOut,caseNight} from './blackout.js?v=60';
 import {investigation,verdicts} from './case14.js?v=58';
@@ -612,7 +612,7 @@ function renderAlbum() {
     if(d.day===15 && unlocked){
       if(done){
         const info=document.createElement('p'), f=state.silva15;
-        info.textContent=(f?.movie?'Фильм на вечер — «'+f.movie+'». ':'')+'Угадано '+(f?.points||0)+' из 9 · Мяч принесён '+(f?.catches||0)+' раз';
+        info.textContent=(f?.movie?'Фильм на вечер — «'+f.movie+'». ':'')+'Угадано '+(f?scoreOf(f):'—')+' · Мяч принесён '+(f?.catches||0)+' раз';
         card.append(info);
       }
       if(!indoors()&&!fenceHop){
