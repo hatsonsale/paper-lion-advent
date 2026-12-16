@@ -1,3 +1,6 @@
+import {travelUral} from './ural.js?v=64';
+import {station as uralStation,mistress,lizard} from './uralArt.js?v=64';
+let inUral=false;
 import {openSilva,companion,scoreOf} from './silva.js?v=63';
 import {storefront,corgi} from './silvaArt.js?v=62';
 let inStore=false;
@@ -7,7 +10,7 @@ import {detective,cap} from './caseArt.js?v=58';
 let inBureau=false;
 import {createLion} from './lion.js?v=56';
 import {isNight,twilight} from './night.js?v=57';
-import { createCare } from './care.js?v=60';
+import { createCare } from './care.js?v=64';
 import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
 import { skyline, shore, valley } from './shore.js?v=61';
@@ -19,7 +22,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=61';
+} from './days.js?v=64';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -428,7 +431,7 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
@@ -623,6 +626,13 @@ function renderAlbum() {
         card.querySelector('.album-card-top').after(enter);
       }
     }
+    if(d.day===16 && unlocked && !indoors() && !fenceHop){
+      const enter=document.createElement('button');
+      enter.id='open-ural';enter.className='btn-primary';
+      enter.textContent=done?'Паспорт и поездка':state.ural16?'Продолжить поездку':'Поезд в Екатеринбург';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
+    }
     albumGrid.appendChild(card);
   }
   updateHUD();
@@ -711,6 +721,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='ural'){
+    care.stories.suspend();inUral=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    travelUral({state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inUral=false;}});
+    return;
+  }
   if(dayObj.task?.type==='silva'){
     care.stories.suspend();inStore=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
@@ -2245,6 +2262,7 @@ function renderWorld(still=false) {
   drawSnowballKids(ctx, 392, 848, tick + 19);
   drawSledder(ctx, 348, 464, tick);
 
+  uralStation(ctx,77,1543,tick/60);
   if(!still && nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
   if(missing && !still){
     ctx.fillStyle='rgba(16,28,49,.33)';ctx.fillRect(0,camY,480,VIEW_H);
@@ -2327,9 +2345,11 @@ function renderWorld(still=false) {
     Math.round(Math.sin(tick*1.7)*(care.frozen?2:1)) : 0;
   const skip=care.happy && player.walkFrame ? Math.max(0,Math.sin(tick/5)*3) : 0;
   const leap=care.radiant?Math.abs(Math.sin(tick*.14))*8:0;
+  const emerald=state.ural16?.unlocked && state.ural16.wear && !missing && !nightMode;
+  if(emerald)lizard(ctx,player.x+12*player.dir,player.y+6,tick/60);
   const worldActors = [
     { y: lion.y, draw: () => {pet.draw(ctx,tick,leap);if(state.case14?.hat||missing)cap(ctx,Math.round(lion.x),Math.round(lion.y-leap),state.case14.verdict===3);} },
-    { y: player.y, draw: () => (state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
+    { y: player.y, draw: () => (emerald?mistress:state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
   ];
   if(state.silva15?.walking)worldActors.push({y:silva.y,draw:()=>silva.draw(ctx)});
   worldActors.sort((a, b) => a.y - b.y);
@@ -2851,7 +2871,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -2878,7 +2898,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if (inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
@@ -3007,8 +3027,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if(silva.click(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
-    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15?44:32) && Math.abs(gy-y)<(n===13?42:30));
+  const building = [[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
@@ -3168,6 +3188,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.ural16;
   delete state.silva15;
   delete state.outage14;
   delete state.case14;

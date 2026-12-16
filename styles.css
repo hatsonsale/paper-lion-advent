@@ -3323,3 +3323,44 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #silva .listen {position:relative;overflow:hidden;}
 #silva .listen[data-playing=true] {border-color:#8ce4d0;color:#8ce4d0;}
 #silva .listen::after {content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--elapsed,0%);background:#8ce4d0;}
+
+/* Ночной экспресс · Урал */
+#ural {padding:0;margin:auto;max-height:97dvh;width:min(96vw,920px,119dvh);
+  color:#fff1d2;background:#112b2c;border:1px solid #9a845a;border-radius:15px;
+  box-shadow:0 20px 70px #08080be0;overflow:auto;}
+#ural::backdrop {background:#061319ce;backdrop-filter:blur(5px);}
+#ural header {padding:14px 18px;display:flex;align-items:center;gap:8px;}
+#ural header div {margin-right:auto;}
+#ural small,#ural strong {font:600 13px/1.45 ui-monospace,monospace;letter-spacing:.04em;color:#93e5c4;}
+#ural h2 {font:700 29px/1.15 Georgia,serif;color:#ffdfaa;}
+#ural button {background:#1b4240;border:1px solid #537672;color:#fff4d2;cursor:pointer;border-radius:8px;padding:9px 13px;min-height:42px;font:600 14px/1.35 system-ui;}
+#ural button:hover,#ural button:focus-visible {border-color:#f6cb83;}
+#ural canvas {display:block;width:100%;image-rendering:pixelated;outline:none;touch-action:manipulation;}
+#ural:is([data-stage="city"],[data-stage="factory"],[data-stage="cave"]) canvas {cursor:crosshair;}
+#ural section {padding:14px 20px 16px;}
+#ural p {font:16px/1.46 system-ui;min-height:3em;margin:4px 0 10px;text-wrap:pretty;}
+#ural .acts,#ural nav {display:flex;gap:8px;flex-wrap:wrap;}
+#ural .acts>* {flex:auto;}
+#ural .acts button:only-child,#ural .ringing {color:#261a24;background:#ffd18b;border:1px solid #f6d79e;}
+#ural nav:not(:empty) {margin-top:8px;justify-content:center;}
+#ural nav button {background:none;border:none;color:#b9d8d1;min-height:32px;padding:5px 10px;}
+#ural[data-stage="book"] p {font:19px/1.55 Georgia,serif;}
+#ural[data-stage="book"] {background:#30202d;}
+@media(max-width:680px){
+  #ural {width:98vw;}
+  #ural header,#ural section {padding:12px;}
+  #ural header button {white-space:nowrap;}
+  #ural h2 {font-size:20px;}
+  #ural small {font-size:10px;}
+  #ural button {padding:7px 9px;font-size:13px;}
+  #ural p {font-size:15px;}
+}
+@media (orientation:landscape) and (max-height:520px) {
+  #ural {width:97vw;}
+  #ural article {display:grid;grid-template-columns:58% 42%;align-items:center;}
+  #ural header {grid-column:1/-1;padding:6px 12px;}
+  #ural h2 {font-size:18px;}
+  #ural section {padding:8px;max-height:72dvh;overflow:auto;}
+  #ural p {font-size:14px;}
+  #ural button {font-size:12px;padding:6px;}
+}

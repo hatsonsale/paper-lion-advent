@@ -238,7 +238,8 @@ export function createCare({state,player,sound,save,walk,available}){
       if(!distance)return;
       if(boost){boost=Math.max(0,boost-frameMs);updateBoost();}
       const prev=v.map(Math.round);
-      adjust([-.011,-.008,y<690?-.016:-.009,-.005].map(n=>n*distance));
+      const cold=(y<690 ? -.016 : -.009)*(state.ural16?.unlocked ? .5 : 1);
+      adjust([-.011,-.008,cold,-.005].map(n=>n*distance));
       if(prev.some((n,i)=>n>=35 && Math.round(v[i])<35))noticed=185;
     },
     find(x,y){return stops.find(s=>Math.abs(x-s.x)<(s.h>40?30:23)&&y>=s.y-s.h-19&&y<=s.y+9);},
