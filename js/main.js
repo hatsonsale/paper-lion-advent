@@ -1,3 +1,7 @@
+import {postcards,drawPostcards,openPostcard} from './postcards.js?v=65';
+import {stroll,attachCamera} from './detour.js?v=65';
+import {marker,hiVis,helmet,endings} from './detourArt.js?v=65';
+let onDetour=false;
 import {travelUral} from './ural.js?v=64';
 import {station as uralStation,mistress,lizard} from './uralArt.js?v=64';
 let inUral=false;
@@ -22,7 +26,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=64';
+} from './days.js?v=65';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -118,6 +122,7 @@ import {
   drawSnowTelescope,
 } from './sprites.js?v=57';
 
+const discoveriesOnMap=[...MAP_EASTER_EGGS,...postcards];
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
 const isDevUrl = urlParams.get('dev') === '1';
@@ -431,10 +436,11 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inUral && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
+const camera17=attachCamera(canvas,state,saveState,canVisit);
 const silva=companion(state,player,lion,care,saveState,sound);
 const pet=createLion({state,player,lion,care,sound,save:saveState,available:canVisit,keys});
 drawPaperLionSprite(document.querySelector('#lion-pocket canvas').getContext('2d'),8,12,0);
@@ -517,7 +523,7 @@ function renderAlbum() {
   care.stories.album();
   pet.sync();
   document.getElementById('walk-stats').textContent =
-    `Находки ${state.discoveries.length} / ${MAP_EASTER_EGGS.length} · Монеты ${state.coins.length} / ${wealthCoins.length} · Зимние забавы ${+!!state.builtSnowman + +!!state.madeAngel} / 2`;
+    `Находки ${state.discoveries.length} / ${discoveriesOnMap.length} · Монеты ${state.coins.length} / ${wealthCoins.length} · Зимние забавы ${+!!state.builtSnowman + +!!state.madeAngel} / 2`;
   albumGrid.innerHTML = '';
   for (const d of ADVENT_DAYS) {
     const done = isDayCompleted(d.day);
@@ -633,6 +639,20 @@ function renderAlbum() {
       enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
       card.querySelector('.album-card-top').after(enter);
     }
+    if(d.day===17 && unlocked && !indoors() && !fenceHop){
+      const f=state.walk17;
+      const enter=document.createElement('button');
+      enter.id='open-detour';enter.className='btn-primary';
+      enter.textContent=f?.game.stage==='report'?'Итоги и маршруты':f?'Продолжить прогулку':'Выбрать маршрут';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
+      if(f?.unlocked){
+        card.querySelector('p').textContent='Последний финал · '+endings[f.last.ending]+' · Открыто маршрутов '+f.seen.length+' из 12';
+        const photos=document.createElement('button');photos.className='hud-btn';
+        photos.textContent='Фотоальбом · '+(f.collection.length+f.roll.length);
+        photos.onclick=camera17.gallery;card.append(photos);
+      }
+    }
     albumGrid.appendChild(card);
   }
   updateHUD();
@@ -721,6 +741,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='detour'){
+    care.stories.suspend();onDetour=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    stroll({state,sound,save:saveState,finish:()=>completeDay(dayObj),leave:()=>{onDetour=false;}});
+    return;
+  }
   if(dayObj.task?.type==='ural'){
     care.stories.suspend();inUral=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
@@ -895,6 +922,11 @@ function openEasterEgg(egg) {
         }
       : null
   );
+  if(egg.art)activeMiniGameCleanup=openPostcard(dialogueInteractiveEl,egg,text=>{
+    stopTypewriter();
+    dialogueTextEl.textContent=text;
+    sound.playChime();
+  });
 }
 
 function startLionWelcome() {
@@ -2246,7 +2278,8 @@ function renderWorld(still=false) {
   drawCoffeeBookBench(ctx, 244, 1274, tick);
   if(!missing)drawFestiveArch(ctx, 252, 1326, tick);
   drawSnowTelescope(ctx, 256, 1936);
-  if(!still)for (const egg of MAP_EASTER_EGGS) {
+  drawPostcards(ctx,tick/60);
+  if(!still)for (const egg of discoveriesOnMap) {
     if (state.discoveries.includes(egg.id)) continue;
     const y = markerY(egg);
     ctx.fillStyle = '#47628b';
@@ -2263,6 +2296,7 @@ function renderWorld(still=false) {
   drawSledder(ctx, 348, 464, tick);
 
   uralStation(ctx,77,1543,tick/60);
+  marker(ctx,411,1647);
   if(!still && nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
   if(missing && !still){
     ctx.fillStyle='rgba(16,28,49,.33)';ctx.fillRect(0,camY,480,VIEW_H);
@@ -2347,9 +2381,10 @@ function renderWorld(still=false) {
   const leap=care.radiant?Math.abs(Math.sin(tick*.14))*8:0;
   const emerald=state.ural16?.unlocked && state.ural16.wear && !missing && !nightMode;
   if(emerald)lizard(ctx,player.x+12*player.dir,player.y+6,tick/60);
+  const vest=state.walk17?.vest&&!nightMode&&!missing;
   const worldActors = [
-    { y: lion.y, draw: () => {pet.draw(ctx,tick,leap);if(state.case14?.hat||missing)cap(ctx,Math.round(lion.x),Math.round(lion.y-leap),state.case14.verdict===3);} },
-    { y: player.y, draw: () => (emerald?mistress:state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
+    { y: lion.y, draw: () => {pet.draw(ctx,tick,leap);if(vest)helmet(ctx,lion.x,lion.y-leap);else if(state.case14?.hat||missing)cap(ctx,Math.round(lion.x),Math.round(lion.y-leap),state.case14.verdict===3);} },
+    { y: player.y, draw: () => (vest?hiVis:emerald?mistress:state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir) },
   ];
   if(state.silva15?.walking)worldActors.push({y:silva.y,draw:()=>silva.draw(ctx)});
   worldActors.sort((a, b) => a.y - b.y);
@@ -2818,7 +2853,7 @@ function update() {
 
   nearStop=care.near();
   nearEasterEgg = null;
-  for (const egg of MAP_EASTER_EGGS) {
+  for (const egg of discoveriesOnMap) {
     if (Math.hypot(player.x - egg.x, player.y - egg.y) < egg.radius + 14) {
       nearEasterEgg = egg;
       break;
@@ -2871,7 +2906,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (onDetour || camera17.paused || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -2890,6 +2925,7 @@ function loop() {
   }
   update();
   pet.tick(gameStarted && !indoors());
+  camera17.update();
   silva.update(canVisit()&&!pet.paused&&!care.paused);
   renderWorld();
   if(canVisit())care.border(ctx,VIEW_W,VIEW_H,tick);
@@ -2898,7 +2934,10 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if (onDetour || camera17.paused || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if(!e.repeat&&e.code==='KeyP'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&state.walk17?.unlocked&&canVisit()){
+    e.preventDefault();camera17.snap();return;
+  }
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
@@ -3027,7 +3066,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if(silva.click(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
+  const building = [[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
     .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
@@ -3050,7 +3089,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 
   // 1.5. Click on any drifting shaped cloud in the clear valley -> Anya comments on what it looks like!
-  if (camY + VIEW_H * 0.5 > 650) {
+  if (camY + VIEW_H * 0.5 > 650 && !postcards.some(s=>Math.hypot(gx-s.x,gy-s.y+15)<s.radius)) {
     for (const c of shapedClouds) {
       if (Math.hypot(gx - c.x, gy - c.y) < 28) {
         sound.playChime();
@@ -3103,8 +3142,8 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 
   // 3. Click on a background Easter egg (Pigeon in puddle, Husky Panelka)
-  for (const egg of MAP_EASTER_EGGS) {
-    const hitY = egg.id === 'panelka' ? egg.y - 24 : egg.y;
+  for (const egg of discoveriesOnMap) {
+    const hitY = egg.art ? egg.y-15 : egg.id === 'panelka' ? egg.y - 24 : egg.y;
     if (Math.hypot(gx - egg.x, gy - hitY) < egg.radius ||
         !state.discoveries.includes(egg.id) && Math.hypot(gx - egg.x, gy - markerY(egg)) < 10) {
       if (Math.hypot(player.x - egg.x, player.y - egg.y) < egg.radius + 20) {
@@ -3188,6 +3227,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.walk17;
   delete state.ural16;
   delete state.silva15;
   delete state.outage14;

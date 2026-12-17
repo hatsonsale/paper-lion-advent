@@ -3364,3 +3364,72 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #ural p {font-size:14px;}
   #ural button {font-size:12px;padding:6px;}
 }
+
+/* Городская прогулка и фотоальбом */
+#detour, #city-roll {
+  color:#f8f3e7;background:#141e30;margin:auto;padding:0;
+  width:min(97vw,900px,108dvh);max-height:97dvh;overflow:auto;
+  border:1px solid #536478;border-radius:16px;box-shadow:0 20px 70px #08080be0;
+}
+#detour::backdrop,#city-roll::backdrop {background:#080e1ad4;backdrop-filter:blur(4px);}
+#detour article {position:relative;}
+#detour header,#detour .directions,#detour section {padding:12px 18px;}
+#detour header,#detour nav,#detour .options,#city-roll nav {display:flex;align-items:center;gap:8px;}
+#detour header div {margin-right:auto;}
+#detour h2,#city-roll h2 {font:700 26px/1.2 Georgia,serif;color:#ffdfaa;}
+#detour strong,#detour small {font:600 13px/1.4 ui-monospace,monospace;color:#85e6d3;}
+#detour button,#city-roll button,#city-photo {
+  background:#263749;color:#f8f2e7;border:1px solid #566778;cursor:pointer;border-radius:8px;
+  min-height:40px;padding:8px 13px;font:600 14px/1.28 system-ui;
+}
+#detour button:hover,#city-roll button:hover,#city-photo:hover {border-color:#ffca76;}
+#detour .directions:not([hidden]) {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;color:#84efd4;background:#0e1626;font-size:14px;}
+#detour .directions span+span {color:#ffd69a;}
+#detour i {grid-column:1/-1;background:#5a3d45;height:4px;}
+#detour em {display:block;height:100%;background:#ffbb70;}
+#detour .viewport {position:relative;}
+#detour canvas {display:block;width:100%;image-rendering:pixelated;outline:none;cursor:crosshair;touch-action:manipulation;}
+#detour .viewfinder {position:absolute;inset:5%;pointer-events:none;border:2px solid #fff9;box-shadow:0 0 0 3px #15233877;}
+#detour .viewfinder:after {content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px dashed white;box-shadow:0 0 4px #121828;width:27%;aspect-ratio:1;border-radius:50%;}
+#detour [hidden] {display:none!important;}
+#detour p,#city-roll p {font:15px/1.48 system-ui;margin:4px 0 10px;text-wrap:pretty;}
+#detour .options,#detour nav {flex-wrap:wrap;}
+#detour .options>* {flex:auto;}
+#detour .shutter,#detour section button:only-child,#detour .options button:first-child {color:#171e2b;background:#ffcd86;}
+#detour nav:not(:empty) {margin-top:7px;justify-content:center;}
+#detour nav button {color:#dde7f3;border:0;background:#1a293a;font-size:13px;min-height:32px;}
+#detour aside {position:absolute;inset:0;background:#111a2b;display:flex;flex-direction:column;gap:10px;padding:16px;z-index:2;}
+#detour aside div {overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;}
+#detour figure {margin:0;padding:8px;background:#ffefcf;color:#212337;}
+#detour figcaption {padding:6px 2px;font:600 14px Georgia,serif;}
+#detour img,#city-roll img {width:100%;display:block;object-fit:contain;image-rendering:pixelated;}
+#detour dl {display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px 14px;font-size:13px;}
+#detour dd {color:#ffd69a;font-weight:600;}
+#city-photo {position:absolute;bottom:12px;left:14px;z-index:12;display:grid;place-items:center;}
+#city-photo[hidden] {display:none;}
+#city-roll {padding:14px;width:min(94vw,800px);}
+#city-roll img {max-height:65vh;margin:12px 0;}
+#city-roll nav {justify-content:center;}
+@keyframes shutter17 {from {filter:brightness(1.7);}to {filter:none;}}
+@media(prefers-reduced-motion:no-preference){#detour .exposed {animation:shutter17 .3s ease-out;}}
+@media(max-width:680px){
+  #detour {width:99vw;}
+  #detour header,#detour section,#detour .directions {padding:10px;}
+  #detour h2 {font-size:20px;}
+  #detour small {font-size:10px;}
+  #detour .directions:not([hidden]) {font-size:12px;}
+  #detour button {padding:8px 10px;font-size:13px;}
+  #detour .options,#detour nav {gap:5px;}
+  #detour dl {grid-template-columns:1fr auto;gap:3px;}
+  #city-photo {padding:7px;left:6px;bottom:58px;}
+}
+@media (orientation:landscape) and (max-height:530px) {
+  #detour {width:97vw;}
+  #detour article {display:grid;grid-template-columns:56% 44%;align-items:center;}
+  #detour header,#detour .directions {grid-column:1/-1;padding:5px 12px;}
+  #detour h2 {font-size:17px;}
+  #detour section {padding:8px;max-height:65dvh;overflow:auto;}
+  #detour p {font-size:13px;}
+  #detour button {font-size:12px;padding:6px;}
+}
+.quiet-art {display:block;width:min(100%,420px);height:auto;max-height:22dvh;object-fit:contain;image-rendering:pixelated;align-self:center;}

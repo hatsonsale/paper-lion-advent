@@ -759,9 +759,19 @@ export const ADVENT_DAYS = [
     },
   },
 
+  {
+    day:17, dateLabel:'17 декабря', locationName:'Мы точно туда идём?',
+    x:348,y:1624,starX:176,starY:68,
+    task:{type:'detour'},
+    reward:{
+      title:'Мы точно туда идём?',
+      note:'Аня знала дорогу. Никита знал короткую. У Сильвы теперь пять новых мест для прогулки.',
+      badge:'★ Доверяй, но проверяй Никиту',
+    },
+  },
+
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [17, 348, 1624, 176, 68],
     [18, 152, 1712, 252, 76],
     [19, 330, 1800, 316, 68],
     [20, 156, 1890, 386, 72],
