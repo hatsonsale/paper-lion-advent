@@ -1,6 +1,6 @@
-import {postcards,drawPostcards,openPostcard} from './postcards.js?v=65';
-import {stroll,attachCamera} from './detour.js?v=65';
-import {marker,hiVis,helmet,endings} from './detourArt.js?v=65';
+import {postcards,drawPostcards,openPostcard} from './postcards.js?v=66';
+import {stroll,archive17} from './detour.js?v=66';
+import {marker,hiVis,helmet} from './detourArt.js?v=66';
 let onDetour=false;
 import {travelUral} from './ural.js?v=64';
 import {station as uralStation,mistress,lizard} from './uralArt.js?v=64';
@@ -440,7 +440,6 @@ function canVisit(){
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
-const camera17=attachCamera(canvas,state,saveState,canVisit);
 const silva=companion(state,player,lion,care,saveState,sound);
 const pet=createLion({state,player,lion,care,sound,save:saveState,available:canVisit,keys});
 drawPaperLionSprite(document.querySelector('#lion-pocket canvas').getContext('2d'),8,12,0);
@@ -643,15 +642,13 @@ function renderAlbum() {
       const f=state.walk17;
       const enter=document.createElement('button');
       enter.id='open-detour';enter.className='btn-primary';
-      enter.textContent=f?.game.stage==='report'?'Итоги и маршруты':f?'Продолжить прогулку':'Выбрать маршрут';
+      enter.textContent=f?.chase?.done?'Итоги погони':f?.chase?.index?'Продолжить погоню':'Поймай Никиту';
       enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
       card.querySelector('.album-card-top').after(enter);
-      if(f?.unlocked){
-        card.querySelector('p').textContent='Последний финал · '+endings[f.last.ending]+' · Открыто маршрутов '+f.seen.length+' из 12';
-        const photos=document.createElement('button');photos.className='hud-btn';
-        photos.textContent='Фотоальбом · '+(f.collection.length+f.roll.length);
-        photos.onclick=camera17.gallery;card.append(photos);
+      if(f?.chase?.done){
+        card.querySelector('p').textContent='До парка дошли! Вовремя остановили Никиту на '+f.chase.results.filter(r=>r==='caught').length+' из 6 поворотов.';
       }
+      archive17(card,f);
     }
     albumGrid.appendChild(card);
   }
@@ -2906,7 +2903,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (onDetour || camera17.paused || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -2925,7 +2922,6 @@ function loop() {
   }
   update();
   pet.tick(gameStarted && !indoors());
-  camera17.update();
   silva.update(canVisit()&&!pet.paused&&!care.paused);
   renderWorld();
   if(canVisit())care.border(ctx,VIEW_W,VIEW_H,tick);
@@ -2934,10 +2930,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (onDetour || camera17.paused || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
-  if(!e.repeat&&e.code==='KeyP'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&state.walk17?.unlocked&&canVisit()){
-    e.preventDefault();camera17.snap();return;
-  }
+  if (onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}

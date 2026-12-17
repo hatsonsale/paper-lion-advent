@@ -1,432 +1,266 @@
-import {brush,street,group,sign,panorama,targets,parks,wrong,endings,stops,clamp,width,height} from './detourArt.js?v=65';
+import {renderMap,paintRun,forks,origin,finishLine,clamp} from './detourArt.js?v=66';
 
-const filters=['Как есть','Холод','Старая плёнка','Чёрно-белый'];
-const quotes=['Я здесь уже ходил. Тут можно срезать.','Вижу проход. Ну, по крайней мере, его начало.','Подожди, интересно просто, что там за гаражами.','А, я понял, где мы. Точно туда!','Ну мы плюс-минус в ту сторону идём.'];
-const comments=[
- 'Аня · Мы же шли смотреть на уточек.   Никита · Кран тоже подвижный.',
- 'Сильва проверила пропуск. У коллеги всё в порядке.',
- 'Аня · Мы уже третий раз у этой шиномонтажки.   Никита · Это другая.',
- 'Лев · Если не трогать до весны, можно подавать заявку на биеннале.',
- 'Никита · Зато посмотри, какой завод.   Аня · Я уже пять минут на него смотрю.'
-];
-const gps=['Маршрут перестроен.','Маршрут снова перестроен.','Пожалуйста, следуйте указаниям навигатора.','Аня, заберите у него телефон.','Я больше не знаю.'];
-const routes=[[1,-1,1,1,-1],[-1,1,1,-1,1],[1,1,-1,-1,1],[-1,-1,1,-1,-1]];
-const initial=()=>({stage:'choose',dest:0,turns:[],patience:100,distance:1200,steps:0,metres:0,cafes:0,pet:[],dead:[],confessed:false,photos:[],lead:false,offers:0});
-const meters=n=>n<1000?n+' м':(n/1000).toFixed(1).replace('.',',')+' км';
-
-function tint(c,n){
-  if(!n)return;
-  const image=c.getImageData(0,0,c.canvas.width,c.canvas.height),a=image.data;
-  for(let i=0;i<a.length;i+=4){
-    const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11;
-    if(n===1){a[i]*=.79;a[i+1]*=.97;a[i+2]=a[i+2]*1.09+13;}
-    if(n===2){a[i]=l*1.12+16;a[i+1]=l*.88+11;a[i+2]=l*.64+19;}
-    if(n===3)a[i]=a[i+1]=a[i+2]=l;
-  }
-  c.putImageData(image,0,0);
-}
-export function attachCamera(canvas,state,save,available){
-  const button=document.createElement('button');
-  button.id='city-photo';button.title='Снять город · P';button.setAttribute('aria-label',button.title);
-  button.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="13" r="4"/></svg>';
-  document.getElementById('game-stage').append(button);
-  const dlg=document.createElement('dialog');dlg.id='city-roll';dlg.setAttribute('aria-label','Плёнка прогулок');
-  dlg.innerHTML='<h2>Плёнка прогулок</h2><img alt="Кадр из игры"><p></p><nav></nav>';
-  document.body.append(dlg);
-  const img=dlg.querySelector('img'),label=dlg.querySelector('p'),nav=dlg.querySelector('nav');
-  let index=0,photos=[];
-  function b(name,fn){const el=document.createElement('button');el.textContent=name;el.onclick=fn;nav.append(el);}
-  function display(){
-    img.src=photos[index].src;label.textContent=(index+1)+' / '+photos.length+' · '+photos[index].label;
-  }
-  function browse(){
-    nav.replaceChildren();display();
-    b('←',()=>{index=(index+photos.length-1)%photos.length;display();});
-    b('→',()=>{index=(index+1)%photos.length;display();});
-    b('Закрыть',()=>dlg.close());
-  }
-  function gallery(){
-    const f=state.walk17;
-    photos=[...(f?.collection||[]),...(f?.roll||[])];
-    if(!photos.length)return;
-    index=0;browse();dlg.showModal();
-  }
-  function snap(){
-    const f=state.walk17;
-    if(!f?.unlocked||!available()||dlg.open)return;
-    const src=canvas.toDataURL('image/webp',.78);
-    const shot={src,label:'Зимний город · '+new Date().toLocaleDateString('ru-RU')};
-    img.src=src;label.textContent=f.roll.length>=6?'На плёнке шесть кадров. Сохранить вместо самого раннего?':'Оставить этот кадр в Альбоме?';
-    nav.replaceChildren();
-    b('Сохранить',()=>{f.roll=[...f.roll.slice(-5),shot];save();dlg.close();});
-    b('Плёнка',()=>{dlg.close();gallery();});b('Назад',()=>dlg.close());dlg.showModal();
-  }
-  button.onclick=snap;
-  dlg.onkeydown=e=>e.stopPropagation();
-  return {snap,gallery,get paused(){return dlg.open;},update(){button.hidden=!state.walk17?.unlocked||!available();}};
+// Existing photographs remain in their owner's browser. The chase never needs a camera.
+export function archive17(card,f){
+  const photos=[...new Set([...(f?.collection||[]),...(f?.game?.photos||[]),...(f?.roll||[])].filter(Boolean).map(p=>p.src))];
+  if(!photos.length)return;
+  const button=document.createElement('button');button.className='hud-btn';
+  button.textContent='Старые снимки · '+photos.length;card.append(button);
+  button.onclick=()=>{
+    const dlg=document.createElement('dialog');dlg.id='city-roll';dlg.setAttribute('aria-label','Снимки прогулки');
+    dlg.innerHTML='<img alt="Снимок прогулки"><p></p><nav><button>←</button><button>→</button><button>Закрыть</button></nav>';
+    let i=0;
+    function page(){
+      dlg.querySelector('img').src=photos[i];
+      dlg.querySelector('p').textContent=(i+1)+' / '+photos.length;
+    }
+    const [prev,next,exit]=dlg.querySelectorAll('button');
+    prev.onclick=()=>{i=(i+photos.length-1)%photos.length;page();};
+    next.onclick=()=>{i=(i+1)%photos.length;page();};
+    exit.onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();dlg.onkeydown=e=>e.stopPropagation();
+    document.body.append(dlg);page();dlg.showModal();
+  };
 }
 
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const actor=(x,y)=>({x,y,dir:1,frame:0});
+function approach(a,b,speed,dt,t){
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  const step=Math.min(speed*dt,len);
+  if(len>0){a.x+=step*dx/len;a.y+=step*dy/len;}
+  if(Math.abs(dx)>.01)a.dir=Math.sign(dx);
+  a.frame=step>0?Math.floor(t*11)%4:0;
+  return len<=step;
+}
+function fresh(){
+  return {index:0,results:[],done:false};
+}
 export function stroll({state,sound,save,finish,leave}){
-  const f=state.walk17??={game:initial(),roll:[],collection:[],seen:[],vest:false};
-  let g=f.game;
-  const dlg=document.createElement('dialog');dlg.id='detour';dlg.setAttribute('aria-label','Мы точно туда идём?');
-  dlg.innerHTML=`<article><header><div><small>17 ДЕКАБРЯ  /  МОСКВА</small><h2>Мы точно туда идём?</h2></div>
-    <button class="log">Плёнка</button><button class="exit" aria-label="На карту">✕</button></header>
-    <div class="directions"></div>
-    <div class="viewport"><canvas width="420" height="240" tabindex="0" aria-label="Карта прогулки"></canvas><div class="viewfinder" hidden></div></div>
-    <section><strong></strong><p aria-live="polite"></p><div class="options"></div><nav></nav></section>
-    <aside hidden><h3>Пять открыток из Москвы</h3><div></div><button>Назад</button></aside></article>`;
+  const f=state.walk17??={};
+  let run=f.chase??=fresh();
+  const dlg=document.createElement('dialog');
+  dlg.id='detour';dlg.setAttribute('aria-label','Мы точно туда идём?');
+  dlg.innerHTML=`<article>
+    <header><div><small>17 ДЕКАБРЯ · НЕСКУЧНЫЙ САД</small><h2>Мы точно туда идём?</h2></div>
+      <button class="pause">Пауза</button><button class="exit" aria-label="На карту">✕</button></header>
+    <div class="roadline"><b></b><span></span></div>
+    <div class="viewport"><canvas width="420" height="280" tabindex="0" aria-label="Иди за Никитой стрелками, WASD или касанием. Рядом с ним нажми пробел."></canvas></div>
+    <section><strong></strong><p aria-live="polite"></p><div class="controls"></div></section>
+  </article>`;
   document.body.append(dlg);
-  const el=q=>dlg.querySelector(q),canvas=el('canvas'),c=canvas.getContext('2d'),options=el('.options'),nav=el('nav'),info=el('.directions'),album=el('aside');
-  const scene=document.createElement('canvas');scene.width=width;scene.height=height;
-  const sc=scene.getContext('2d');
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const player={x:350,y:270,dir:1,frame:0},nik={x:350,y:235,dir:-1,frame:0},dog={x:377,y:275};
-  const held=new Set();
-  let view,goal,camX=140,camY=84,frame,time=0,last=performance.now(),nearest,focusX,focusY,zoom,filter=0,bump,cooldown=0;
-  let part=0;
-  const idx=()=>Math.min(4,g.turns.length);
-  const correct=()=>routes[g.dest][idx()];
-  const lost=()=>g.turns.filter(n=>!n).length;
-  const gate=side=>side===-1?58:642;
-  function ping(hz=588){if(sound.userWantsMusic)sound.playPianoNote(hz,.45,.065);}
-  function btn(label,fn,host=options){
-    const button=document.createElement('button');button.textContent=label;button.onclick=fn;host.append(button);return button;
+  const el=q=>dlg.querySelector(q),canvas=el('canvas'),c=canvas.getContext('2d'),map=renderMap();
+  const keys=new Set(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const velocity={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],
+    KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]};
+  let g,last=performance.now(),frame,t=0,cam=0,paused=false,timer=0,acc=0,heldPointer=null;
+  function ping(note){
+    if(sound.userWantsMusic)sound.playPianoNote(note,.45,.055);
   }
-  function clear(){options.replaceChildren();nav.replaceChildren();}
-  function say(name,line){el('strong').textContent=name;el('p').textContent=line;}
-  function stop(){held.clear();goal=null;player.frame=0;}
-  function show(id,title){
-    view=id;dlg.dataset.stage=id;el('h2').textContent=title;
-    stop();clear();canvas.focus({preventScroll:true});dlg.scrollTop=0;el('section').scrollTop=0;
-    el('.viewfinder').hidden=id!=='camera';info.hidden=!['walk','camera','junction'].includes(id);
-    el('.log').hidden=!g.photos.length;
+  function stop(){
+    keys.clear();g.goal=null;g.follow=false;heldPointer=null;
   }
-  function stats(){
-    const side=correct()===1?'→':'←';
-    info.innerHTML=`<span>${side} ${parks[g.dest]} · ${meters(g.distance)}</span><span>Терпение <b>${g.patience}%</b></span><i><em style="width:${g.patience}%"></em></i>`;
+  function mode(name){
+    g.mode=name;timer=0;dlg.dataset.stage=name;
   }
-  function patience(n){
-    g.patience=clamp(g.patience+n,0,100);stats();save();
+  function tell(who,line){
+    if(el('strong').textContent!==who)el('strong').textContent=who;
+    if(el('p').textContent!==line)el('p').textContent=line;
   }
-  function gallery(){
-    stop();const roll=el('aside div');roll.replaceChildren();
-    g.photos.forEach(({src,label})=>{
-      const figure=document.createElement('figure'),pic=document.createElement('img'),name=document.createElement('figcaption');
-      pic.src=src;pic.alt=label;name.textContent=label;figure.append(pic,name);roll.append(figure);
-    });
-    album.hidden=false;el('aside button').focus();
+  function button(label,fn,cls){
+    const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;el('.controls').append(b);return b;
   }
-  el('.log').onclick=gallery;
-  function back(){album.hidden=true;canvas.focus({preventScroll:true});}
-  el('aside button').onclick=back;
-  function choose(){
-    show('choose','Мы точно туда идём?');
-    say('Аня','У меня открыта карта. Давай сегодня просто дойдём до места, которое выбрали. Куда идём?');
-    parks.forEach((name,i)=>btn(name,()=>{g.dest=i;g.stage='intro';save();intro();}));
+  function status(){
+    const caught=run.results.filter(x=>x==='caught').length;
+    el('.roadline b').textContent=g.index<6?'Этап '+(g.index+1)+' / 6 · '+forks[g.index].name:'Нескучный сад';
+    el('.roadline span').textContent='Вовремя · '+caught+' / 6';
   }
-  function intro(){
-    show('intro',parks[g.dest]);
-    const lines=[
-      ['Аня','До входа 1,2 км. Идём по бирюзовым указателям.'],
-      ['Никита','Да я знаю короткую дорогу. Пошли за мной.'],
-      ['Бумажный лев','Я на всякий случай запомню, где мы сейчас. И захвачу фотоаппарат.'],
-      ['Аня','Пять перекрёстков. На каждом снимем по одной местной достопримечательности. А потом я покажу, где нужно было повернуть.']
-    ];
-    say(...lines[part]);btn(part===3?'Начать прогулку':'Дальше',()=>{if(++part===4){part=0;begin();}else intro();});
+  function initialize(){
+    const i=run.index;
+    const pos=i===0?origin:forks[i-1];
+    g={index:i,a:actor(pos.x-15,pos.y+17),n:actor(pos.x+12,pos.y-22),d:actor(pos.x+13,pos.y+22),bird:actor(pos.x-32,pos.y+20),steps:[],meter:0};
+    g.n.dir=-1;
+    cam=clamp(Math.round(g.n.y-139),0,map.height-280);
+    stop();mode('ready');status();
+    el('.pause').hidden=true;el('.controls').replaceChildren();
+    tell(i?'Продолжить прогулку':'Доведи Никиту до Нескучного сада','Беги за красной шапкой. Когда Никита засмотрится на что-нибудь, подойди и нажми пробел. На телефоне коснись Никиты.');
+    button(i?'Продолжить':'Поймать Никиту',begin,'start');
+    if(run.done){g.a.x=177;g.n.x=240;g.a.y=g.n.y=108;g.d.x=149;g.d.y=114;g.bird.x=200;g.bird.y=111;cam=0;report();}
   }
   function begin(){
-    g.stage='walk';if(!g.lead)g.offers++;g.coffee=false;
-    const cost=g.lead?0:-10;
-    patience(cost);
-    Object.assign(player,{x:350,y:270,dir:1,frame:0});
-    Object.assign(nik,{x:350,y:234,dir:-correct(),frame:0});
-    walk();save();
-    if(!g.patience&&!g.lead)takeOver();
+    mode(g.index===6?'final':'run');el('.controls').replaceChildren();el('.pause').hidden=false;
+    button('Догнать',action,'catch');
+    button('Сильва, помоги!',callDog,'help');
+    canvas.focus({preventScroll:true});status();guide();
   }
-  function hint(){
-    const dir=correct()>0?'направо':'налево';
-    if(g.lead)say('Аня ведёт','Идём '+dir+'. Сильва, последи за Никитой. '+(g.photos[idx()]?'':'Ещё нужен кадр «'+targets[idx()][2]+'».'));
-    else say('Никита · '+quotes[idx()], 'Аня · Нам '+dir+'. '+(g.photos[idx()]?'Можно идти дальше.':'Сними «'+targets[idx()][2]+'». Идти — стрелками или касанием.'));
+  function guide(){
+    const b=el('.catch');if(!b)return;
+    const canCatch=['tempt','escape','lost'].includes(g.mode),close=dist(g.a,g.n)<=34;
+    if(g.mode==='help'){b.textContent='Сильва бежит…';el('.help').hidden=true;return;}
+    b.textContent=canCatch&&close?'Вернуть Никиту · Пробел':g.mode==='final'?'К воротам':'Догнать Никиту';
+    b.classList.toggle('near',canCatch&&close);
+    el('.help').hidden=!(canCatch&&g.index>=3&&!g.usedDog);
+    if(g.mode==='run')tell('Иди за красной шапкой',g.index>=3?'На повороте позови Сильву кнопкой или клавишей F.':'Стрелки, WASD или касание. Когда появится шкала, догоняй!');
+    if(g.mode==='tempt')tell('Желание свернуть не туда · '+Math.ceil(forks[g.index].time-timer)+' с',close?'Сейчас! Пробел или коснись Никиты.':'Пока шкала не заполнилась, подбеги к нему!');
+    if(g.mode==='escape'||g.mode==='lost')tell('Маршрут перестроен',close?'Забери Никиту отсюда. Нажми пробел.':'Никита уже в промзоне. Догони его в боковом проезде.');
+    if(g.mode==='final')tell('Парк впереди!','Дойди вместе с Никитой до ворот.');
   }
-  function walk(){
-    show('walk',stops[idx()]+' · '+(idx()+1)+'/5');stats();hint();nearest=null;
-    btn('Фото · '+g.photos.length+'/5',camera);
-    btn('Навигатор',navigation);
-    btn('Кофе',()=>goTo(252,276,'coffee'));
-    btn('Позвать Сильву',()=>interact('dog'),nav);
-    if(!g.lead&&lost()>0&&!g.confessed)btn('Никит, мы где?',()=>interact('admit'),nav);
-  }
-  function takeOver(){
-    g.lead=true;save();show('junction','Терпение закончилось');
-    say('Аня','Всё. Теперь я веду. Никита, отдай телефон.');btn('Забрать навигатор',()=>{
-      say('Никита','Хорошо. Только мне кажется, нам вот сю…');clear();btn('Никита.',walk);
-    });
-  }
-  function interact(kind){
-    stop();
-    if(kind==='coffee'){
-      if(g.coffee){say('Аня','Я уже выпила кофе. Теперь я просто очень быстро понимаю, что мы идём не туда.');return;}
-      g.coffee=true;g.cafes++;patience(25);ping();
-      say('Кофе · +25 терпения','Аня · Ладно. Договори, почему нам нужно идти именно через эту автомойку.');
-    }else if(kind==='dog'){
-      if(g.pet.includes(idx())){say('Сильва','На этой улице меня уже гладили. Но вообще-то можно ещё.');return;}
-      g.pet.push(idx());patience(15);ping(784);
-      say('Сильва · +15 терпения','Сильва ткнулась носом в ладонь. Ей нравится любой маршрут, на котором есть лужи.');
-    }else if(kind==='admit'&&!g.confessed){
-      g.confessed=true;patience(40);ping(880);
-      say('Никита · +40 терпения','Ладно, признаю. По-моему, я всё-таки перепутал два очень похожих завода.');
-    }else if(kind==='dead'){
-      if(!g.dead.includes(idx())){
-        g.dead.push(idx());g.distance+=380;g.metres+=380;patience(-15);
-        say('Тупик · −15 терпения','Никита · Когда я тут был, здесь точно можно было пройти. Аня · Ты тут был?');
-      }else say('Аня','Ничего не изменилось. Это всё ещё тупик.');
-      if(!g.patience&&!g.lead)takeOver();
-    }else if(kind==='photo')camera();
-    else if(kind==='left'||kind==='right')junction(kind==='left'?-1:1);
-  }
-  function navigation(){
-    show('nav','Маршрут перестроен');
-    say('Навигатор',g.lead?'Спасибо, Аня. Наконец-то.':lost()?gps[lost()-1]:'Следуйте бирюзовым указателям. В случае сомнений слушайте Аню.');
-    btn('Идти по карте',()=>{walk();toGate(correct());});
-    if(!g.lead)btn('За Никитой',()=>{walk();toGate(-correct());});
-    btn('На улицу',walk,nav);
-  }
-  function toGate(dir){goTo(gate(dir),210,dir===-1?'left':'right');}
-  function junction(dir){
-    if(!g.photos[idx()]){
-      say('Лев','Сначала один снимок. Вон там '+targets[idx()][2].toLowerCase()+'. Нажми «Фото».');
-      return;
+  function action(){
+    if(paused)return;
+    if(['tempt','escape','lost'].includes(g.mode)&&dist(g.a,g.n)<=34){
+      resolve(g.mode==='tempt'?'caught':'detour');return;
     }
-    const good=dir===correct();
-    if(g.lead&&!good){say('Аня','Я же сказала, что теперь веду я. Идём по карте.');return;}
-    show('junction',good?'По навигатору':'Короткая дорога');
-    say(good?'Аня':'Никита',good?'Смотри, указатель. Вот сюда.':quotes[idx()]);
-    btn(good?'Идти по карте':'Повернуть за Никитой',()=>{
-      const i=idx();g.turns.push(good);g.metres+=good?240:1180+i*435;
-      g.distance=good?Math.max(0,g.distance-240):g.distance+[400,900,1200,1900,2800][i];
-      const cost=good?0:i===3?20:(i===0||i===2)?10:0;
-      g.stage='between';patience(-cost);ping(good?660:220);between();
-    });
-    btn('Передумать',walk,nav);
+    if(['ready','report','return','help'].includes(g.mode))return;
+    g.goal=null;g.follow=true;keys.clear();canvas.focus({preventScroll:true});
   }
-  function between(){
-    const good=g.turns.at(-1),n=lost();
-    show('junction',good?'Аня свернула по карте':'Маршрут перестроен');stats();
-    say(good?'Навигатор':gps[n-1],good?'Наконец-то поворот совпал с маршрутом.':[
-      'Аня · Никит, почему вместо парка здесь разгружают кирпичи?',
-      'Никита · Это уже другая шиномонтажка. Та была слева.',
-      'Аня · Куда делась набережная? Никита · Ну мы плюс-минус в ту сторону идём.',
-      'Никита · А, я понял, где мы. Аня · Мне уже страшно спрашивать.',
-      'Никита · Вот же вывеска. Я же говорил!'
-    ][n-1]);
-    btn(g.turns.length===5?'К месту назначения':'Следующий перекрёсток',()=>{
-      if(g.turns.length===5)arrive();
-      else begin();
-    });
+  function callDog(){
+    if(g.index<3||g.usedDog||!['tempt','escape','lost'].includes(g.mode))return;
+    g.usedDog=true;g.meter=1;mode('help');ping(880);el('.catch').disabled=true;
+    tell('Сильва перехватывает Никиту','Сильва утащила варежку обратно на дорожку. Никита пошёл за варежкой.');
+    guide();
   }
-  function arrive(){
-    g.ending=!g.lead&&lost()>=3?0:!g.lead&&!lost()&&!g.dead.length?2:1;
-    g.stage='arrival';save();arrival();
-  }
-  function arrival(){
-    show('arrival',endings[g.ending]);
-    const lines=[
-      [['Навигатор','Вы прибыли в пункт назначения. '+wrong[g.dest]+'.'],['Аня','Никит. Мы куда шли?'],['Никита','Ну название-то совпало. Почти.'],['Лев','Я хочу домой.']],
-      [['Аня','Так. За мной. Нам нужен вон тот поворот.'],['Никита','А если через…'],['Аня','Никита.'],['Навигатор','Вы прибыли в пункт назначения. Спасибо, Аня.']],
-      [['Аня','Мы пришли. Странно как-то.'],['Никита','Ну вот, дошли же.'],['Аня','Ты вообще-то всю дорогу шёл в другую сторону.'],['Никита','Но пришёл-то сюда.']]
-    ][g.ending];
-    say(...lines[part]);
-    btn(part===3?'Завершить прогулку ★':'Дальше',()=>{
-      if(++part<4){arrival();return;}
-      part=0;g.stage='report';
-      f.collection=g.photos.slice();f.unlocked=true;f.vest=true;
-      const key=g.dest+'-'+g.ending;
-      if(!f.seen.includes(key))f.seen.push(key);
-      f.last={dest:g.dest,ending:g.ending};
-      finish();save();report();
-    });
+  function resolve(result){
+    if(g.mode==='return')return;
+    stop();mode('return');g.meter=0;
+    run.results.push(result);run.index=g.index+1;save();ping(784);
+    tell(result==='caught'?'Успели!':result==='dog'?'Сильва выручила!':'Крюк засчитан',forks[g.index].reply);
+    el('.catch').disabled=true;el('.catch').textContent='Обратно на маршрут';el('.help').hidden=true;
+    status();
   }
   function report(){
-    show('report',endings[g.ending]);
-    const km=g.metres+(g.ending===1?Math.max(0,g.distance):0);
-    say('Доверяй, но проверяй Никиту · ★','План — '+parks[g.dest]+'. Финиш — '+(g.ending===0?wrong:parks)[g.dest]+'.');
-    const dl=document.createElement('dl');
-    for(const [a,b] of [['По плану','1,2 км'],['По маршруту',meters(km)],['Шагомер',Math.round(km/.75+g.steps/6)],['Перестроений',lost()+g.dead.length],['Предложений срезать',g.offers],['Пошли за Никитой',lost()],['Кофе',g.cafes],['Признано ошибок',+g.confessed],['Уверенность Никиты','100%'],['Точность Никиты','0%'],['Фото',g.photos.length+' / 5'],['Спасено Аней',meters(Math.max(0,10250-km))]]){
-      const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;dl.append(dt,dd);
-    }
-    options.append(dl);
-    btn(f.vest?'Снять жилеты и каску':'Надеть жилеты и каску',()=>{f.vest=!f.vest;save();report();},nav);
-    btn('Другой маршрут',()=>{part=0;g=f.game=initial();save();choose();},nav);
-    btn('Вернуться в город',exit,nav);
+    Object.assign(g.a,{x:176,y:113,dir:1});Object.assign(g.n,{x:237,y:113,dir:-1});
+    Object.assign(g.d,{x:143,y:118,dir:1});Object.assign(g.bird,{x:203,y:117});
+    cam=0;mode('report');stop();status();el('.pause').hidden=true;el('.controls').replaceChildren();
+    const wrong=run.results.filter(k=>k==='detour').length,dog=run.results.filter(k=>k==='dog').length;
+    tell(wrong===0&&!dog?'Невероятное событие':wrong>2?'Как обычно, зато дошли':'Я же говорила',
+      'Никита · Ну вот, дошли же.  Аня · Ты шесть раз пытался уйти.  Никита · Но пришёл-то сюда.  Крюков — '+wrong+'. Сильва выручила '+dog+' раз.');
+    button('На карту',exit,'start');
+    button('Ещё раз',()=>{run=f.chase=fresh();save();initialize();},'again');
+    button(f.vest?'Снять жилет и каску':'Надеть жилет и каску',()=>{f.vest=!f.vest;save();report();},'vest');
   }
-  function goTo(x,y,kind){held.clear();goal={x,y,kind};canvas.focus({preventScroll:true});}
-  function camera(){
-    const [x,y,name]=targets[idx()];
-    if(Math.hypot(player.x-x,player.y-y)>126){goTo(x,Math.max(171,y+48),'photo');say('Аня','Подойду поближе.');return;}
-    show('camera',name);
-    focusX=x+(idx()%2?20:-20);focusY=y-7;zoom=2;bump=false;
-    say('Видоискатель','Коснись кадра или двигай стрелками. Совмести объект с центром.');
-    const less=btn('−',()=>{zoom=clamp(zoom-.25,1.5,3);});
-    less.setAttribute('aria-label','Отдалить');
-    const shutter=btn('Снять',shoot);shutter.className='shutter';
-    const more=btn('+',()=>{zoom=clamp(zoom+.25,1.5,3);});more.setAttribute('aria-label','Приблизить');
-    const color=btn('Фильтр · '+filters[filter],()=>{filter=(filter+1)%4;color.textContent='Фильтр · '+filters[filter];},nav);
-    btn('Назад',walk,nav);
+  function update(dt){
+    if(paused||g.mode==='ready'||g.mode==='report')return;
+    t+=dt;timer+=dt;
+    const {a,n,d,bird,index}=g,fork=forks[index];
+    const distance=dist(a,n);
+    let dx=0,dy=0;
+    for(const k of keys){dx+=velocity[k][0];dy+=velocity[k][1];}
+    let to=g.goal;
+    if(g.follow)to={x:n.x+(n.x>210?-19:19),y:n.y+12};
+    if(dx||dy)to={x:a.x+dx*18,y:a.y+dy*18};
+    if(to){
+      const reached=approach(a,to,131,dt,t);
+      if(reached&&!g.follow)g.goal=null;
+      a.x=clamp(a.x,14,406);a.y=clamp(a.y,n.y-89,Math.min(n.y+111,2123));
+    }else a.frame=0;
+    if(a.frame){
+      acc+=dt;
+      if(acc>.085){
+        acc=0;g.steps.push([a.x+(g.steps.length%2?3:-3),a.y]);if(g.steps.length>50)g.steps.shift();
+      }
+    }
+    const going=g.mode==='run'||g.mode==='final';
+    if(going){
+      if(n.y-a.y<-99||distance>160)n.frame=0;
+      else if(approach(n,fork||finishLine,57+index*5,dt,t)){
+        if(fork){
+          n.dir=fork.s;g.follow=false;g.goal=null;g.usedDog=false;g.meter=0;
+          mode('tempt');ping(523);
+        }else if(dist(a,n)<42){
+          run.done=true;f.unlocked=true;f.vest=true;finish();save();report();return;
+        }
+      }
+    }else if(g.mode==='tempt'){
+      g.meter=clamp(timer/fork.time,0,1);
+      const drift=clamp((timer-.8)/fork.time,0,1);
+      n.x=fork.x+fork.s*70*drift;n.dir=fork.s;n.frame=drift>0?Math.floor(t*8)%4:0;
+      if(g.meter>=1){
+        if(index===3&&!g.usedDog)callDog();
+        else {mode('escape');ping(196);}
+      }
+    }else if(g.mode==='escape'){
+      if(approach(n,{x:fork.x+fork.s*136,y:fork.y-6},104,dt,t))mode('lost');
+    }else if(g.mode==='help'){
+      n.frame=0;
+      const found=approach(d,{x:n.x-fork.s*20,y:n.y+9},173,dt,t);
+      if(found&&timer>1){g.mitten=true;resolve('dog');}
+    }else if(g.mode==='return'){
+      const arrived=approach(n,fork,106,dt,t);
+      if(!keys.size&&!g.goal)approach(a,{x:fork.x-12,y:fork.y+28},121,dt,t);
+      if(arrived&&timer>=2.1){
+        g.mitten=false;g.index=run.index;g.usedDog=false;g.follow=false;el('.catch').disabled=false;
+        mode(g.index===6?'final':'run');status();
+      }
+    }
+    if(Math.abs(a.x-n.x)<14 && Math.abs(a.y-n.y)<25){
+      a.x=n.x+(a.x<n.x?-14:14);
+    }
+    if(g.mode!=='help'){
+      const side=a.x<n.x?-1:1;
+      const dogGoal=g.mitten?{x:fork.x,y:fork.y+6}:{x:clamp(a.x+side*29,16,404),y:a.y+10};
+      approach(d,dogGoal,146,dt,t);
+    }
+    approach(bird,{x:a.x+14,y:a.y+15},160,dt,t);
+    if(g.follow&&['tempt','escape','lost'].includes(g.mode)&&dist(a,n)<=27)action();
+    if(g.follow&&going&&dist(a,n)<24)a.frame=n.frame;
+    guide();
+    cam=clamp(Math.round((a.y+n.y)*.5-canvas.height*.55),0,map.height-canvas.height);
   }
-  function shoot(){
-    const [x,y,name,caption]=targets[idx()];
-    if(Math.hypot(focusX-x,focusY-y)*zoom>62){
-      say('Лев','Кажется, в самом центре пусто. Верни в кадр '+name.toLowerCase()+'.');
-      return;
-    }
-    bump=(idx()===1||idx()===3)&&!g.photos[idx()];
-    renderCamera();
-    const src=canvas.toDataURL('image/webp',.81);
-    g.photos[idx()]={src,label:caption};
-    ping(990);save();walk();
-    say('Снято · '+caption,comments[idx()]+(bump?' Сильва тоже попала в кадр.':''));
-    canvas.classList.remove('exposed');void canvas.offsetWidth;canvas.classList.add('exposed');
-    cooldown=3.5;
-  }
-  function renderCamera(){
-    street(sc,time,idx(),lost(),bump);
-    const w=420/zoom,h=240/zoom;
-    focusX=clamp(focusX,w/2,width-w/2);focusY=clamp(focusY,h/2,height-h/2);
-    c.drawImage(scene,focusX-w/2,focusY-h/2,w,h,0,0,420,240);
-    tint(c,filter);
-  }
-  const objects=()=>[
-    {x:targets[idx()][0],y:Math.max(171,targets[idx()][1]+48),kind:'photo',text:'Снять · '+targets[idx()][2]},
-    {x:252,y:276,kind:'coffee',text:'Взять кофе · +25'},
-    {x:350,y:165,kind:'dead',text:'Проверить тупик · −15'},
-    {x:58,y:210,kind:'left',text:'Поворот налево'},
-    {x:642,y:210,kind:'right',text:'Поворот направо'}
-  ];
-  function update(dt,dx,dy){
-    cooldown-=dt;
-    const dest=gate(g.lead?correct():-correct()),distance=dest-nik.x;
-    nik.dir=Math.sign(distance)||nik.dir;
-    nik.x+=nik.dir*Math.min(94*dt,Math.abs(distance));
-    nik.y=226+Math.sin((nik.x-350)/94)*7;
-    nik.frame=Math.abs(distance)>1?Math.floor(time*9)%4:0;
-    if(goal){dx=goal.x-player.x;dy=goal.y-player.y;}
-    const size=Math.hypot(dx,dy),delta=Math.min(115*dt,goal?size:Infinity);
-    if(goal&&size<=delta+1){
-      const {x,y,kind}=goal;stop();Object.assign(player,{x,y});if(kind)interact(kind);return;
-    }
-    if(size){
-      const x=clamp(player.x+dx/size*delta,20,680),y=clamp(player.y+dy/size*delta,161,304);
-      g.steps+=Math.hypot(x-player.x,y-player.y);
-      if(dx)player.dir=Math.sign(dx);player.x=x;player.y=y;player.frame=Math.floor(time*10)%4;
-    }else player.frame=0;
-    dog.x+=(player.x+player.dir*22-dog.x)*Math.min(1,dt*7);dog.y+=(player.y+7-dog.y)*Math.min(1,dt*7);
-    nearest=objects().find(s=>Math.hypot(s.x-player.x,s.y-player.y)<28);
-    if(nearest&&(nearest.kind==='left'||nearest.kind==='right')&&Math.abs(player.x-nearest.x)<14&&!goal&&dx&&g.photos[idx()]&&Math.sign(dx)===Math.sign(nearest.x-350)){
-      junction(nearest.kind==='left'?-1:1);
-    }
-  }
-  function streetFrame(){
-    const i=idx();
-    street(sc,time,i,lost(),false);
-    camX=clamp(Math.round(player.x-210),0,280);camY=clamp(Math.round(player.y-195),0,84);
-    const {r,txt}=brush(sc);
-    const [x,y]=targets[i];
-    for(const side of [-1,1])sign(sc,gate(side),210,side,side===correct()?'КАРТА':g.lead?'Мимо':'НИКИТА',side===correct());
-    r('#171b33',x-11,y-42,22,15);txt(g.photos[i]?'✓':'[●]',x,y-31,10,g.photos[i]?'#75f9cf':'#ffce87');
-    group(sc,time,player,nik,dog,f.vest);
-    if(Math.abs(nik.x-player.x)<173){
-      r('#211d32',nik.x-30,nik.y-41,60,13);txt(g.lead?'Молчу.':'Сюда!',nik.x,nik.y-31,9,'#ffd899');
-    }
-    if(goal){sc.strokeStyle='#ffb651';sc.beginPath();sc.arc(goal.x,goal.y,5,0,7);sc.stroke();}
-    c.drawImage(scene,camX,camY,420,240,0,0,420,240);
-    const hud=brush(c);
-    // Edge tabs remain reachable even when the fork is outside the viewport.
-    for(const side of [-1,1]){
-      const good=side===correct(),px=side===-1?0:338;
-      hud.r(good?'#63edcc':'#ffd495',px,6,82,20);
-      hud.txt((side<0?'◀ ':'')+(good?'КАРТА':g.lead?'МИМО':'НИКИТА')+(side>0?' ▶':''),px+41,20,11,'#18182a');
-    }
-    if(nearest&&!goal&&cooldown<=0){
-      hud.r('#171a30e8',95,213,230,21);hud.txt(nearest.text+' · E',210,227,10);
-    }
-  }
-  function map(){
-    street(sc,time,idx(),lost(),false);c.drawImage(scene,140,68,420,240,0,0,420,240);
-    const {r,txt,line,disk}=brush(c);
-    r('#111b32ed',0,0,420,240);
-    for(let i=0;i<11;i++){r('#263049',0,19+i*21,420,2);r('#263049',i*41,0,2,240);}
-    let x=210,y=206;
-    for(let j=0;j<5;j++){
-      const way=routes[g.dest][j],right=x+way*55,other=x-way*55;
-      const past=j<g.turns.length,next=past&&!g.turns[j]?other:right;
-      line(x,y,right,y-31,past?'#3b786f':'#65efc5',3);
-      if(past&&!g.turns[j]||j===g.turns.length&&!g.lead)line(x,y,other,y-31,'#ffb05c',3);
-      disk(x,y,j===g.turns.length?6:3,j===g.turns.length?'#ff8eaf':'#e2eeee');
-      x=clamp(next,66,353);y-=31;
-    }
-    txt(parks[g.dest],210,26,13,'#65efc5');txt('● Аня     ─ Карта     ─ Никита',210,230,11);
-  }
-  function point(e){
-    const rect=canvas.getBoundingClientRect();
-    return [(e.clientX-rect.left)*420/rect.width,(e.clientY-rect.top)*240/rect.height];
+  function pause(){
+    if(['ready','report'].includes(g.mode))return;
+    paused=!paused;stop();
+    el('.pause').textContent=paused?'Продолжить':'Пауза';
+    el('.controls').hidden=paused;
+    if(paused)tell('Пауза','Даже Никита пока никуда не идёт.');
+    else {canvas.focus({preventScroll:true});guide();}
   }
   canvas.onpointerdown=e=>{
+    if(paused||['ready','report'].includes(g.mode))return;
     e.preventDefault();canvas.focus({preventScroll:true});
-    const [u,v]=point(e);
-    if(view==='camera'){focusX+=(u-210)/zoom;focusY+=(v-120)/zoom;return;}
-    if(view!=='walk')return;
-    if(v<38&&(u<95||u>325)){toGate(u<95?-1:1);return;}
-    const x=u+camX,y=v+camY;
-    if(Math.hypot(x-dog.x,y-dog.y+8)<14){interact('dog');return;}
-    const [tx,ty]=targets[idx()];
-    if(Math.abs(x-tx)<59&&Math.abs(y-ty)<48){camera();return;}
-    if(Math.abs(x-350)<47&&y<164){goTo(350,165,'dead');return;}
-    if(x<100&&y>153&&y<240){toGate(-1);return;}
-    if(x>600&&y>153&&y<240){toGate(1);return;}
-    if(Math.abs(x-252)<31&&Math.abs(y-264)<26){goTo(252,276,'coffee');return;}
-    goTo(clamp(x,20,680),clamp(y,161,304),null);
+    const rect=canvas.getBoundingClientRect();
+    const point={x:(e.clientX-rect.left)*420/rect.width,y:(e.clientY-rect.top)*canvas.height/rect.height+cam};
+    if(Math.hypot(point.x-g.n.x,point.y-g.n.y+13)<30){action();return;}
+    heldPointer=e.pointerId;canvas.setPointerCapture(e.pointerId);
+    g.follow=false;g.goal=point;keys.clear();
   };
+  canvas.onpointermove=e=>{
+    if(e.pointerId!==heldPointer||paused||!g.goal)return;
+    const rect=canvas.getBoundingClientRect();
+    g.goal={x:clamp((e.clientX-rect.left)*420/rect.width,15,405),y:cam+clamp((e.clientY-rect.top)*canvas.height/rect.height,20,canvas.height-20)};
+  };
+  canvas.onlostpointercapture=()=>{heldPointer=null;};
   dlg.onkeydown=e=>{
     e.stopPropagation();
-    if(!album.hidden)return;
-    if(!['walk','camera'].includes(view))return;
-    if(['ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyA','KeyW','KeyS','KeyD'].includes(e.code)){
-      e.preventDefault();held.add(e.code);goal=null;canvas.focus({preventScroll:true});
+    if(e.code==='KeyP'&&!e.repeat){pause();return;}
+    if(paused)return;
+    if(velocity[e.code]&&!['ready','report'].includes(g.mode)){
+      e.preventDefault();g.goal=null;g.follow=false;keys.add(e.code);canvas.focus({preventScroll:true});return;
     }
-    if(e.repeat)return;
-    if(e.code==='KeyP'&&view==='walk')camera();
-    if(e.code==='KeyE'||(e.code==='Space'&&e.target===canvas)){
-      e.preventDefault();if(view==='camera')shoot();else if(nearest)interact(nearest.kind);
+    if(e.repeat){if(e.code==='Space')e.preventDefault();return;}
+    if(e.code==='Space'&&e.target===canvas){
+      e.preventDefault();
+      if(g.mode==='ready')begin();else if(dist(g.a,g.n)<=34)action();
+      else tell('Слишком далеко','Сначала подойди к красной шапке.');
     }
+    if(e.code==='KeyF')callDog();
   };
-  dlg.onkeyup=e=>held.delete(e.code);
+  dlg.onkeyup=e=>keys.delete(e.code);
+  function blur(){stop();if(!paused)pause();}
+  function exit(){
+    cancelAnimationFrame(frame);window.removeEventListener('blur',blur);
+    save();dlg.close();dlg.remove();leave();
+  }
   function draw(now){
-    const dt=document.hidden?0:Math.min(.06,(now-last)/1000);last=now;
-    if(album.hidden){
-      if(!reduced)time+=dt;
-      const down=(a,b)=>Number(held.has(a)||held.has(b));
-      const dx=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),dy=down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
-      c.imageSmoothingEnabled=false;
-      if(view==='walk'){update(dt,dx,dy);streetFrame();}
-      else if(view==='camera'){focusX+=dx*dt*100;focusY+=dy*dt*100;renderCamera();}
-      else if(view==='nav')map();
-      else if(['arrival','report'].includes(view))panorama(c,time,g.dest,g.ending);
-      else if(['intro','choose'].includes(view))panorama(c,time,g.dest,2,view==='choose');
-      else streetFrame();
+    const dt=Math.min(.06,(now-last)/1000);last=now;
+    const height=window.innerWidth<650&&window.innerHeight>720?392:280;
+    if(canvas.height!==height){
+      canvas.height=height;
+      cam=clamp(Math.round((g.a.y+g.n.y)*.5-height*.55),0,map.height-height);
     }
+    update(dt);
+    paintRun(c,map,g,reduced?0:t,cam);
     frame=requestAnimationFrame(draw);
   }
-  function exit(){
-    cancelAnimationFrame(frame);window.removeEventListener('blur',stop);save();dlg.close();dlg.remove();leave();
-  }
-  window.addEventListener('blur',stop);
-  dlg.oncancel=e=>{e.preventDefault();if(!album.hidden)back();else if(['camera','nav'].includes(view))walk();else exit();};
-  el('.exit').onclick=exit;
-  dlg.showModal();
-  if(g.stage==='walk'){
-    nik.x=350;player.x=350;player.y=270;
-    if(!g.patience&&!g.lead)takeOver();else walk();
-  }else ({choose,intro,between,arrival,report})[g.stage]();
-  save();frame=requestAnimationFrame(draw);
+  el('.pause').onclick=pause;el('.exit').onclick=exit;
+  dlg.oncancel=e=>{e.preventDefault();exit();};window.addEventListener('blur',blur);
+  dlg.showModal();initialize();save();frame=requestAnimationFrame(draw);
 }

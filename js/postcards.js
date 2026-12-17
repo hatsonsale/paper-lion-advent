@@ -1,4 +1,4 @@
-import {brush} from './detourArt.js?v=65';
+import {brush} from './detourArt.js?v=66';
 
 // Small things to stop for. These discoveries are independent of day 17.
 export const postcards=[

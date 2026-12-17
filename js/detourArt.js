@@ -1,19 +1,7 @@
-import {drawAnyaSprite,drawNikitaSprite,drawPaperLionSprite,drawPineTree,drawSnowBench,drawPigeonPuddle,drawStringLights} from './sprites.js?v=57';
+import {drawAnyaSprite,drawNikitaSprite,drawPaperLionSprite,drawPineTree,drawSnowBench} from './sprites.js?v=57';
 import {corgi} from './silvaArt.js?v=62';
 
 const dark='#161d32',blue='#384966',pink='#ff7e9a',tan='#ffd495',orange='#d96a3b',cream='#fff0cc',snow='#ecf4ff',teal='#63edcc';
-export const targets=[
-  [244,105,'Ржавый кран','Московская школа промышленного балета'],
-  [449,136,'Пёс у проходной','Начальник службы безопасности'],
-  [175,115,'Вывеска «Шиномонтаж»','Ночная Москва. Третья смена'],
-  [511,146,'Стул в снегу','Зритель. Смешанная техника'],
-  [274,108,'Самое некрасивое здание','Будущий арт-кластер. Пока без арта']
-];
-export const stops=['Старый переулок','Набережная','Гаражи','Товарная станция','Заводская улица'];
-export const parks=['Нескучный сад','Патриаршие пруды','Воробьёвы горы','Сад «Эрмитаж»'];
-export const wrong=['Бизнес-парк «Нескучный»','Очистные «Патриаршие»','Карьер «Воробьёвский»','Склад садовой техники «Эрмитаж»'];
-export const endings=['Как обычно','Я же говорила','Невероятное событие'];
-export const width=700, height=324;
 export const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function brush(c){
   const r=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);};
@@ -60,30 +48,6 @@ export function hiVis(c,x,y,dir,frame,isNikita=false){
 export function helmet(c,x,y){
   const {r}=brush(c);
   r('#aa451c',x-6,y-11,13,3);r('#f89929',x-5,y-14,11,5);r(tan,x-2,y-15,4,4);
-}
-function sky(c,t,i){
-  const {r,glow,disk}=brush(c);
-  const bg=c.createLinearGradient(0,0,0,126);
-  bg.addColorStop(0,['#3d6388','#38507c','#414474','#322d63','#191d41'][i]);
-  bg.addColorStop(1,['#ffc98d','#efb580','#e58b77','#d68472','#a56a86'][i]);
-  r(bg,0,0,width,150);
-  glow(369,38,34);disk(369,38,12,cream);
-  for(let n=0;n<115;n++)r('#fff1cd99',n*211%700,n*37%75,1,1);
-  for(let n=0;n<40;n++){
-    const x=n*18,y=57+n*11%31;
-    r('#303955',x,y,17,100);r('#abb5d5',x,y,17,2);
-    for(let j=0;j<16;j++)if((j+n)%3)r(j%4?'#b88d71':'#6d799a',x+3+j%3*5,y+5+Math.floor(j/3)*6,2,3);
-  }
-  for(const x of (i<2?[68]:[68,372,403,538,564,591])){
-    const h=32+(x%7)*3;
-    r(blue,x,h,10,82);r('#8f4b51',x+1,h,6,80);
-    for(let j=0;j<6;j++)r('#e1cdc0',x,h+12*j,9,4);
-    r('#ff6259',x+3,h-2,3,2);
-    for(let k=0;k<8;k++){
-      const a=(t*8+k*5)%40;
-      r('rgba(240,232,248,'+(.35-a*.008)+')',x+1+a*.82,h-3-a*.72,6+Math.floor(a/3),6+Math.floor(a/4));
-    }
-  }
 }
 function lamp(c,x,y){
   const {r,glow}=brush(c);
@@ -148,126 +112,168 @@ function car(c,x,y,color){
   for(const dx of [-15,15])disk(x+dx,y+4,5,dark);
   r(cream,x+21,y-8,4,4);
 }
-export function street(c,t,i,industrial,photoBump){
-  const {r,txt,line,glow,disk}=brush(c);
-  sky(c,t,Math.min(4,Math.floor((i+industrial)/2)));
-  r('#abbace',0,136,width,190);
-  for(let j=0;j<100;j++)r('#cbd3dd',j*71%697,140+j*59%175,19,3);
-  for(let j=0;j<2;j++){
-    const x=j*566+11;
-    house(c,x,139,3+j*2,j?'#827076':'#b58670');
-    drawPineTree(c,x+106,146,1.8);
+
+// A single, continuous northbound route. Every side street connects to a fork.
+export const forks=[
+  {x:192,y:1820,s:-1,name:'Гаражи',line:'О, а тут что?',reply:'Аня · Машины, Никит. В гаражах обычно машины.',time:6.5},
+  {x:241,y:1510,s:1,name:'Стройка',line:'Смотри, какой кран!',reply:'Аня · Мы шли смотреть на уток.   Никита · Кран тоже подвижный.',time:5.5},
+  {x:181,y:1200,s:-1,name:'Шиномонтаж',line:'Я здесь уже был!',reply:'Аня · Опять эта шиномонтажка.   Никита · Это другая.',time:4.7},
+  {x:226,y:890,s:1,name:'Проходная',line:'Там собака!',reply:'Аня · Собаку ты мог посмотреть и у нас под ногами.',time:4},
+  {x:205,y:580,s:-1,name:'Товарная станция',line:'Давай за вагон?',reply:'Аня · Зачем?   Никита · Там стоит стул. Один. Мне интересно.',time:3.4},
+  {x:212,y:270,s:1,name:'Последний поворот',line:'Тут точно срежем!',reply:'Аня · Вход в парк уже видно.   Никита · Ну да. С этой стороны тоже.',time:2.9},
+];
+export const origin={x:212,y:2040};
+export const finishLine={x:210,y:90};
+export const path=[origin,...forks,finishLine];
+const scarlet='#ce3a3f',darkRed='#78253a';
+export function winterNikita(c,x,y,frame=0,dir=1){
+  const {r}=brush(c);
+  drawNikitaSprite(c,x,y,frame,dir);
+  c.save();c.translate(Math.round(x),Math.round(y)-(frame%2));
+  // Quilted cranberry parka, striped wool scarf and a drooping pompom.
+  r(darkRed,-6,-10,12,11);r(scarlet,-5,-9,10,8);
+  for(const yy of [-7,-4,-1])r('#912d37',-5,yy,10,1);
+  r('#501c2b',0,-9,1,9);r(cream,-1,-5,1,1);r(tan,-1,-2,1,1);
+  for(const side of [-1,1]){
+    r('#27334a',side*6-1,-4,3,4);r('#f4ecda',side*6-1,-6,3,2);
+    r('#262235',side*2-2,1,4,2);
   }
-  if(i===0||i===1){
-    house(c,324,139,4,'#9b6152');
-    if(i===1){r('#648399',0,150,700,17);for(let n=0;n<70;n++)r(snow,n*17%700,151+n*13%16,7,1);}
-  }else{
-    for(let n=0;n<4;n++){
-      const x=330+n*40;
-      r(n%2?'#486777':'#715757',x,103,39,39);r(snow,x-1,100,41,4);
-      r('#292d3b',x+18,108,1,34);r('#333743',x+15,119,7,2);
-    }
-  }
-  if(i===0){
-    for(const x of [110,148,477,535,579])drawPineTree(c,x,143,1.9);
-    drawStringLights(c,357,64,545,77,t*60);
-    drawSnowBench(c,443,145);
-  }else if(i===1){
-    for(let x=0;x<700;x+=10)r(dark,x,138,2,13);
-    r(dark,0,137,700,2);
-    for(let j=0;j<28;j++)r('#8daec5',j*28,152+Math.sin(j+t)*3,14,2);
-  }else if(i===2){
-    for(const x of [244,281,522]){
-      r('#6f4642',x,100,36,41);r('#353544',x+3,104,30,36);r(snow,x-1,98,38,4);
-      txt('ГСК',x+18,121,8);
-    }
-    car(c,279,161,'#627c91');
-  }else if(i===3){
-    for(let j=0;j<4;j++){
-      const x=(j*133+890-(t*19)%890)%890-155;
-      r(dark,x,120,128,10);r(j%2?'#2e5b62':'#8c4e3e',x,78,123,45);
-      for(let k=0;k<11;k++)r('#27364e88',x+4+k*11,82,3,39);
-      r(snow,x-1,76,125,4);txt('ТАРА 21 т',x+28,107,8);
-      disk(x+24,130,6,dark);disk(x+96,130,6,dark);
-    }
-    r('#30394d',0,136,700,3);
-  }else{
-    for(const x of [75,454,518]){
-      r('#a66235',x,77,6,66);r('#d69143',x+3,78,2,66);
-      for(let j=0;j<9;j++)r('#b9c9d440',x+5+Math.sin(j+t)*6,77-(j*5+t*12)%44,8,7);
-    }
-    r('#a35938',445,77,222,10);r(snow,444,75,225,2);
-  }
-  for(const x of [137,550])lamp(c,x,169);
-  for(let j=0;j<28;j++)r('#536477',j*25,173,23,2);
-  for(let x=0;x<700;x+=3){
-    const y=206+34*Math.max(0,1-Math.abs(x-350)/100);
-    r('#687689',x,y-22,3,47);r('#45516a',x,y-19,3,40);
-    if(x%24<15)r('#efdfb1',x,y,3,2);
-    r('#8097b0',x,y+20,3,2);
-  }
-  for(const x of [79,599])for(let n=0;n<7;n++)r(snow,x,187+n*6,25,3);
-  for(let j=0;j<3;j++){
-    const dx=(t*27+j*291)%829-60;
-    if(Math.abs(dx-350)>112)car(c,dx,202,[redColor,'#868370','#273948'][j]);
-  }
-  r('#764232',302,123,97,32);r(dark,307,127,87,22);txt('ТУПИК',350,141,11,tan);
-  for(const x of [104,485])drawSnowBench(c,x,261);
-  for(const x of [19,200,429,610,672])drawPineTree(c,x,301,1.8);
-  drawPigeonPuddle(c,449,277,t*40);
-  r('#23423e',221,246,64,43);r(dark,225,249,56,36);
-  r(tan,229,264,48,13);r(cream,219,242,68,6);txt('КОФЕ',253,260,10);
-  glow(254,272,18);r('#b94d39',236,269,5,7);
-  for(let n=0;n<8;n++)r('#ffe8de77',235+Math.sin(n+t)*3,262-(n*3+t*12)%22,3,3);
-  for(const x of [75,275,502,643]){line(x,39,x+40,43,dark);line(x+40,43,x+80,37,dark);}
-  const [x,y]=targets[i];sceneObject(c,i,x,y,t);
-  if(photoBump)corgi(c,x-54,y+41,t*55,1,'happy',1.72);
-  for(let j=0;j<115;j++)r('#ffffff99',(j*43+t*8)%700,(j*73+t*13)%324,1,2);
+  r('#115448',-6,-11,12,3);r('#2c8873',-6,-11,12,1);
+  for(let i=0;i<4;i++)r(i%2?cream:'#1f7057',-4,-10+i*2,3,2);
+  r(scarlet,-5,-22,10,4);r(scarlet,-4,-24,8,2);
+  r(scarlet,-2-3*dir,-26,5,3);r(darkRed,-2-5*dir,-25,4,4);
+  r(cream,-6,-20,12,3);r('#f0b281',-6,-18,12,1);
+  r(snow,-2-7*dir,-23,4,4);r(snow,-1-7*dir,-24,2,6);
+  r('#f88564',1,-23,2,2);
+  c.restore();
 }
-const redColor='#cb5650';
-export function sign(c,x,y,side,label,good){
-  const {r,txt}=brush(c),color=good?teal:tan;
-  r(dark,x-2,y-24,4,27);r(dark,x-39,y-41,78,22);r(color,x-38,y-40,76,19);
-  txt((side<0?'◀ ':'')+label+(side>0?' ▶':''),x,y-27,10,dark);
-}
-export function group(c,t,p,k,s,vest){
-  if(vest){hiVis(c,p.x,p.y,p.dir,p.frame);hiVis(c,k.x,k.y,k.dir,k.frame,true);}
-  else {drawNikitaSprite(c,k.x,k.y,k.frame,k.dir);drawAnyaSprite(c,p.x,p.y,p.frame,p.dir);}
-  drawPaperLionSprite(c,p.x-14,p.y+6,t*60);
-  if(vest)helmet(c,p.x-14,p.y+6);
-  corgi(c,s.x,s.y,t*50,p.dir,p.frame?'run':'sit',.79);
-}
-export function panorama(c,t,dest,ending,preview=false){
-  const {r,txt,disk,glow}=brush(c),lost=ending===0;
-  sky(c,t,lost?4:1);
-  r('#9fb6cf',0,133,420,112);
-  if(lost){
-    for(let x=2;x<420;x+=67){
-      r('#713c40',x,102,67,48);
-      for(let j=0;j<30;j++)r('#50313c',x+2*j,76+j,2,30-j);
-      for(let j=0;j<4;j++)r(tan,x+6+j*15,115,10,16);
+export function renderMap(){
+  const map=document.createElement('canvas');map.width=420;map.height=2160;
+  const c=map.getContext('2d'),{r,line,txt,disk,glow}=brush(c);
+  r('#b7cde4',0,0,420,2160);
+  for(let j=0;j<1250;j++)r(j%2?'#cdddeb':'#a9c1d9',j*137%420,j*89%2160,4+j%16,2);
+  // Broad ploughed path and the mint navigator line.
+  for(let j=1;j<path.length;j++){
+    const a=path[j-1],b=path[j];
+    for(let y=a.y;y>b.y;y--){
+      const x=a.x+(b.x-a.x)*(a.y-y)/(a.y-b.y);
+      r('#e2eef7',x-45,y,91,1);r('#536780',x-41,y,83,1);
+      r('#71849a',x-38,y,77,1);
+      if(y%16<10)r('#88a4be',x-34,y,69,1);
+      r('#425967',x-3,y,7,1);r(teal,x-2,y,5,1);
+      if(y%56===0)for(let k=0;k<8;k++){r('#edfff9',x-k,y+k,2,2);r('#edfff9',x+k,y+k,2,2);}
     }
-    sceneObject(c,0,95,92,t);
-    if(dest===1)r('#588298',0,149,420,26);
-    if(dest===2)for(let i=0;i<6;i++)r('#907567',i*19,145+i*5,410-38*i,4);
-    if(dest===3)for(let i=0;i<8;i++)drawPineTree(c,44+i*46,176,1.4);
-  }else{
-    r('#4c7891',0,122,420,50);
-    for(let i=0;i<42;i++)r('#a5cecc',i*29%420,123+(i*17+t*3)%48,14,2);
-    for(let j=0;j<9;j++)drawPineTree(c,j*54,134,1.4+j%3);
-    drawStringLights(c,4,63,408,63,t*60);
-    drawSnowBench(c,307,189);
-    for(const x of [44,367])lamp(c,x,182);
   }
-  r(dark,77,105,266,37);r(lost?orange:teal,80,108,260,31);
-  txt(preview?'ПРОГУЛКИ ПО МОСКВЕ':(lost?wrong:parks)[dest],210,127,12,dark);
-  for(const x of [99,320])r(dark,x,142,4,34);
-  if(lost)txt(['АРЕНДА ОТ 500 М²','ВОДОКАНАЛ','ЩЕБЕНЬ ОПТОМ','ГРАБЛИ И ЛОПАТЫ'][dest],210,156,9,dark);
-  c.save();c.scale(1.7,1.7);
-  if(preview){
-    drawAnyaSprite(c,102,121,0,1);drawNikitaSprite(c,145,121,0,-1);
-  }else{hiVis(c,102,121,1,0);hiVis(c,145,121,-1,0,true);}
-  drawPaperLionSprite(c,123,122,t*60);if(!preview)helmet(c,123,122);
-  c.restore();corgi(c,133,211,t*54,1,'happy',1.25);
-  glow(210,24,42,'#e7966444');
+  for(const [i,f] of forks.entries()){
+    const x=f.x,y=f.y,side=f.s,tx=x+side*131;
+    const left=side>0?x+36:tx-27;
+    r('#435069',left,y-19,123,40);r('#68738b',left,y-15,123,32);
+    for(let n=0;n<6;n++)r('#ccac83',left+6+n*20,y,11,2);
+    for(let n=0;n<7;n++)r('#dee1ec',x+side*42-4,y-15+n*5,9,2);
+    for(let j=0;j<3;j++){
+      const ax=side>0?8:313,ay=y+44+j*99;
+      if(j===0||i<2)house(c,ax,ay,3+j,i<2?'#ab7662':'#666279');
+      else{
+        r('#47546b',ax,ay-70,92,69);
+        for(let l=0;l<3;l++){
+          r('#96583f',ax+5+l*30,ay-60,23,56);
+          for(let k=0;k<4;k++)r('#dba66c',ax+9+l*30,ay-55+k*11,15,7);
+        }
+        r(snow,ax-2,ay-72,96,6);
+      }
+    }
+    const bx=side>0?315:13;
+    if(i===0){
+      for(let j=0;j<3;j++){
+        r([blue,'#965850','#475d56'][j],bx+32*j,y-75,31,45);
+        r(dark,bx+14+32*j,y-74,1,41);r(snow,bx+31*j,y-79,34,6);
+        txt('0'+(j+1),bx+16+j*32,y-55,8);
+      }
+      car(c,bx+37,y+36,'#a74645');
+    }else if(i===4){
+      for(let j=0;j<7;j++)r('#605450',bx+j*13,y-68,7,17);
+      r(blue,bx-6,y-68,112,3);r(blue,bx-6,y-54,112,3);
+      r(dark,bx,y-76,107,14);r('#914336',bx,y-109,107,40);
+      for(let k=0;k<10;k++)r('#662822',bx+3+k*11,y-104,4,34);
+      r(snow,bx,y-111,107,4);txt('ТАРА 21 т',bx+53,y-85,10);
+      sceneObject(c,3,bx+17,y-18,0);
+    }else sceneObject(c,[0,0,2,1,3,4][i],bx+45,y-(i===1?68:i===3?29:61),0);
+    r(dark,tx-34,y+19,68,14);txt(['ГСК','СТРОЙКА','ШИНЫ','КПП','СКЛАД','НИИ'][i],tx,y+29,9,tan);
+    for(let j=0;j<3;j++){
+      const sx=(j===1?x-side*77:x+side*64),sy=y+76+j*76;
+      drawPineTree(c,sx,sy,1.15+j*.25);lamp(c,sx+14,sy+28);
+    }
+    drawSnowBench(c,x-side*65,y+21);
+    for(let k=0;k<3;k++)drawPineTree(c,bx+16+31*k,y+97+k*14,1.5);
+    car(c,bx+48,y+135,i%2?'#405787':'#d58448');
+    if(i!==0){
+      r(dark,0,y+162,420,35);r('#465372',0,y+164,420,31);
+      for(let k=0;k<24;k++)r('#cfb690',k*18,y+178,10,2);
+      for(let k=0;k<10;k++)r(snow,x-30,y+162+k*3,58,2);
+    }
+    // A crooked hand-painted detour arrow.
+    const ax=x+side*69;
+    r(dark,ax,y-39,2,20);r(tan,ax-13,y-45,27,12);
+    line(ax-8,y-40,ax+8,y-40,dark,2);
+    for(let k=0;k<5;k++)r(dark,ax+side*(8-k),y-40-k,2,2*k+1);
+    glow(ax,y-38,16,'#ffc47155');
+  }
+  for(let j=0;j<2;j++) {
+    const x=135+j*150;
+    r(dark,x-5,25,11,77);r('#277467',x-3,26,6,74);lamp(c,x,89);
+    for(let k=0;k<4;k++)drawPineTree(c,j*300+12+k*29,105+k*11,1.8);
+  }
+  r(dark,128,20,164,29);r('#235956',131,23,158,23);txt('НЕСКУЧНЫЙ САД',210,39,13,cream);
+  for(let j=0;j<12;j++)disk(139+j*13,49,2,j%2?teal:tan);
+  return map;
+}
+
+export function paintRun(c,map,g,t,cam){
+  const {r,txt,disk,glow}=brush(c),{a,n,d,bird}=g;
+  const h=c.canvas.height;
+  c.imageSmoothingEnabled=false;c.drawImage(map,0,cam,420,h,0,0,420,h);
+  c.save();c.translate(0,-cam);
+  for(const f of forks){
+    if(f.y<cam-300||f.y>cam+h)continue;
+    if(f!==forks[0])car(c,(t*33+f.y+90)%515-52,f.y+182,'#a54847');
+    if(f===forks[3])sceneObject(c,1,360,f.y-29,t);
+  }
+  for(const step of g.steps)r('#344b64',step[0],step[1],3,2);
+  if(g.goal&&!g.follow){
+    c.strokeStyle=dark;c.lineWidth=1;c.beginPath();c.arc(g.goal.x,g.goal.y,6,0,7);c.stroke();
+  }
+  const f=forks[g.index];
+  if(f&&['tempt','escape','help'].includes(g.mode)){
+    const x=f.x+f.s*128;
+    glow(x,f.y,28,'#ffb35a9c');
+    for(let j=0;j<3;j++)r('#ffca68',x+Math.cos(t*2+j*2)*16,f.y+Math.sin(t*2+j*2)*9,3,3);
+  }
+  for(const actor of [a,n,d,bird].sort((a,b)=>a.y-b.y)){
+    const x=actor.x,y=actor.y;
+    if(actor===a)drawAnyaSprite(c,x,y,actor.frame,actor.dir);
+    if(actor===n)winterNikita(c,x,y,actor.frame,actor.dir);
+    if(actor===d)corgi(c,x,y,t*60,actor.dir,actor.frame?'run':'sit',.84);
+    if(actor===bird)drawPaperLionSprite(c,x,y,t*60);
+  }
+  if(g.mitten){
+    r('#e4354d',d.x+10*d.dir,d.y-9,6,6);r(cream,d.x+10*d.dir,d.y-4,6,2);
+  }
+  c.restore();
+  for(let j=0;j<77;j++)r('#f5fcffaf',(j*131+t*(j%3+4))%420,(j*73+t*(10+j%7))%h,j%5?1:2,2);
+  if(g.mode==='tempt'||g.mode==='escape'||g.mode==='help'){
+    const label=g.mode==='tempt'?f.line:g.mode==='help'?'Эй, мои варежки!':'Я только посмотрю…';
+    const w=148,x=clamp(Math.round(n.x)-w/2,4,416-w),y=clamp(Math.round(n.y)-cam-65,4,h-57);
+    r('#131a30f5',x,y,w,30);txt(label,x+w/2,y+13,11,cream);
+    r('#554454',x+7,y+19,w-14,6);
+    r(g.mode==='help'?teal:'#ff9f4f',x+7,y+19,Math.floor((w-14)*g.meter),6);
+    const tail=clamp(n.x,x+4,x+w-5);
+    for(let j=0;j<4;j++)r(dark,tail-4+j,y+30+j,9-2*j,1);
+  }
+  if(g.mode==='run'||g.mode==='final'){
+    const x=clamp(n.x,25,395),y=clamp(n.y-cam-46,5,h-44);
+    r(dark,x-25,y,50,14);txt('НИКИТА',x,y+10,9,tan);
+  }
+  if(g.mode==='ready'){
+    r(dark,a.x-50,a.y-cam-35,40,14);txt('АНЯ',a.x-30,a.y-cam-25,9,teal);
+  }
 }
