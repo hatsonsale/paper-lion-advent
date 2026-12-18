@@ -770,9 +770,19 @@ export const ADVENT_DAYS = [
     },
   },
 
+  {
+    day:18, dateLabel:'18 декабря', locationName:'По одной и домой',
+    x:152,y:1712,starX:252,starY:76,
+    task:{type:'friday'},
+    reward:{
+      title:'Хорошо, что мы сегодня ненадолго',
+      note:'Пятничный переулок, музыка и белое такси. Чек на память остался у Льва.',
+      badge:'★ По одной и домой',
+    },
+  },
+
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [18, 152, 1712, 252, 76],
     [19, 330, 1800, 316, 68],
     [20, 156, 1890, 386, 72],
   ].map(([day, x, y, starX, starY]) => ({
