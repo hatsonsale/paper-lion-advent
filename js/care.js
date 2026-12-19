@@ -221,6 +221,7 @@ export function createCare({state,player,sound,save,walk,available}){
     reset(){reset();stories.reset();},open,
     reward(){adjust([0,-6,0,12]);},
     joy(){adjust([0,0,0,9]);},
+    atHome(){adjust([0,45,35,20]);},
     show(visible){
       const now=performance.now();
       frameMs=Math.min(100,now-lastFrame);lastFrame=now;

@@ -1,3 +1,6 @@
+import {saturday} from './saturday.js?v=68';
+import {homeMarker,folded,lighthouseStars} from './saturdayArt.js?v=68';
+let inFlat=false;
 import {friday} from './friday.js?v=67';
 import {pub,evening,barRoom} from './fridayArt.js?v=67';
 let inFriday=false;
@@ -17,7 +20,7 @@ import {detective,cap} from './caseArt.js?v=58';
 let inBureau=false;
 import {createLion} from './lion.js?v=56';
 import {isNight,twilight} from './night.js?v=57';
-import { createCare } from './care.js?v=64';
+import { createCare } from './care.js?v=68';
 import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
 import { skyline, shore, valley } from './shore.js?v=61';
@@ -29,7 +32,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=67';
+} from './days.js?v=68';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -439,7 +442,7 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
@@ -669,6 +672,23 @@ function renderAlbum() {
         card.querySelector('.album-card-top').after(enter);
       }
     }
+    if(d.day===19 && unlocked){
+      const f=state.saturday19;
+      if(f?.done&&f.stars.length){
+        const art=document.createElement('canvas');art.width=210;art.height=85;
+        art.setAttribute('aria-label','Бумажные звёзды Ани');
+        const a=art.getContext('2d');
+        f.stars.slice(0,3).forEach((s,i)=>folded(a,36+69*i,42,s.size+7,s.color,s.angle,s.points));
+        art.style.maxWidth='100%';card.querySelector('h3').before(art);
+      }
+      if(!indoors()&&!fenceHop){
+        const enter=document.createElement('button');
+        enter.id='open-flat';enter.className='btn-primary';
+        enter.textContent=f?.done?'Вернуться домой':f?'Продолжить субботу':'Зайти домой';
+        enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+        card.querySelector('.album-card-top').after(enter);
+      }
+    }
     albumGrid.appendChild(card);
   }
   updateHUD();
@@ -757,6 +777,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='saturday'){
+    care.stories.suspend();inFlat=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    saturday({state,save:saveState,sound,rest:care.atHome,finish:()=>completeDay(dayObj),leave:()=>{inFlat=false;}});
+    return;
+  }
   if(dayObj.task?.type==='friday'){
     care.stories.suspend();inFriday=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
@@ -2320,6 +2347,8 @@ function renderWorld(still=false) {
 
   uralStation(ctx,77,1543,tick/60);
   marker(ctx,411,1647);
+  homeMarker(ctx,state.saturday19?.done,tick/60);
+  if(!missing&&state.saturday19?.done)lighthouseStars(ctx,state.saturday19.stars,tick/60);
   ctx.save();ctx.translate(225,1725);ctx.scale(.48,.48);
   pub(ctx,0,0,tick/60,0,isDayUnlocked(ADVENT_DAYS[17]));ctx.restore();
   if(!still && nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
@@ -2932,7 +2961,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -2959,7 +2988,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if (inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
@@ -3088,8 +3117,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if(silva.click(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
-    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18?44:32) && Math.abs(gy-y)<(n===13?42:30));
+  const building = [[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
@@ -3249,6 +3278,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.saturday19;
   delete state.friday18;
   delete state.walk17;
   delete state.ural16;

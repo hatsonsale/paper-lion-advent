@@ -781,9 +781,19 @@ export const ADVENT_DAYS = [
     },
   },
 
+  {
+    day:19, dateLabel:'19 декабря', locationName:'Lazy Saturday · Ленивая суббота',
+    x:330,y:1800,starX:316,starY:68,
+    task:{type:'saturday'},
+    reward:{
+      title:'Ленивая суббота',
+      note:'Звезда, которую Аня сложила сама. Дома можно поменять свет, повесить ещё одну звезду или просто послушать дождь.',
+      badge:'★ Спокойная радость',
+    },
+  },
+
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [19, 330, 1800, 316, 68],
     [20, 156, 1890, 386, 72],
   ].map(([day, x, y, starX, starY]) => ({
     day, x, y, starX, starY, dateLabel: day + ' декабря',
