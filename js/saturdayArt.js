@@ -246,7 +246,7 @@ export const places=[
   ['lamp','Торшер',141,70,19,175],['mirror','Зеркало',453,210,22,244]
 ];
 let wallpaper;
-export function apartment(c,t,f,hero,dog,mode,focus,edit){
+export function apartment(c,t,f,hero,dog,mode,focus,edit,goal=-1){
   const {r,disk,glow,line,txt}=brush(c);
   if(!wallpaper){
     wallpaper=document.createElement('canvas');wallpaper.width=480;wallpaper.height=270;
@@ -323,13 +323,82 @@ export function apartment(c,t,f,hero,dog,mode,focus,edit){
   }
   decorations(c,f.stars,t,edit);
   if(mode==='room'){
-    for(let i=0;i<places.length;i++){
-      const [id,label,x,y]=places[i];
-      if(i!==focus&&id!=='paper'&&id!=='rest')continue;
-      if(i!==focus&&((id==='paper'&&f.stars.length>=3)||(id==='rest'&&f.stars.length<3)))continue;
-      const w=label.length*6+10,px=Math.min(480-w/2-2,x);
+    if(focus>=0&&focus!==goal){
+      const [,label,x,y]=places[focus],w=label.length*6+10,px=Math.min(480-w/2-2,x);
       r(ink,px-w/2,y-33,w,13);txt(label,px,y-23,9,gold);
     }
+    if(goal>=0){
+      const [id,label,x,y]=places[goal],py=y-41+Math.sin(t*3)*2;
+      if(id==='rest'){
+        r(white,52,170,26,16);line(52,170,65,180,brown);line(65,180,77,170,brown);disk(65,180,3,red);
+      }
+      glow(x,y,36,'#ffba4699');
+      const w=label.length*7+27;
+      r(ink,x-w/2-2,py-12,w+4,23);r(gold,x-w/2,py-10,w,19);
+      txt('★ '+label,x,py+3,11,ink);
+      poly(c,gold,[[x-6,py+9],[x+6,py+9],[x,py+16]]);
+      for(let j=0;j<4;j++){
+        const a=t*.7+j*Math.PI/2;
+        star(c,x+Math.cos(a)*25,y+Math.sin(a)*17,white);
+      }
+    }
+  }
+}
+
+export function eveningArt(c,mode,t,pull,stars,elapsed){
+  const {r,disk,txt,line,glow}=brush(c);
+  if(mode==='keepsake'){
+    r('#17112a66',0,0,480,270);
+    const k=Math.min(1,elapsed/1.35);
+    for(const [i,s] of stars.slice(0,3).entries()){
+      const x=s.x+(240-s.x)*k,y=s.y+(107-s.y)*k+Math.sin(k*Math.PI)*(43-i*39);
+      glow(x,y,32,'#ffcf88c0');folded(c,x,y,14,s.color,t*.4+i);
+    }
+    if(k===1){
+      glow(240,107,105,'#ffbe64be');
+      for(let j=0;j<21;j++){
+        const a=j*2.4+t*.1,d=49+j*2;
+        star(c,240+d*Math.cos(a),107+d*.78*Math.sin(a),j%2?white:gold);
+      }
+      folded(c,240,107,44,3,-Math.PI/2+.06*Math.sin(t),6);
+      r(ink,167,174,146,23);txt('★  19 декабря  ★',240,190,13,gold);
+    }
+    return;
+  }
+  if(!['needle','cord','envelope'].includes(mode))return;
+  r('#181221b0',0,0,480,270);glow(240,135,182,'#ffc980aa');
+  if(mode==='needle'){
+    r('#281f30',79,23,330,232);r(wood,83,27,322,218);r('#bd8360',86,30,316,212);
+    for(let i=0;i<18;i++)r('#966041',91,34+i*12,307,1);
+    disk(200,135,103,ink);disk(200,135,99,'#dfcdb2');
+    for(let i=97;i>=32;i-=4){disk(200,135,i,'#191826');disk(200,135,i-1,'#302d40');}
+    disk(200,135,31,red);disk(200,135,6,paper);disk(200,135,3,ink);
+    for(let i=0;i<6;i++)r('#ffb795',188,114+i*2,24,1);
+    disk(351,72,23,ink);disk(351,72,16,paper);disk(351,72,12,brown);
+    const x=345-pull,y=197-pull*.45;
+    line(348,69,x-2,y,ink,8);line(349,70,x-1,y,white,4);
+    r(ink,x-12,y-11,24,30);r(red,x-10,y+9,20,7);
+    glow(x,y,33,'#ffcf70aa');glow(262,158,24,'#ffbf57bb');star(c,262,158,white);
+    if(!pull)txt('←',305+Math.sin(t*4)*4,185,24,gold);
+  }else if(mode==='cord'){
+    glow(220,100,170,'#ffb25acc');
+    r(ink,213,101,12,153);r(wood,215,101,4,153);
+    poly(c,paper,[[167,24],[271,24],[306,112],[132,112]]);
+    for(let i=0;i<13;i++)line(168+i*8.5,26,135+i*14,110,'#efc68b',2);
+    r('#c89057',132,110,175,5);
+    const y=170+pull;
+    line(279,115,279,y-12,gold,2);glow(279,y,40,'#ffcd6bbe');
+    disk(279,y,15,gold);disk(279,y,10,ink);
+    if(!pull)txt('↓',279,219+Math.sin(t*4)*4,25,paper);
+  }else{
+    r('#271d2d',144,84,194,122);r('#f2cc97',145,78,190,120);
+    poly(c,paper,[[145,78],[335,78],[240,148]]);
+    line(145,198,218,134,wood);line(335,198,262,134,wood);
+    glow(240,143,42,'#ffcc6ece');disk(240,143,19,'#80283b');disk(240,141,17,red);
+    disk(240,145,6,paper);
+    for(let i=0;i<4;i++)disk(231+i*6,137-(i%3?4:0),2,paper);
+    txt('Ане',179,184,14,brown);
+    corgi(c,373,202,t*36,-1,'sit',1.8);
   }
 }
 

@@ -1,4 +1,4 @@
-import {apartment,places,workshop,threshold,palettes,corners} from './saturdayArt.js?v=68';
+import {eveningArt,apartment,places,workshop,threshold,palettes,corners} from './saturdayArt.js?v=69';
 import {clamp} from './detourArt.js?v=66';
 import {playChip} from './chip.js?v=63';
 import {records} from './records.js?v=63';
@@ -20,11 +20,18 @@ const reading=[
 const letter='ты как-то написала мне про спокойную радость. я, кажется, понял, что это за чувство, когда вечером посмотрел наверх, а там висят твои бумажные звёзды. захотелось, чтобы и у тебя дома они тоже были. хотя бы здесь.';
 const start=()=>({intro:0,stars:[],weather:3,light:0,garland:false,blanket:false,tree:false,bear:false,candle:false,crystal:false,loose:false,tv:false,record:2,vinyl:false,done:false});
 const extra=[['garland','Гирлянда'],['blanket','Плед и подушки'],['tree','Ёлка'],['crystal','Хрусталь'],['candle','Свеча'],['bear','Мишка']];
-function count(f){
-  return Math.min(3,f.stars.length)*20+Math.min(2,extra.filter(([k])=>f[k]).length)*20;
-}
+const route=[
+  ['paper','К столу','Сложи и повесь три звезды. Нажми на стол или подойди стрелками и нажми пробел.'],
+  ['vinyl','К проигрывателю','Звёзды на месте. Подойди к проигрывателю между колонками и поставь пластинку.'],
+  ['lamp','К торшеру','Музыка есть. Потяни за шнур торшера у окна, чтобы зажечь гирлянду.'],
+  ['rest','К Сильве','Сильва нашла конверт на диване! Подойди к ней и открой его.']
+];
 export function saturday({state,save,sound,finish,leave,rest}){
   const f=state.saturday19??=start();
+  let replay=0,pull=0,finalAt=0;
+  const active=()=>!f.done||replay;
+  const step=()=>replay||(!active()?4:f.stars.length<3?0:!f.needle?1:!f.lit?2:3);
+  const goal=()=>places.findIndex(([id])=>id===route[step()]?.[0]);
   const dlg=document.createElement('dialog');dlg.id='saturday';dlg.setAttribute('aria-label','Ленивая суббота у Ани');
   dlg.innerHTML=`<article><header><div><small>19 ДЕКАБРЯ  /  ДОМА У АНИ</small><h2></h2></div>
     <button class="sound"></button><button class="close" aria-label="На карту">✕</button></header>
@@ -70,8 +77,10 @@ export function saturday({state,save,sound,finish,leave,rest}){
   }
   el('.sound').onclick=()=>{sound.ensureContext();muted=!muted;audio();playDisk();};
   function progress(){
-    const n=count(f);el('.meter19 span').textContent='Звёзды  '+Math.min(3,f.stars.length)+' / 3';
-    el('.meter19 em').style.width=n+'%';el('.meter19 b').textContent='Уют  '+n+'%';
+    const n=step();
+    el('.meter19 span').textContent=n===4?'★ Станция пройдена':'Шаг '+(n+1)+' из 4';
+    el('.meter19 em').style.width=(n===0?f.stars.length/3:n)*25+'%';
+    el('.meter19 b').textContent=['Звёзды '+f.stars.length+' / 3','Пластинка','Свет','Конверт','19 декабря'][n];
   }
   function keep(){progress();save();}
   function stop(){held.clear();target=null;hero.frame=0;}
@@ -90,21 +99,56 @@ export function saturday({state,save,sound,finish,leave,rest}){
     say(...welcome[f.intro]);button(f.intro<4?'Дальше':'Остаться дома',()=>{f.intro++;keep();if(f.intro===5)room();else intro();});
   }
   function objective(){
-    if(f.done)return 'Здесь всё осталось, как ты расставила. Можно послушать музыку или устроиться на диване.';
-    if(f.draft)return 'На столе лежит начатая звезда. Давай закончим её.';
-    if(f.stars.length<3)return 'Сложи три звезды на круглом столике. Можешь подойти сама или нажать на бумагу.';
-    if(count(f)<100)return 'Звёзды висят. Выбери ещё две детали для комнаты в разделе «Украсить».';
-    return 'Всё готово. Осталось устроиться на диване и зажечь девятнадцатую звезду.';
+    if(!active())return 'Звезда №19 в альбоме. В комнату можно вернуться в любой момент.';
+    if(!step()&&f.draft)return 'На столе лежит начатая звезда. Давай закончим её.';
+    return route[step()][2];
   }
   function room(){
     page('room','Ленивая суббота');near=-1;
-    say('Аня дома',objective());
-    button(f.draft?'Продолжить звезду':'Сложить звезду',()=>approach(0));
+    say(active()?'Дальше · '+places[goal()][1]:'Суббота удалась',objective());
+    if(active()){
+      button(step()?route[step()][1]:f.draft?'Продолжить звезду':'Сложить звезду',()=>approach(goal()));
+    }else{
+      button('На карту',exit);
+      button('Повторить финал',()=>{replay=1;room();});
+    }
     button('Украсить',decorate);
     button('Свет и погода',ambient);
-    button('На диван',()=>approach(8));
     button('Что здесь есть?',directory,nav);
     if(f.done)button('Записка Никиты',notePage,nav);
+  }
+  function closeup(){
+    pull=0;
+    if(step()===1){
+      page('needle','Сторона А');
+      say(records[f.record].name,'Перетащи иглу справа на пластинку или коснись дорожки. Можно выбрать другую запись.');
+      button('Опустить иглу',advance);
+      button('Другая пластинка',()=>{stopDisk();f.vinyl=false;f.record=(f.record+1)%records.length;keep();closeup();});
+    }else if(step()===2){
+      page('cord','Вечерний свет');
+      say('Торшер у окна','Потяни золотое кольцо вниз или коснись его.');
+      button('Потянуть за шнур',advance);
+    }else{
+      page('envelope','Почта Сильвы');
+      say('Доставка прямо на диван','На конверте след лапы. Коснись печати, чтобы открыть письмо.');
+      button('Открыть конверт',advance);
+    }
+    back();
+  }
+  function advance(){
+    if(view==='needle'){
+      if(replay)replay=2;else f.needle=true;
+      f.vinyl=true;playDisk();keep();room();
+    }else if(view==='cord'){
+      if(replay)replay=3;else f.lit=true;
+      f.light=1;f.garland=true;note(523);note(784,.8,.05,.22);keep();room();
+    }else if(view==='envelope'){
+      paperSound();replay=0;
+      if(!f.done){f.done=true;finish();}
+      keep();finalAt=time;page('keepsake','Станция №19 пройдена');
+      say('★ Звезда в альбоме',letter);
+      button('Вернуться на карту',exit);button('Остаться дома',room);
+    }
   }
   function directory(){
     page('directory','Что здесь есть?');say('Лев','Я всё проверил. Даже самую верхнюю полку.');
@@ -117,6 +161,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
   }
   function interact(i){
     const [id,title]=places[i];
+    if(i===goal()&&step()>0){closeup();return;}
     if(id==='paper'){craft();return;}
     if(id==='window'||id==='lamp'){ambient();return;}
     if(id==='rest'){sofa();return;}
@@ -214,7 +259,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
   }
   function decorate(){
     page('decor','Украсить комнату');
-    say('Детали','Выбери две любимые вещи или включи всё сразу. Чтобы перевесить звезду, нажми на неё.');
+    say('Детали','Украшай как хочется. Чтобы перевесить звезду, нажми на неё.');
     extra.forEach(([key,label])=>button(label,()=>{
       f[key]=!f[key];note(f[key]?659:392);
       if(key==='crystal'&&f[key]){f.weather=0;audio();}
@@ -227,18 +272,16 @@ export function saturday({state,save,sound,finish,leave,rest}){
     page('rest','Спокойная радость');
     Object.assign(dog,{x:92,y:183,dir:-1,pose:'sit'});
     if(!f.rested){rest();f.rested=true;keep();}
-    say('Сильва устроилась рядом',f.done?'Можно остаться, сколько хочется.':count(f)<100?objective():'На полу лежат обрезки бумаги. На окне чуть слышно шуршат звёзды.');
-    if(f.done||count(f)===100)button(f.done?'Прочитать записку':'Зажечь звезду ★',notePage);
+    say('Сильва устроилась рядом',objective());
+    if(step()===3)button('Рассмотреть конверт',()=>{room();approach(goal());});
+    if(f.done)button('Прочитать записку',notePage);
     button('Почитать вслух',()=>read(0));button('Свет и погода',ambient);back();
   }
   function notePage(){
     page('note','Суббота у Ани');
     say('от никиты',letter);
-    button(f.done?'Остаться дома':'Положить звезду в Альбом',()=>{
-      if(!f.done){f.done=true;finish();keep();note(880);}
-      room();
-    });
-    if(f.done)button('На улицу',exit,nav);
+    button('Остаться дома',room);
+    button('На карту',exit,nav);
   }
   function move(dt){
     const key=(a,b)=>Number(held.has(a)||held.has(b));
@@ -253,13 +296,19 @@ export function saturday({state,save,sound,finish,leave,rest}){
       hero.x=clamp(hero.x+delta*dx/len,18,462);hero.y=clamp(hero.y+delta*dy/len,151,257);
       if(dx)hero.dir=Math.sign(dx);hero.frame=Math.floor(time*10)%4;
     }else hero.frame=0;
-    const i=places.findIndex(([,,x,,,y])=>Math.hypot(hero.x-x,hero.y-y)<21);
-    if(near!==i){near=i;say('Аня дома',i<0?objective():places[i][1]+' · Пробел или касание');}
+    const distances=places.map(([,,x,,,y])=>Math.hypot(hero.x-x,hero.y-y));
+    const d=Math.min(...distances);
+    const i=distances[goal()]<21?goal():d<21?distances.indexOf(d):-1;
+    if(near!==i){
+      near=i;
+      const title=active()?'Дальше · '+places[goal()][1]:'Аня дома';
+      say(i<0||active()&&i!==goal()?title:places[i][1]+' · Пробел или касание',objective());
+    }
   }
   function silva(dt){
     const phase=time%27;
     let x=447,y=153;
-    if(view==='rest'||view==='note'||phase>19){x=92;y=183;}
+    if(step()===3||view==='keepsake'||view==='rest'||view==='note'||phase>19){x=92;y=183;}
     else if(ball>0||phase>11){x=355;y=220;}
     else if(phase>6){x=199;y=172;}
     dog.play=ball>0;
@@ -267,7 +316,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
     const dx=x-dog.x,dy=y-dog.y,d=Math.hypot(dx,dy);
     dog.pose=d>3?'run':ball>0?'happy':view==='rest'||view==='note'||phase>20?'sit':'sniff';
     if(d>3){
-      const k=Math.min(d,dt*(ball>0?142:58))/d;dog.x+=dx*k;dog.y+=dy*k;dog.dir=dx>0?1:-1;
+      const k=Math.min(d,dt*(step()===3||view==="keepsake"?275:ball>0?142:58))/d;dog.x+=dx*k;dog.y+=dy*k;dog.dir=dx>0?1:-1;
     }
   }
   function adjust(x,y){
@@ -279,7 +328,19 @@ export function saturday({state,save,sound,finish,leave,rest}){
   }
   canvas.onpointerdown=e=>{
     e.preventDefault();canvas.focus({preventScroll:true});const [x,y]=point(e);
-    if(view==='room'){
+    if(view==='needle'){
+      if(Math.hypot(x-200,y-135)<102)advance();
+      else if(x>284&&x<410){drag=[x,y];canvas.setPointerCapture(e.pointerId);}
+    }else if(view==='cord'&&Math.abs(x-279)<44&&y>95){
+      drag=[x,y];canvas.setPointerCapture(e.pointerId);
+    }else if(view==='envelope'&&Math.abs(x-240)<93&&Math.abs(y-139)<61)advance();
+    else if(view==='room'){
+      if(active()){
+        const [,,gx,gy,rad]=places[goal()];
+        if(Math.hypot(x-gx,y-gy)<Math.max(28,rad)||(Math.abs(x-gx)<48&&Math.abs(y-gy+39)<16)){
+          approach(goal());return;
+        }
+      }
       const i=places.map(([,,a,b,r],i)=>({i,dist:Math.hypot(x-a,y-b)/r})).filter(s=>s.dist<1).sort((a,b)=>a.dist-b.dist)[0]?.i??-1;
       if(i>=0)approach(i);
       else if(Math.hypot(x-dog.x,y-dog.y+8)<18){say('Сильва','За ухом. Чуть левее. Вот так.');note(523);}
@@ -299,10 +360,17 @@ export function saturday({state,save,sound,finish,leave,rest}){
   canvas.onpointermove=e=>{
     if(!canvas.hasPointerCapture(e.pointerId))return;
     const [x,y]=point(e);
+    if(view==='cord'&&drag)pull=clamp(y-drag[1],0,58);
+    if(view==='needle'&&drag)pull=clamp(345-x,0,95);
     if(view==='fold'&&drag)drag=[x-237,y-132];
     if(view==='place')adjust(x,y);
   };
   canvas.onpointerup=e=>{
+    if(drag&&(view==='needle'||view==='cord')){
+      const [x,y]=point(e);
+      if(view==='needle'?Math.hypot(x-200,y-135)<102:y>=drag[1]-5)advance();
+      drag=null;pull=0;return;
+    }
     if(view==='fold'&&drag){
       const [x,y]=point(e),[a,b]=corners[f.draft.fold];
       drag=null;
@@ -310,7 +378,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
       else say('Чуть ближе','Доведи уголок до белой звёздочки в центре.');
     }
   };
-  canvas.onpointercancel=()=>{drag=null;};
+  canvas.onpointercancel=()=>{drag=null;pull=0;};
   const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   dlg.onkeydown=e=>{
     e.stopPropagation();
@@ -329,7 +397,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
     if(e.code==='Space'&&e.target===canvas){
       e.preventDefault();
       if(view==='room'&&near>=0)interact(near);
-      else if(['intro','fold','place','note'].includes(view))actions.firstChild.click();
+      else if(['intro','fold','place','note','needle','cord','envelope'].includes(view))actions.firstChild.click();
     }
   };
   dlg.onkeyup=e=>held.delete(e.code);
@@ -346,7 +414,8 @@ export function saturday({state,save,sound,finish,leave,rest}){
         visible={...f,stars:f.stars.slice()};
         if(selected>=0)visible.stars[selected]=preview;else visible.stars.push(preview);
       }
-      apartment(c,time,visible,hero,dog,view,near,view==='place'?(selected>=0?selected:f.stars.length):-1);
+      apartment(c,time,visible,hero,dog,view,near,view==='place'?(selected>=0?selected:f.stars.length):-1,goal());
+      eveningArt(c,view,time,pull,visible.stars,reduced?5:time-finalAt);
     }
     anim=requestAnimationFrame(paint);
   }

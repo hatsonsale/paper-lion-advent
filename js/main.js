@@ -1,5 +1,5 @@
-import {saturday} from './saturday.js?v=68';
-import {homeMarker,folded,lighthouseStars} from './saturdayArt.js?v=68';
+import {saturday} from './saturday.js?v=69';
+import {homeMarker,folded,lighthouseStars} from './saturdayArt.js?v=69';
 let inFlat=false;
 import {friday} from './friday.js?v=67';
 import {pub,evening,barRoom} from './fridayArt.js?v=67';
