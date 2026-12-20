@@ -1,5 +1,5 @@
-import {club} from './club.js?v=70';
-import {clubMap} from './rallyArt.js?v=70';
+import {club} from './club.js?v=71';
+import {clubMap} from './rallyArt.js?v=71';
 let inClub=false;
 import {saturday} from './saturday.js?v=69';
 import {homeMarker,folded,lighthouseStars} from './saturdayArt.js?v=69';

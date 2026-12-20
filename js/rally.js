@@ -6,25 +6,35 @@ export const cars=[
   ['Девятка','Пять дверей · резкий старт',55,15,2.25]
 ];
 export const tracks=[
-  ['Москва','Сити · мокрый асфальт',1550,'Лера',49,'Обходи такси и бери голубые молнии.'],
-  ['Екатеринбург','Исеть · первый снег',1740,'Женя',51,'На снегу скользко. Притормози перед поворотом.'],
-  ['Промзона','Ночная смена · заводское кольцо',1940,'Никита',53,'Держись внутри поворота. Оставь нитро на финиш.']
+  ['Москва','Сити · ночной тоннель',2000,'Кузнецова',51,'Обходи такси и бери голубые молнии.'],
+  ['Екатеринбург','Исеть · первый снег',2250,'Хейтер канала «Бумажный лев»',53,'На снегу скользко. Ищи свободную полосу между машинами.'],
+  ['Нижний Новгород','Ока · мост и Стрелка',2550,'Никита',55,'После моста пойдут связки поворотов. Прибереги нитро для Стрелки.']
 ];
 export const paints=['#fa4669','#ff9039','#fbd14b','#3edcd1','#5d85ff','#ae70ff','#f2f1e5','#49536b'];
 export const neon=['#55efff','#ff53b5','#a282ff','#a8f565',null];
 export const clamp=(a,b,c)=>Math.min(c,Math.max(b,a));
 export function bend(i,z){
-  return (.65+i*.18)*Math.sin(z/(85-10*i))+.31*Math.sin(z/39+i);
+  const section=z/tracks[i][2];
+  const bridge=i===2&&section>.32&&section<.61;
+  const arc=(.78+i*.16)*Math.sin(z/(77-9*i))+.36*Math.sin(z/35+i);
+  const twist=Math.max(0,Math.sin(section*Math.PI*4-1.6));
+  return arc*(bridge?.42:1)+twist*.42*Math.sin(z/24);
 }
 export function heat(i,kit){
   const traffic=[],cells=[];
-  for(let j=0;j<7+i*2;j++){
+  const length=tracks[i][2];
+  // Uniform traffic speed preserves passing gaps even for a slow first run.
+  for(let j=0;j<11+i*3;j++){
     const lane=(j*7+i+Math.floor(j/3))%3;
-    traffic.push({z:164+j*88,x:(lane-1)*.59,speed:22+j%3*2,car:{...kit,model:(j+1)%4,paint:j%2?2:6,glow:4,wing:0,mark:0,plate:'ТАКСИ'}});
+    const pair=i>0&&j% (i===1?6:5)===3;
+    for(let n=0;n<=(pair?1:0);n++){
+      traffic.push({z:164+j*(91-i*6),x:((lane+n)%3-1)*.59,speed:22,
+        car:{...kit,model:(j+n+1)%4,paint:(j+n)%2?2:6,glow:4,wing:0,mark:0,plate:'ТАКСИ'}});
+    }
   }
-  for(let j=0;j<9;j++)cells.push({z:118+203*j,x:[0,-.55,.55,0,.55,-.55][(j+i)%6]});
+  for(let j=0;118+207*j<length-45;j++)cells.push({z:118+207*j,x:[0,-.55,.55,0,.55,-.55][(j+i)%6]});
   return {i,kit,traffic,cells,x:0,v:0,z:0,speed:0,time:-3,idle:0,boost:55,flash:0,drift:0,slides:0,lead:false,
-    rival:{z:0,x:.59,car:{...kit,model:[1,3,2][i],paint:[5,0,7][i],glow:[1,3,2][i],mark:1,wing:1,plate:tracks[i][3].toUpperCase()}}};
+    rival:{z:0,x:.59,car:{...kit,model:[1,3,2][i],paint:[5,0,7][i],glow:[1,3,2][i],mark:1,wing:1,plate:['КУЗН','ХЕЙТЕР','НИКИТА'][i]}}};
 }
 export function step(h,dt,input){
   h.time+=dt;
@@ -41,7 +51,7 @@ export function step(h,dt,input){
   const fraction=h.speed/55;
   // Letting go of the wheel on the verge gently guides the car back to the tarmac.
   const assist=!steer&&Math.abs(h.x)>.74?h.x*.68:0;
-  const force=steer*turn*(slide?1.32:1)*Math.min(1,fraction+.3)-curve*fraction*fraction*.54-assist;
+  const force=steer*turn*(slide?1.32:1)*Math.min(1,fraction+.3)-curve*fraction*fraction*.59-assist;
   h.v+=(force-h.v)*Math.min(1,dt*(i===1?6:9));
   h.x=clamp(h.x+h.v*dt,-1.12,1.12);
   h.off=Math.abs(h.x)>.92;
@@ -64,12 +74,14 @@ export function step(h,dt,input){
     }
   }
   // Opponent takes a racing line, moving over for slower cars.
-  const obstacle=h.traffic.find(a=>a.z>=rival.z-6&&a.z<rival.z+38);
+  const obstacles=h.traffic.filter(a=>a.z>=rival.z-6&&a.z<rival.z+38);
   let line=.59*Math.cos(h.time*.69);
-  if(obstacle&&Math.abs(line-obstacle.x)<.36)line=obstacle.x<=0?.58:-.58;
+  const free=[-.59,0,.59].filter(x=>obstacles.every(a=>Math.abs(x-a.x)>.36));
   if(Math.abs(h.z-rival.z)<14&&Math.abs(line-h.x)<.34)line=h.x<=0?.56:-.56;
+  if(obstacles.length&&free.length)line=free.reduce((x,y)=>Math.abs(x-line)<Math.abs(y-line)?x:y);
   rival.x+=clamp(line-rival.x,-dt*1.35,dt*1.35);
-  rival.z+=Math.min(h.time*12,track[4]+2*Math.sin(h.time*.85))*dt;
+  rival.z+=Math.min(h.time*12,track[4]+2*Math.sin(h.time*.85)+(rival.z>track[2]-300?4:0))*dt;
+  if(rival.z>=track[2]&&rival.time==null)rival.time=h.time;
   if(!h.lead&&h.z>rival.z+4&&i===2&&!h.quip){message('Никита: у меня лагает');h.quip=true;}
   h.lead=h.z>rival.z;
   if(h.z>=track[2]){

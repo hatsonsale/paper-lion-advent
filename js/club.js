@@ -1,12 +1,12 @@
-import {cars,paints,neon,tracks,heat,step} from './rally.js?v=70';
-import {garage,lounge,race} from './rallyArt.js?v=70';
+import {cars,paints,neon,tracks,heat,step} from './rally.js?v=71';
+import {garage,lounge,race} from './rallyArt.js?v=71';
 import {playChip} from './chip.js?v=63';
 
 const tunes=[
   [115,57,'neon','A..EH..K M..K.H.E F..IH..E D.E.H.E.','A---A..A F---F..F D---D..D H---H..H','..E...H. ..E...A. ..D...F. ..E...H.'],
   [134,55,'rush','A.A.H..K .M.K.H.E A.A.H..K .E.D.E..','A.A.A..A H.H.H..H F.F.F..F D.D.E..E','..H...M. ..K...H. ..E...M. ..K...H.'],
   [128,60,'disco','E..H.K.. A..K.H.E F..I.H.. E.D..A..','A..A.A.A H..H.H.H F..F.F.F D..D.D.D','...E.H.. ...K.M.. ...F.I.. ...H.E..'],
-  [146,53,'phonk','A.A..H.A D.A.H.K. A.A..E.F K.H.D.E.','A..A..A. D..D..D. F..F..F. H..H..H.','..A.H..E ..A.K..H ..A.E..F ..E.H..K']
+  [132,57,'neon','A---H.K. M--K.H.E F---I.H. E--D.E.. A---H.K. M--K.H.E F--.H..K H---E---','A.A.A.A. A.A.A.A. F.F.F.F. H.H.H.H. A.A.A.A. D.D.D.D. F.F.F.F. H.H.H.H.','..E.H.M. ..E.H.M. ..I.M.I. ..K.M.K. ..E.H.M. ..H.K.H. ..I.M.I. ..K.M.K.']
 ];
 const presets=['АНЯ','ЛЕВ','ЕКБ','БАЙТ','А020','ВС'];
 const parts=[
@@ -20,6 +20,12 @@ const parts=[
 ];
 export function club({state,save,sound,finish,leave}){
   const f=state.club20??={kit:{model:0,paint:0,rim:0,wing:1,glow:0,mark:2,plate:'АНЯ'},results:[],done:false};
+  // Keep the original cup and unlocked races, but compare times only over equal distances.
+  if(!f.longCourse){
+    f.shortCourse=f.results.map(r=>({...r}));
+    f.results=f.results.map(r=>({win:r.win,best:null}));
+    f.longCourse=true;
+  }
   const kit=f.kit;
   const dlg=document.createElement('dialog');dlg.id='club20';dlg.setAttribute('aria-label','Воскресенье в компьютерном клубе');
   dlg.innerHTML='<header><b>20 ДЕК · БАЙТ</b><button class="audio"></button><button class="close" aria-label="На карту">✕</button></header><canvas width="640" height="360" tabindex="0" aria-label="Гоночный клуб"></canvas><section><h2></h2><p aria-live="polite"></p><nav></nav><div class="picks"></div><footer></footer></section>';
@@ -70,7 +76,7 @@ export function club({state,save,sound,finish,leave}){
     page('routes','Ночной кубок  ·  '+f.results.length+' / 3','Финишируй на всех трёх трассах за звезду. Победы и лучшее время сохраняются отдельно.');
     tracks.forEach(([title,desc,len,rival],i)=>{
       const result=f.results[i];
-      const b=button((i+1)+'   '+title+'    ·    '+(result?(result.win?'★ ':'✓ ')+result.best.toFixed(1)+' с':len+' м')+'\n'+desc+'   /   '+rival,()=>{which=i;brief();},picks,i===f.results.length);
+      const b=button((i+1)+'   '+title+'    ·    '+(result?(result.win?'★ ':'✓ ')+(result.best==null?len+' м':result.best.toFixed(1)+' с'):len+' м')+'\n'+desc+'   /   '+rival,()=>{which=i;brief();},picks,i===f.results.length);
       b.disabled=i>f.results.length;
     });
     button('В гараж',shop);
@@ -102,13 +108,14 @@ export function club({state,save,sound,finish,leave}){
     f.results[which]={best:Math.min(prev?.best??Infinity,h.time),win:h.lead||!!prev?.win};
     if(f.results.length===3&&!f.done){f.done=true;finish();}
     save();
-    const line=which===2?(h.lead?'Никита: можно реванш? Я только понял, где тут нитро.':'Никита: давай ещё кружок? Я оплачу следующий час.'):h.lead?'Лев: вот это заезд!':'Лев: финиш есть! Попробуй срезать следующий поворот.';
+    const line=which===2?(h.lead?'Никита: можно реванш? Я только понял, где тут нитро.':'Никита: давай ещё кружок? Я оплачу следующий час.'):which===1?(h.lead?'Хейтер: отписываюсь. До следующего заезда.':'Хейтер: вообще-то я все посты читаю.'):
+      h.lead?'Кузнецова: а давай ещё один заезд?':'Кузнецова: на прямой жми нитро!';
     page('result',(h.lead?'Победа':'Второе место')+'  ·  '+h.time.toFixed(1)+' с',line+'\nДрифт '+h.slides.toFixed(1)+' с   /   Рекорд '+f.results[which].best.toFixed(1)+' с'+(which===2?'   /   ★ Звезда в альбоме':''));
     button(which===2?'Выйти из-за компьютера':'Следующая трасса',which===2?ending:()=>{which++;brief();},footer,true);
     button('Реванш',brief);button('В гараж',shop);
   }
   function ending(){
-    const reply=f.results[2].win?'Никита: ага. Меня сейчас на промзоне очень хорошо заземлили.':'Никита: ага. А куда делись два часа?';
+    const reply=f.results[2].win?'Никита: ага. Меня сейчас в Нижнем очень хорошо заземлили.':'Никита: ага. А куда делись два часа?';
     page('end','★ Станция №20 пройдена','Аня: ну что, заземлился?\n'+reply+'\nПобеды '+f.results.filter(a=>a.win).length+' / 3. Твоя машина у дома, рядом со станцией №19.');
     button('На карту',exit,footer,true);button('Ещё заезд',menu);
   }
