@@ -235,7 +235,7 @@ export function openSilva({state,save,sound,finish,leave}){
   }
   function done(){
     show('done','Вечер на троих','★ 15 ДЕКАБРЯ  /  '+scoreOf(file));
-    say('Аня, Никита и Сильва',file.movie?'Смотрим «'+file.movie+'». Никита обещал. Сильва — свидетель. На диване свободно полтора места.':'Сильва теперь гуляет с тобой. Название фильма можно вписать в любой момент.');
+    say('Аня, Никита и Сильва',file.movie?'Смотрим «'+file.movie+'». Никита обещал. Сильва — свидетель. На диване свободно полтора места.':'Сильва ждёт тебя у магазина №15. Название фильма можно вписать в любой момент.');
     btn('На прогулку',exit);btn(file.movie?'Изменить фильм':'Выбрать фильм',promise);
     if(!both())btn('Только новые пары',()=>stage('shop'));
     btn('Повторить квиз',()=>{file.film=0;file.music=0;file.guess=0;file.points=0;stage('shop');},sub);
@@ -297,11 +297,13 @@ export function openSilva({state,save,sound,finish,leave}){
 }
 
 // Outdoor companion. Only her permanent unlock and catches belong in the save.
-export function companion(state,anya,lion,care,save,sound){
+export function companion(state,anya,care,save,sound){
   const button=document.createElement('button');
   button.id='silva-ball';button.hidden=true;button.textContent='Мяч Сильве';
   document.getElementById('game-stage').append(button);
-  let x=anya.x,y=anya.y,dir=1,pose='sit',ball=null,aim=false,age=0,previous=performance.now(),affection=0;
+  const home={x:356,y:1432};
+  const nearby=()=>state.silva15?.walking&&Math.hypot(anya.x-home.x,anya.y-home.y)<108;
+  let x=home.x,y=home.y,dir=-1,pose='sit',ball=null,aim=false,age=0,previous=performance.now(),affection=0;
   function cancel(){
     aim=false;button.textContent='Мяч Сильве';
   }
@@ -311,8 +313,9 @@ export function companion(state,anya,lion,care,save,sound){
     aim=true;button.textContent='Куда бросить? · Отмена';button.blur();
   };
   function click(gx,gy){
-    if(!state.silva15?.walking||!aim)return false;
-    cancel();ball={x:gx,y:Math.min(2030,Math.max(127,gy)),sx:anya.x,sy:anya.y-12,t:0,back:false};
+    if(!nearby()||!aim)return false;
+    const k=Math.min(1,100/Math.max(1,Math.hypot(gx-home.x,gy-home.y)));
+    cancel();ball={x:home.x+(gx-home.x)*k,y:home.y+(gy-home.y)*k,sx:anya.x,sy:anya.y-12,t:0,back:false};
     button.textContent='Апорт!';return true;
   }
   function pet(gx,gy){
@@ -321,27 +324,19 @@ export function companion(state,anya,lion,care,save,sound){
   }
   function update(active){
     const now=performance.now(),dt=Math.min(.05,(now-previous)/1000);previous=now;
-    button.hidden=!active||!state.silva15?.walking;
-    if(button.hidden){if(aim)cancel();return;}
+    button.hidden=!active||!nearby();
+    if(button.hidden&&aim)cancel();
+    if(!active||!state.silva15?.walking)return;
     age+=dt;affection=Math.max(0,affection-dt);
-    const dist=Math.hypot(anya.x-x,anya.y-y);
-    if(dist>470){x=anya.x+20;y=anya.y;ball=null;cancel();}
-    const phase=age%19;
-    let tx=anya.x+anya.dir*26,ty=anya.y+7;
-    if(phase<5){tx=anya.x+Math.cos(age*2.5)*36;ty=anya.y+Math.sin(age*2.5)*23;}
-    else if(phase>14&&state.metLion){tx=lion.x-15;ty=lion.y+5;}
-    if(ball){
-      ball.t+=dt;
-      if(ball.back){tx=anya.x+13;ty=anya.y+6;}
-      else {tx=ball.x;ty=ball.y;}
-    }
-    tx=Math.min(466,Math.max(14,tx));ty=Math.min(2034,Math.max(127,ty));
+    if(ball)ball.t+=dt;
+    const {x:tx,y:ty}=ball&&!ball.back?ball:home;
     const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy);
     if(d>3 && (!affection||ball)){
-      const step=Math.min(d,dt*(ball?174:dist>64?215:114));
+      const step=Math.min(d,dt*174);
       x+=dx/d*step;y+=dy/d*step;if(Math.abs(dx)>1)dir=Math.sign(dx);pose='run';
     }else{
-      pose=affection?'happy':phase>14?'sniff':'sit';
+      if(!ball||ball.back){x=home.x;y=home.y;dir=-1;}
+      pose=affection?'happy':'sit';
       if(ball&&ball.t>.48&&d<=3){
         if(!ball.back)ball.back=true;
         else{
@@ -352,7 +347,7 @@ export function companion(state,anya,lion,care,save,sound){
     }
   }
   function draw(c){
-    corgi(c,x,y,age*60,dir,pose,.63);
+    corgi(c,x,y,age*60,dir,pose,.75);
     if(affection){c.font='bold 10px sans-serif';c.fillStyle='#cd2453';c.textAlign='center';c.fillText('♥',x,y-19);}
     if(ball){
       const q=Math.min(1,ball.t/.48);

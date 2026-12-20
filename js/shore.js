@@ -210,3 +210,48 @@ function church(ctx,x,y,t) {
   r(light,8,-26,40,40);
   ctx.restore();
 }
+
+// The last stretch of December. Leave the middle of the street clear for the lanterns.
+export function winterWalk(ctx,t,top,bottom,missing){
+  const box=brush(ctx);
+  const visible=y=>y>=top-14&&y<bottom+98;
+  for(let i=0;i<22;i++){
+    const y=2025+i*41;
+    if(!visible(y))continue;
+    for(const x of [18+i*19%39,463-i*13%34]){
+      if(x<100&&((y>=2040&&y<=2130)||(y>=2320&&y<=2390))||
+         x>400&&((y>=2050&&y<=2130)||(y>=2570&&y<=2665)||y>=2810))continue;
+      if(!missing&&i%5===3)drawFestiveTree(ctx,x,y,t);
+      else drawPineTree(ctx,x,y,1+i%3*.25);
+    }
+    for(let j=0;j<7;j++){
+      const x=(i*67+j*83)%469,h=y-j*6;
+      box('#f3f8ff',x,h,7,2);box('#f3f8ff',x+8,h-1,2,1);
+    }
+  }
+  for(const [x,y,dome] of [[404,1990,false],[78,2198,true],[395,2261,false],[405,2454,true],[85,2540,false],[404,2750,false],[73,2868,true]]){
+    if(visible(y))cottage(ctx,x,y,dome,t,!missing);
+  }
+  for(const [x,y] of [[92,2042],[405,2176],[84,2444],[392,2547],[81,2710],[318,2811]]){
+    if(!visible(y))continue;
+    if(missing)drawPineTree(ctx,x,y,1.5);
+    else drawGrandChristmasTree(ctx,x,y,t);
+  }
+  // Two tram stops with a moving red car and a sagging contact wire.
+  for(const [x,y] of [[0,2094],[354,2600]]){
+    if(!visible(y))continue;
+    box(blue,x,y,126,2);box('#93aace',x,y+5,126,2);
+    for(let i=0;i<126;i+=7)box('#758bae',x+i,y,2,7);
+    for(let i=0;i<126;i++)box(night,x+i,y-49+Math.sin(i/40)*3,1,1);
+    for(const a of [9,115]){box(night,x+a,y-53,3,52);box(snow,x+a-1,y-55,5,3);}
+    const a=x+26+Math.round(22*Math.sin(t/120+x));
+    box(night,a+32,y-46,3,14);box(night,a+26,y-47,16,2);
+    box(night,a,y-34,73,30);box('#af3944',a+2,y-32,69,26);
+    box('#fbe7bd',a+2,y-17,69,4);box(snow,a+1,y-36,71,4);
+    for(let j=0;j<7;j++){
+      box(night,a+4+j*9,y-30,8,12);box(missing?blue:amber,a+5+j*9,y-29,6,9);
+    }
+    for(const dx of [9,53])box(night,a+dx,y-5,10,5);
+    box(amber,a+68,y-11,4,3);
+  }
+}

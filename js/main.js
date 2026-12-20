@@ -1,3 +1,6 @@
+import {club} from './club.js?v=70';
+import {clubMap} from './rallyArt.js?v=70';
+let inClub=false;
 import {saturday} from './saturday.js?v=69';
 import {homeMarker,folded,lighthouseStars} from './saturdayArt.js?v=69';
 let inFlat=false;
@@ -11,7 +14,7 @@ let onDetour=false;
 import {travelUral} from './ural.js?v=64';
 import {station as uralStation,mistress,lizard} from './uralArt.js?v=64';
 let inUral=false;
-import {openSilva,companion,scoreOf} from './silva.js?v=63';
+import {openSilva,companion,scoreOf} from './silva.js?v=70';
 import {storefront,corgi} from './silvaArt.js?v=62';
 let inStore=false;
 import {lightsOut,caseNight} from './blackout.js?v=60';
@@ -20,10 +23,10 @@ import {detective,cap} from './caseArt.js?v=58';
 let inBureau=false;
 import {createLion} from './lion.js?v=56';
 import {isNight,twilight} from './night.js?v=57';
-import { createCare } from './care.js?v=68';
+import { createCare } from './care.js?v=70';
 import { enterConcert } from './concert.js?v=50';
 let inConcert = false;
-import { skyline, shore, valley } from './shore.js?v=61';
+import { skyline, shore, valley, winterWalk } from './shore.js?v=70';
 import {
   ADVENT_CONFIG,
   ADVENT_DAYS,
@@ -32,7 +35,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=68';
+} from './days.js?v=70';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -142,9 +145,9 @@ function loadState() {
     if (raw) {
       const saved = JSON.parse(raw);
       if (Array.isArray(saved?.completedDays)) {
-        // Old day 15 was the lighthouse. Never turn its star into a new task.
+        // The lighthouse used to be day 15, then day 21. Keep its star with the gift.
         saved.completedDays = [...new Set(saved.completedDays.map(n =>
-          !saved.calendarVersion && n === 15 ? 21 : n
+          ((!saved.calendarVersion && n === 15) || ((saved.calendarVersion || 0) < 3 && n === 21)) ? ADVENT_DAYS.length : n
         ))].filter(n => Number.isInteger(n) && n >= 1 && n <= ADVENT_DAYS.length);
         return saved;
       }
@@ -183,7 +186,7 @@ function saveState() {
 }
 
 const state = loadState();
-state.calendarVersion = 2;
+state.calendarVersion = 3;
 if (!Array.isArray(state.discoveries)) state.discoveries = [];
 if (!Array.isArray(state.coins)) state.coins = [];
 window.addEventListener('pagehide', () => { if (gameStarted) saveState(); });
@@ -442,11 +445,11 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
-const silva=companion(state,player,lion,care,saveState,sound);
+const silva=companion(state,player,care,saveState,sound);
 const pet=createLion({state,player,lion,care,sound,save:saveState,available:canVisit,keys});
 drawPaperLionSprite(document.querySelector('#lion-pocket canvas').getContext('2d'),8,12,0);
 let nearStop=null;
@@ -626,7 +629,7 @@ function renderAlbum() {
     if(d.day===15 && unlocked){
       if(done){
         const info=document.createElement('p'), f=state.silva15;
-        info.textContent=(f?.movie?'Фильм на вечер — «'+f.movie+'». ':'')+'Угадано '+(f?scoreOf(f):'—')+' · Мяч принесён '+(f?.catches||0)+' раз';
+        info.textContent=(f?.movie?'Фильм на вечер — «'+f.movie+'». ':'')+'Угадано '+(f?scoreOf(f):'—')+' · Мяч принесён '+(f?.catches||0)+' раз. Сильва ждёт у магазина №15.';
         card.append(info);
       }
       if(!indoors()&&!fenceHop){
@@ -687,6 +690,19 @@ function renderAlbum() {
         enter.textContent=f?.done?'Вернуться домой':f?'Продолжить субботу':'Зайти домой';
         enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
         card.querySelector('.album-card-top').after(enter);
+      }
+    }
+    if(d.day===20 && unlocked && !indoors() && !fenceHop){
+      const f=state.club20;
+      const enter=document.createElement('button');
+      enter.id='open-club';enter.className='btn-primary';
+      enter.textContent=f?.done?'В гараж · ещё заезд':f?.entered?'Продолжить кубок':'В компьютерный клуб';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
+      if(f?.results.length){
+        const info=document.createElement('p');
+        info.textContent='Финиши '+f.results.length+' / 3 · Победы '+f.results.filter(a=>a.win).length+' / 3';
+        card.append(info);
       }
     }
     albumGrid.appendChild(card);
@@ -777,6 +793,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='club'){
+    care.stories.suspend();inClub=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    club({state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inClub=false;}});
+    return;
+  }
   if(dayObj.task?.type==='saturday'){
     care.stories.suspend();inFlat=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
@@ -2202,6 +2225,7 @@ function renderWorld(still=false) {
     valley(ctx,still?395:tick,missing);
     storefront(ctx,399,1426);
     if(!state.silva15?.walking)corgi(ctx,356,1432,tick,-1,"sit",.75);
+    if(camY+VIEW_H>1880)winterWalk(ctx,still?395:tick,camY,camY+VIEW_H,missing);
     shore(ctx, tick, WORLD_H, isDayCompleted(ADVENT_DAYS.length));
   }
   for (const step of footprints) {
@@ -2347,8 +2371,12 @@ function renderWorld(still=false) {
 
   uralStation(ctx,77,1543,tick/60);
   marker(ctx,411,1647);
+  clubMap(ctx,tick/60,state.club20?.done?state.club20.kit:null);
   homeMarker(ctx,state.saturday19?.done,tick/60);
-  if(!missing&&state.saturday19?.done)lighthouseStars(ctx,state.saturday19.stars,tick/60);
+  if(!missing&&state.saturday19?.done){
+    ctx.save();ctx.translate(0,WORLD_H-2064);
+    lighthouseStars(ctx,state.saturday19.stars,tick/60);ctx.restore();
+  }
   ctx.save();ctx.translate(225,1725);ctx.scale(.48,.48);
   pub(ctx,0,0,tick/60,0,isDayUnlocked(ADVENT_DAYS[17]));ctx.restore();
   if(!still && nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
@@ -2961,7 +2989,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -2988,7 +3016,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if (inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
@@ -3114,18 +3142,18 @@ canvas.addEventListener('pointerdown', (e) => {
   if (gyScreen < 0 || gyScreen > VIEW_H) return;
   const gy = gyScreen + camY;
   if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
-  if(silva.click(gx,gy))return;
+  if(silva.click(gx,gy)||silva.pet(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,21]]
-    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19?44:32) && Math.abs(gy-y)<(n===13?42:30));
+  const building = [[82,1886,20],[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,ADVENT_DAYS.length]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19||n===20?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
     return;
   }
 
-  if(!ADVENT_DAYS.some(d=>Math.hypot(gx-d.x,gy-d.y+10)<22) && silva.pet(gx,gy))return;
+
   // The lion can be tapped, but never block a nearby lantern.
   if(state.metLion && Math.hypot(gx-lion.x,gy-lion.y+5)<11 &&
      !ADVENT_DAYS.some(d=>Math.hypot(gx-d.x,gy-d.y+10)<18)){
@@ -3278,6 +3306,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.club20;
   delete state.saturday19;
   delete state.friday18;
   delete state.walk17;
