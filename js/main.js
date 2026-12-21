@@ -1,5 +1,5 @@
-import {casino} from './casino.js?v=72';
-import {door as casinoDoor,sparks as casinoLights} from './casinoArt.js?v=72';
+import {casino} from './casino.js?v=73';
+import {door as casinoDoor,sparks as casinoLights} from './casinoArt.js?v=73';
 let inCasino=false;
 import {club} from './club.js?v=71';
 import {clubMap} from './rallyArt.js?v=71';

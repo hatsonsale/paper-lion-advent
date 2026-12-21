@@ -1,3 +1,4 @@
+import {total} from './challenges.js?v=73';
 import {brush} from './detourArt.js?v=66';
 import {drawPaperLionSprite,drawNikitaSprite} from './sprites.js?v=57';
 import {eveningWear} from './night.js?v=57';
@@ -294,6 +295,20 @@ function memory(c,id,x,y,t){
 function memories(c,t,g){
   const {r,txt,glow}=brush(c);
   person(c,300,67,'Никита',2.6,-1);txt('Никита',203,47,16,gold);
+  if(g.mode==='puzzle'){
+    const q=g.f.quest,sum=total(q);
+    txt('ТРИ КАРТЫ   /   21 ОЧКО',300,83,16,gold);
+    q.cards.forEach((n,j)=>{
+      const x=65+94*j,on=q.chosen.includes(n),y=121-(on?19:0);
+      if(on){glow(x,y+53,72,'#eeb94f80');r(gold,x-44,y-4,88,116);}
+      r(on?'#fff5cd':'#eddbc1',x-40,y,80,108);
+      txt(n,x-21,y+24,21,wine);memory(c,n-1,x,y+60,t);
+      txt(on?'✓':'♦',x+26,y+98,17,on?felt:ruby);
+    });
+    r(ink,102,251,396,59);
+    txt(q.chosen.length?q.chosen.join(' + ')+' = '+sum:'0 / 21',300,281,24,sum>21?'#ff8b86':sum===21?mint:gold);
+    txt('КАРТЫ  '+q.chosen.length+' / 3',300,301,13,paper);return;
+  }
   if(g.mode==='sun'){
     glow(300,191,148,'#eaa44fbb');face(c,-1,241,100,118);r(ink,264,156,72,48);
     txt('21',300,191,34,gold);txt('Последняя карта',300,301,17,paper);return;
@@ -337,11 +352,11 @@ function dawn(c,t,g){
 }
 export function paint(c,t,g){
   const {r,txt,disk,glow}=brush(c);
-  if(g.mode==='hall'||g.mode==='intro'){room(c,t,g,g.mode==='intro');return;}
+  if(g.mode==='hall'||g.mode==='intro'||g.mode==='again'){room(c,t,g,g.mode==='intro');return;}
   if(g.mode==='dawn'){dawn(c,t,g);return;}
   r(gradient(c,'#321524','#731d31'),0,0,600,340);
   for(let j=0;j<4;j++)oval(c,300,170,345-j*6,202-j*6,[ink,'#915335',gold,felt][j]);
-  if(g.mode==='vip'||g.mode==='sun'){memories(c,t,g);return;}
+  if(g.mode==='vip'||g.mode==='sun'||g.mode==='puzzle'){memories(c,t,g);return;}
   if(g.mode==='blackjack')blackjack(c,t,g);
   if(g.mode==='wheel')roulette(c,t,g);
   if(g.mode==='slots')reels(c,t,g);

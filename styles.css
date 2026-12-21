@@ -3603,3 +3603,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
  #casino21 section {max-height:calc(96dvh - 56px);overflow:auto;padding:8px;}
  #casino21 button {font-size:12px;padding:5px;min-height:33px;}
 }
+#casino21 aside:not(:empty){border-left:3px solid #e8ba72;padding:6px 10px;margin-bottom:9px;font:600 14px/1.35 system-ui;color:#ffdea2;background:#38202b;}
+#casino21[data-stage=puzzle] nav button {padding-inline:6px;min-width:36px;}
+#casino21[data-stage=puzzle] nav button[aria-pressed=true]{color:#102d25;background:#a9ebca;}
+#casino21[data-stage=puzzle] nav button:disabled{opacity:.42;}

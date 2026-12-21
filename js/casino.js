@@ -1,12 +1,14 @@
-import {places,paint,captions} from './casinoArt.js?v=72';
+import {newRound,record,progress,total} from './challenges.js?v=73';
+import {places,paint,captions} from './casinoArt.js?v=73';
 import {wheel,red,bets,roulette,deal,score,showdown,reels,prize,symbols} from './tables.js?v=72';
 const message='я вообще хотел сегодня просто сделать казино, потому что двадцать одно очко и всё такое.\n\nа потом прочитал твоё окошко и подумал, что мне в этом году и так довольно сильно повезло.';
-const welcome=[['Лев','Аня, сегодня самый короткий день в году.'],['Аня','И что?'],['Лев','А ночь самая длинная. Надо же как-то её провести.'],['Охранник','Добрый вечер. Вам 21 фишка. В VIP-зал пустим за три отметки. Проигрыш тоже считается.']];
+const welcome=[['Лев','Аня, сегодня самый короткий день в году.'],['Аня','И что?'],['Лев','А ночь самая длинная. Надо же как-то её провести.'],['Охранник','Добрый вечер. Вам 21 фишка. В VIP-зал пустим за три отметки. У каждого стола своё задание. Береги фишки!']];
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 export function casino({state,save,sound,finish,leave}){
   const f=state.casino21??={chips:21,played:[],group:0,turned:[],intro:0,done:false};
+  f.quest??=newRound();
   const dlg=document.createElement('dialog');dlg.id='casino21';dlg.setAttribute('aria-label','Ставки сделаны');
-  dlg.innerHTML='<header><b>♦ CASINO 21</b><span></span><button class="music"></button><button class="exit" aria-label="На карту">✕</button></header><canvas width="600" height="340" tabindex="0" aria-label="Игровой зал"></canvas><section><h2></h2><p aria-live="polite"></p><nav></nav><footer></footer></section>';
+  dlg.innerHTML='<header><b>♦ CASINO 21</b><span></span><button class="music"></button><button class="exit" aria-label="На карту">✕</button></header><canvas width="600" height="340" tabindex="0" aria-label="Игровой зал"></canvas><section><h2></h2><p aria-live="polite"></p><aside></aside><nav></nav><footer></footer></section>';
   document.body.append(dlg);
   const el=q=>dlg.querySelector(q),canvas=el('canvas'),c=canvas.getContext('2d'),nav=el('nav'),footer=el('footer');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,6 +33,7 @@ export function casino({state,save,sound,finish,leave}){
   function page(id,title,text){
     target=null;hero.moving=false;held.clear();g.mode=id;g.age=reduced&&id==='dawn'?4:0;g.near=-1;
     dlg.dataset.stage=id;el('h2').textContent=title;el('p').textContent=text;
+    el('aside').textContent=progress(f,id);
     nav.replaceChildren();footer.replaceChildren();status();canvas.focus({preventScroll:true});dlg.scrollTop=0;
   }
   function btn(label,fn,host=nav,primary=false){
@@ -43,12 +46,23 @@ export function casino({state,save,sound,finish,leave}){
   }
   const unlocked=()=>f.played.length===3;
   function hall(){
-    page('hall',unlocked()?'Никита ждёт в VIP-зале':'Сыграй за тремя столами',unlocked()?'Подойди к золотой двери в центре.':'Коснись стола или подойди стрелками и нажми пробел. Достаточно одной партии за каждым столом.');
+    page('hall',unlocked()?'Никита ждёт в VIP-зале':'Сыграй за тремя столами',unlocked()?'Подойди к золотой двери в центре.':'Коснись стола или подойди стрелками и нажми пробел. Выполни три задания для доступа в VIP-зал.');
     places.forEach(([id,label],i)=>{
       const done=f.played.includes(id);
-      btn((done?'✓ ':'')+label,()=>walk(i),nav,unlocked()?i===4:!done&&i<3);
+      const q=f.quest;
+      const count=[q.high+'/2',q.bets.length+'/3',q.seen.length>=5?q.spins+'/3':q.seen.length+'/5'];
+      btn((done?'✓ ':'')+label+(!done&&i<3?' '+count[i]:''),()=>walk(i),nav,unlocked()?i===4:!done&&i<3);
     });
-    if(f.done)btn('Встретить рассвет',dawn,footer);
+    if(f.done&&!f.replaying){
+      btn('Встретить рассвет',dawn,footer);
+      btn('Новый круг',()=>{
+        page('again','Сыграем ещё раз?','Звезда и фишки останутся. Начнём задания и карты-воспоминания заново.');
+        btn('Начать заново',()=>{
+          if(f.hand){f.chips+=f.hand.bet;delete f.hand;}
+          Object.assign(f,{replaying:true,quest:newRound(),played:[],group:0,turned:[]});save();hall();
+        },nav,true);back();
+      },footer);
+    }
   }
   function walk(i){
     const [,,x,,y]=places[i];target={x,y,i};held.clear();canvas.focus({preventScroll:true});
@@ -73,7 +87,7 @@ export function casino({state,save,sound,finish,leave}){
   function visit(i){
     if(i===4){
       if(!unlocked()){el('p').textContent='Охранник ждёт отметки. Осталось сыграть — '+places.slice(0,3).filter(a=>!f.played.includes(a[0])).map(a=>a[1]).join(', ')+'.';return;}
-      if(f.group===4)sun();else memories();
+      if(f.group===4)lastHand();else memories();
     }else if(i===3)bar();
     else table(i);
   }
@@ -152,11 +166,42 @@ export function casino({state,save,sound,finish,leave}){
   function settle(delta,label){
     const id=g.mode,i=places.findIndex(p=>p[0]===id);
     f.chips+=delta;
-    if(!f.played.includes(id))f.played.push(id);
+    record(f,id,g.hand,kind,g.reels);
     g.settled=true;g.delta=delta;save();note(delta>0?79:58);
-    page(id,delta===0?'Ничья':(delta>0?'+':'')+delta+' ◉',label+(unlocked()?' · VIP-зал открыт':' · Отметка получена'));
-    btn(unlocked()?'К Никите':'В зал',()=>{hall();if(unlocked())walk(4);},nav,true);
-    btn('Ещё партию',()=>table(i));if(unlocked())back();
+    const done=f.played.includes(id);
+    page(id,delta===0?'Ничья':(delta>0?'+':'')+delta+' ◉',label+(unlocked()?' · VIP-зал открыт':''));
+    if(!done){
+      if(i===1){
+        const next=[0,1,2].find(k=>!f.quest.bets.includes(k));
+        kind=2*next;
+      }
+      btn('Ещё партию',()=>table(i),nav,true);back();
+    }else{
+      btn(unlocked()?'К Никите':'В зал',()=>{hall();if(unlocked())walk(4);},nav,true);
+      btn('Ещё партию',()=>table(i));if(unlocked())back();
+    }
+  }
+  function lastHand(){
+    const q=f.quest;
+    if(q.solved){sun();return;}
+    const sum=total(q),full=q.chosen.length===3;
+    page('puzzle','Последняя раздача',full?(sum===21?'Никита: ровно двадцать одно. А теперь переверни последнюю карту.':
+      (sum>21?'Перебор на '+(sum-21):'Не хватает '+(21-sum))+'. Коснись выбранной карты, чтобы убрать её.'):
+      'Никита: выбери три дня декабря, чтобы в сумме получился 21. Считать будем по номерам карт.');
+    for(const n of q.cards){
+      const on=q.chosen.includes(n);
+      const b=btn(String(n),()=>choose(n));b.setAttribute('aria-pressed',String(on));b.disabled=full&&!on;
+    }
+    if(full&&sum===21)btn('Карта №21',()=>{q.solved=true;save();sun();},footer,true);
+    else if(q.chosen.length)btn('Снять карты',()=>{q.chosen=[];save();lastHand();},footer);
+    back();
+  }
+  function choose(n){
+    const q=f.quest;
+    if(q.chosen.includes(n))q.chosen=q.chosen.filter(a=>a!==n);
+    else if(q.chosen.length<3)q.chosen.push(n);
+    else return;
+    note(54+n);save();lastHand();
   }
   function memories(){
     const a=5*f.group;
@@ -164,8 +209,8 @@ export function casino({state,save,sound,finish,leave}){
     page('vip','Двадцать карт до рассвета',a===0?'Никита: деньги убери. Давай посмотрим, что нам выпало за эти двадцать дней.':'Можно переворачивать карты по одной или открыть весь ряд.');
     const ready=f.turned.length===5;
     for(let i=a;i<a+5;i++)btn((f.turned.includes(i)?'✓ ':'')+(i+1),()=>flip(i));
-    if(ready)btn(a===15?'Карта №21':'Следующий ряд',()=>{
-      f.group++;f.turned=[];save();if(f.group===4)sun();else memories();
+    if(ready)btn(a===15?'Последняя раздача':'Следующий ряд',()=>{
+      f.group++;f.turned=[];save();if(f.group===4)lastHand();else memories();
     },footer,true);
     else btn('Открыть ряд',()=>{f.turned=[a,a+1,a+2,a+3,a+4];save();note(71);memories();},footer,true);
     back();
@@ -179,10 +224,11 @@ export function casino({state,save,sound,finish,leave}){
     btn('Перевернуть карту',dawn,nav,true);back();
   }
   function dawn(){
+    f.replaying=false;
     if(!f.done){f.done=true;finish();save();}
     page('dawn','★ Станция №21 пройдена',message);
     btn('На карту',exit,nav,true);btn('Вернуться в зал',hall);
-    btn('Пересмотреть карты',()=>{f.group=0;f.turned=[];save();memories();},footer);
+    btn('Пересмотреть карты',()=>{f.group=0;f.turned=[];f.quest.solved=false;f.quest.chosen=[];save();memories();},footer);
   }
   canvas.onpointerdown=e=>{
     const rect=canvas.getBoundingClientRect(),x=600*(e.clientX-rect.left)/rect.width,y=340*(e.clientY-rect.top)/rect.height;
@@ -190,6 +236,9 @@ export function casino({state,save,sound,finish,leave}){
     if(g.mode==='hall'){
       const i=places.findIndex(([,,a,b])=>Math.abs(x-a)<75&&y>=b-57&&y<=b+35);
       if(i>=0)walk(i);else target={x:clamp(x,25,575),y:clamp(y,109,315),i:-1};
+    }else if(g.mode==='puzzle'&&y>=90&&y<=235){
+      const j=Math.round((x-65)/94);
+      if(j>=0&&j<6)choose(f.quest.cards[j]);
     }else if(g.mode==='vip'&&y>=113&&y<=248){
       const j=Math.round((x-88)/106);
       if(j>=0&&j<5)flip(5*f.group+j);
