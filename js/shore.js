@@ -229,7 +229,7 @@ export function winterWalk(ctx,t,top,bottom,missing){
       box('#f3f8ff',x,h,7,2);box('#f3f8ff',x+8,h-1,2,1);
     }
   }
-  for(const [x,y,dome] of [[404,1990,false],[78,2198,true],[395,2261,false],[405,2454,true],[85,2540,false],[404,2750,false],[73,2868,true]]){
+  for(const [x,y,dome] of [[78,2198,true],[395,2261,false],[405,2454,true],[85,2540,false],[404,2750,false],[73,2868,true]]){
     if(visible(y))cottage(ctx,x,y,dome,t,!missing);
   }
   for(const [x,y] of [[92,2042],[405,2176],[84,2444],[392,2547],[81,2710],[318,2811]]){

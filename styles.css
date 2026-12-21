@@ -3570,3 +3570,36 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
  #club20[data-stage=race] {width:98vw;}
  #club20[data-stage=race] canvas {width:100%;max-height:calc(97dvh - 102px);object-fit:contain;}
 }
+
+/* Станция 21 */
+#casino21 {margin:auto;padding:0;width:min(890px,97vw,calc((100dvh - 244px)*1.76));min-width:min(97vw,510px);max-width:98vw;max-height:97dvh;overflow:auto;background:#201422;color:#fff4d4;border:1px solid #bc9258;border-radius:14px;overscroll-behavior:contain;font:15px/1.35 system-ui;box-shadow:0 12px 70px #070510aa;}
+#casino21::backdrop {background:#0b0615e8;}
+#casino21 header,#casino21 nav,#casino21 footer {display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+#casino21 header {background:#371629;padding:7px 13px;border-bottom:1px solid #865233;}
+#casino21 header b {letter-spacing:.13em;font:700 17px Georgia,serif;color:#ffda8b;margin-right:auto;}
+#casino21 header span {font:600 14px monospace;color:#ffe1a0;white-space:pre;}
+#casino21 canvas {width:100%;display:block;cursor:pointer;touch-action:none;outline:none;image-rendering:pixelated;}
+#casino21 section {padding:12px 17px;}
+#casino21 h2 {font:700 23px/1.25 Georgia,serif;color:#ffdb99;}
+#casino21 p {white-space:pre-line;margin:5px 0 11px;}
+#casino21[data-stage=dawn] p {font:18px/1.35 Georgia,serif;}
+#casino21 button,#casino21 select {border:1px solid #97634b;color:#fff0d3;background:#492136;padding:8px 13px;min-height:38px;border-radius:7px;cursor:pointer;font:600 14px/1.25 system-ui;touch-action:manipulation;}
+#casino21 .main,#casino21 button[aria-pressed=true] {background:#f2c57f;border-color:#ffe8b7;color:#251321;}
+#casino21 button:hover {border-color:#ffdf91;}
+#casino21 button:disabled,#casino21 select:disabled {opacity:.55;}
+#casino21 section button {flex:auto;}
+#casino21 footer:not(:empty) {margin-top:7px;}
+@media(max-width:680px){
+ #casino21 header,#casino21 section {padding:8px;gap:5px;}
+ #casino21 header b {font-size:13px;letter-spacing:0;}
+ #casino21 header span {font-size:12px;}
+ #casino21 h2 {font-size:19px;}
+ #casino21 button,#casino21 select {font-size:13px;padding:7px;}
+ #casino21 p {font-size:14px;}
+}
+@media(orientation:landscape) and (max-height:515px){
+ #casino21[open] {display:grid;grid-template-columns:54% 46%;align-items:center;width:98vw;min-width:0;}
+ #casino21 header {grid-column:1/-1;}
+ #casino21 section {max-height:calc(96dvh - 56px);overflow:auto;padding:8px;}
+ #casino21 button {font-size:12px;padding:5px;min-height:33px;}
+}
