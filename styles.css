@@ -3607,3 +3607,34 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #casino21[data-stage=puzzle] nav button {padding-inline:6px;min-width:36px;}
 #casino21[data-stage=puzzle] nav button[aria-pressed=true]{color:#102d25;background:#a9ebca;}
 #casino21[data-stage=puzzle] nav button:disabled{opacity:.42;}
+
+/* 22 декабря */
+#show22 {margin:auto;padding:0;width:min(940px,97vw,calc((100dvh - 235px)*1.77));min-width:min(97vw,500px);max-width:98vw;max-height:97dvh;overflow:auto;background:#291d30;color:#fff4db;border:1px solid #cb8866;border-radius:14px;overscroll-behavior:contain;font:15px/1.4 system-ui;box-shadow:0 12px 70px #070510aa;}
+#show22::backdrop {background:#10091ed9;}
+#show22 header,#show22 nav,#show22 footer {display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+#show22 header {background:#442133;padding:7px 13px;border-bottom:1px solid #865233;}
+#show22 header b {letter-spacing:.1em;font:700 15px Georgia,serif;color:#ffda8b;margin-right:auto;}
+#show22 header span {font:600 14px monospace;color:#ffe1a0;}
+#show22 canvas {width:100%;display:block;cursor:pointer;touch-action:none;outline:none;image-rendering:pixelated;}
+#show22 section {padding:12px 17px;}
+#show22 h2 {font:700 23px/1.25 Georgia,serif;color:#ffdb99;}
+#show22 p {white-space:pre-line;margin:5px 0 11px;}
+#show22 button {border:1px solid #97634b;color:#fff0d3;background:#552e43;padding:9px 13px;min-height:40px;border-radius:7px;cursor:pointer;font:600 14px/1.25 system-ui;touch-action:manipulation;}
+#show22 .main,#show22 button[aria-pressed=true] {background:#ffd287;border-color:#ffe8b7;color:#251321;}
+#show22 button:hover {border-color:#ffdf91;}
+#show22 section button {flex:auto;}
+#show22 footer:not(:empty) {margin-top:7px;}
+@media(max-width:680px){
+ #show22 header,#show22 section {padding:8px;gap:5px;}
+ #show22 header b {font-size:12px;letter-spacing:0;}
+ #show22 header span {font-size:11px;}
+ #show22 h2 {font-size:19px;}
+ #show22 button {font-size:13px;padding:7px;}
+ #show22 p {font-size:14px;}
+}
+@media(orientation:landscape) and (max-height:515px){
+ #show22[open] {display:grid;grid-template-columns:54% 46%;align-items:center;width:98vw;min-width:0;}
+ #show22 header {grid-column:1/-1;}
+ #show22 section {max-height:calc(96dvh - 56px);overflow:auto;padding:8px;}
+ #show22 button {font-size:12px;padding:5px;min-height:33px;}
+}
