@@ -1,3 +1,6 @@
+import {neptuneDay} from './flood.js?v=75';
+import {floodMark} from './floodArt.js?v=75';
+let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
 let inShow=false;
@@ -7,7 +10,7 @@ let inCasino=false;
 import {club} from './club.js?v=71';
 import {clubMap} from './rallyArt.js?v=71';
 let inClub=false;
-import {saturday} from './saturday.js?v=69';
+import {saturday} from './saturday.js?v=75';
 import {homeMarker,folded,lighthouseStars} from './saturdayArt.js?v=69';
 let inFlat=false;
 import {friday} from './friday.js?v=67';
@@ -41,7 +44,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=74';
+} from './days.js?v=75';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -182,12 +185,14 @@ function saveState() {
     const serialized = JSON.stringify(state);
     if (localStorage.getItem(STORAGE_KEY) !== lastSave) {
       showRewardToast('Прогресс изменился в другой вкладке', 'Обнови страницу перед продолжением.');
-      return;
+      return false;
     }
     localStorage.setItem(STORAGE_KEY, serialized);
     lastSave = serialized;
+    return true;
   } catch {
     showRewardToast('Не удалось сохранить прогулку', 'Проверь, разрешено ли браузеру хранить данные.');
+    return false;
   }
 }
 
@@ -482,7 +487,7 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inFlood && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
@@ -756,6 +761,18 @@ function renderAlbum() {
       enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
       card.querySelector('.album-card-top').after(enter);
     }
+    if(d.day===23&&unlocked&&!indoors()&&!fenceHop){
+      const enter=document.createElement('button');
+      enter.id='open-flood';enter.className='btn-primary';
+      enter.textContent=done?'Вернуться к Нептуну':state.flood23?'Продолжить плавание':'Сесть в лодку';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
+      if(state.flood23?.art){
+        const info=document.createElement('p');
+        info.textContent='«'+state.flood23.art.title+'» · Картина дома у Ани, станция №19.';
+        card.append(info);
+      }
+    }
     albumGrid.appendChild(card);
   }
   updateHUD();
@@ -844,6 +861,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='flood'){
+    care.stories.suspend();inFlood=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    neptuneDay({state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inFlood=false;}});
+    return;
+  }
   if(dayObj.task?.type==='show'){
     care.stories.suspend();inShow=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
@@ -2436,6 +2460,7 @@ function renderWorld(still=false) {
 
   uralStation(ctx,77,1543,tick/60);
   marker(ctx,411,1647);
+  floodMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[22])&&!missing);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
   casinoDoor(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[20])&&!missing);
   if(!missing&&state.casino21?.done)casinoLights(ctx,ADVENT_DAYS,tick/60);
@@ -3070,7 +3095,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -3097,7 +3122,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if (inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
@@ -3226,8 +3251,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if(silva.click(gx,gy)||silva.pet(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[237,2073,22],[405,1966,21],[82,1886,20],[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,ADVENT_DAYS.length]]
-    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19||n===20||n===21||n===22?44:32) && Math.abs(gy-y)<(n===13?42:30));
+  const building = [[217,2157,23],[237,2073,22],[405,1966,21],[82,1886,20],[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,ADVENT_DAYS.length]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19||n===20||n===21||n===22||n===23?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
@@ -3387,6 +3412,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.flood23;
   delete state.show22;
   delete state.casino21;
   delete state.club20;

@@ -1,3 +1,4 @@
+import {renderer} from './watercolor.js?v=75';
 import {eveningArt,apartment,places,workshop,threshold,palettes,corners} from './saturdayArt.js?v=69';
 import {clamp} from './detourArt.js?v=66';
 import {playChip} from './chip.js?v=63';
@@ -103,6 +104,11 @@ export function saturday({state,save,sound,finish,leave,rest}){
     if(!step()&&f.draft)return 'На столе лежит начатая звезда. Давай закончим её.';
     return route[step()][2];
   }
+  const art=state.flood23?.art;
+  const gallery=art?renderer():null;
+  function seeArt(){
+    page('gallery','Выставка на крыше');say('Аня · 23 декабря','«'+art.title+'»');back();
+  }
   function room(){
     page('room','Ленивая суббота');near=-1;
     say(active()?'Дальше · '+places[goal()][1]:'Суббота удалась',objective());
@@ -115,6 +121,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
     button('Украсить',decorate);
     button('Свет и погода',ambient);
     button('Что здесь есть?',directory,nav);
+    if(art)button('Моя картина',seeArt,nav);
     if(f.done)button('Записка Никиты',notePage,nav);
   }
   function closeup(){
@@ -335,6 +342,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
       drag=[x,y];canvas.setPointerCapture(e.pointerId);
     }else if(view==='envelope'&&Math.abs(x-240)<93&&Math.abs(y-139)<61)advance();
     else if(view==='room'){
+      if(art&&x>=335&&x<=418&&y>=6&&y<=56){seeArt();return;}
       if(active()){
         const [,,gx,gy,rad]=places[goal()];
         if(Math.hypot(x-gx,y-gy)<Math.max(28,rad)||(Math.abs(x-gx)<48&&Math.abs(y-gy+39)<16)){
@@ -407,6 +415,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
     melody();if(view==='room')move(dt);silva(dt);
     c.imageSmoothingEnabled=false;
     if(view==='paper'||view==='fold')workshop(c,time,view==='paper'?preview:f.draft,drag,view==='fold'&&!reduced?clamp((time-openAt)*1.6,0,1):1);
+    else if(view==='gallery'){c.save();c.scale(.75,.75);gallery(c,art,time);c.restore();}
     else if(view==='kingdom')threshold(c,time,true);
     else{
       let visible=f;
@@ -415,6 +424,11 @@ export function saturday({state,save,sound,finish,leave,rest}){
         if(selected>=0)visible.stars[selected]=preview;else visible.stars.push(preview);
       }
       apartment(c,time,visible,hero,dog,view,near,view==='place'?(selected>=0?selected:f.stars.length):-1,goal());
+      if(art&&!['place','decor','keepsake'].includes(view)){
+        c.save();c.fillStyle='#653a32';c.fillRect(335,6,84,51);
+        c.fillStyle='#f9d091';c.fillRect(337,8,80,47);c.translate(339,10);c.scale(76/640,43/360);
+        gallery(c,art,time);c.restore();
+      }
       eveningArt(c,view,time,pull,visible.stars,reduced?5:time-finalAt);
     }
     anim=requestAnimationFrame(paint);
