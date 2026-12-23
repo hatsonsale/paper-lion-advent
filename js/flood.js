@@ -1,28 +1,46 @@
-import {stops,flood,puzzle,rooftop,opening,tramPoster} from './floodArt.js?v=75';
-import {renderer,tools,skies,colors} from './watercolor.js?v=75';
+import {bridgeLevel,trace,gridPoint,stream,flow,route,tram,rail,stems,sequencer,gameArt} from './rescueGames.js?v=76';
+import {stops,flood,rooftop,opening,finale} from './floodArt.js?v=76';
+import {renderer,tools,skies,colors} from './watercolor.js?v=76';
 import {clamp} from './detourArt.js?v=66';
 const talk=[
- ['Аня','Лев, почему ты в лодке?'],
- ['Лев','Все немного расстроились.'],
- ['Аня','Прямо все?'],
- ['Лев','Особенно Нептун. Вон у кинотеатра Никита. Бери весло.']
+ ['Аня','Лев, почему ты в лодке? И где улица?'],
+ ['Лев','Под нами. Помнишь прогноз про полнолуние? Все сегодня чуть что — в слёзы. А Нептун как раз сел рисовать Москву.'],
+ ['Аня','Только не говори, что он плакал прямо на рисунок.'],
+ ['Лев','Одну слезинку уронил. Но в полнолуние у него всё с бумаги попадает в город. На листе клякса, а у нас вон трамвай плывёт.'],
+ ['Аня','Так пусть нарисует, как вода уходит!'],
+ ['Лев','Краски смыло на четыре крыши. Поможем тем, кто там застрял, и заберём баночки. С каждой клякса будет подсыхать.']
 ];
+const jars=['Жёлтая','Коралловая','Голубая','Сиреневая'];
 const stories=[
- ['Я смотрел ролик, где кот и пёс встретились после долгой разлуки. А тут у них мост размыло.','Они встретились. Ну вот, я опять.'],
- ['Я вспомнила, что однажды у меня была целая сосиска.','Теперь у меня целых три. А нет. Теперь две.'],
- ['Я уже третий час объявляю следующую остановку. Схема под дождём разошлась по кусочкам.','Нашлась конечная! Следующая остановка — выставка под открытым небом.'],
- ['Весь вечер играю одну и ту же грустную мелодию. Поможешь придумать ей другое окончание?','А вот это уже можно сыграть и на бис!']
+ ['Досмотрел ролик, где кот и пёс встретились через три года. Выхожу из кино, а они прямо тут, на разных берегах. Я уже второй раз реву.','Поможешь собрать мост? Я им с другого берега жёлтой баночкой помашу.','Смотри, как хвостом машет! Ой. Лев, у тебя ещё есть салфетка?'],
+ ['У меня была целая сосиска. Я решила съесть её попозже. А потом наступило попозже, и она уплыла.','Вон целая связка плывёт! Ты греби, а я буду ловить с носа лодки. Баночку я уже выловила.','Теперь у меня целых шесть. А нет. Уже пять.'],
+ ['Всегда ворчала, когда на конечной все выходили, а я одна ехала в депо. А сейчас так хочется услышать хоть одно «вы на следующей выходите?».','Ни одного водителя поблизости. Поведёшь трамвай? Я обилечу пассажиров и отдам тебе голубую краску.','Первый рейс за мной. И хоть бы кто спросил, куда мы едем!'],
+ ['Играл на пустой крыше и вдруг вспомнил, как в детстве мама всегда хлопала мне из кухни. Даже когда я ошибался. А тут только эхо.','А давай сделаем из этой мелодии танцевальную? Тут есть целый пульт. Сиреневую краску я пока поставлю на пюпитр.','Слышишь? Это нам из окон хлопают. Ещё и с соседней улицы!']
 ];
-const roofTalk=[['Аня','Нептун, прекрати! Это ты всё затопил?'],['Нептун','Угу.'],['Аня','А что случилось?'],['Нептун','Да ничего конкретного. Я вообще-то сел порисовать. А потом как-то слишком много воды добавил.'],['Нептун','Хочешь вместе? Я принёс целое небо. Можешь рисовать прямо на нём.']];
+const roofTalk=[
+ ['Аня','Нептун, прекрати! Мы тебе принесли краски. Ты чего расплакался-то?'],
+ ['Нептун','Рисовал, как все вечером идут домой. У кого-то на кухне горит свет, кто-то собаку выгуливает. А меня на рисунке нигде нет.'],
+ ['Нептун','Хотел нарисовать, что и меня кто-нибудь ждёт. И тут капнуло.'],
+ ['Аня','Вообще-то тебя уже ждут. Внизу целый трамвай. У нас сегодня открытие выставки.'],
+ ['Нептун','А что выставлять будем? Я же всё размыл.'],
+ ['Аня','Сейчас нарисуем. Ты только подержи баночки.']
+];
 const tasks=[
  ['Мост для двоих','Соедини кота с собакой. Вращай плитки касанием. Мятным подсвечивается путь от кота.'],
- ['Операция «Сосиска»','Проведи Сильву на плоту к трём сосискам. Нажимай на соседние клетки или двигайся стрелками. Льдины обходи.'],
- ['Последний трамвай','Верни схему на место. Нажми на два фрагмента, чтобы поменять их местами. Луна справа вверху.'],
- ['Свет в конце такта','Посмотри, как загораются клавиши. Повтори мелодию в своём темпе.']
+ ['Всё пропало','Лови 6 сосисок. Коснись нужной полосы или жми ↑ ↓. Обходи водовороты и хлам. До 100% азарта скомандуй «Сидеть!».'],
+ ['Последний трамвай','Собери пассажиров.'],
+ ['Слишком грустно','Включи три дорожки или больше. Настрой свой микс и устрой дискотеку.']
 ];
-const notes=['До','Ми','Соль','Ля'],keys=[60,64,67,69];
 export function neptuneDay({state,save,sound,finish,leave}){
   const f=state.flood23??={intro:0,saved:[],x:115,y:273,roof:0};
+  // Resume v75 visitors at their existing checkpoint, with an optional recap.
+  if(!f.story76){
+    if(f.intro>=4||f.saved.length)f.intro=talk.length;
+    else f.intro=0;
+    if(f.roof>=5||f.done)f.roof=roofTalk.length;
+    else f.roof=0;
+    f.story76=true;
+  }
   const dlg=document.createElement('dialog');dlg.id='flood23';dlg.setAttribute('aria-label','Нептун, прекрати');
   dlg.innerHTML='<header><b>23 ДЕКАБРЯ</b><span></span><button class="audio"></button><button class="exit" aria-label="На карту">✕</button></header><canvas width="640" height="360" tabindex="0" aria-label="Затопленный город"></canvas><section><strong></strong><p aria-live="polite"></p><nav></nav><div class="palette"></div><footer></footer></section>';
   document.body.append(dlg);
@@ -31,12 +49,14 @@ export function neptuneDay({state,save,sound,finish,leave}){
   const g={saved:f.saved,x:f.x,y:f.y,mode:'',i:0,cam:clamp(f.x-320,0,1420)};
   const pic=f.draft??={sky:0,title:'',strokes:[]};
   const undo=[],redo=[];
-  let frame,last=performance.now(),t=0,muted=!sound.userWantsMusic,beat=0,next=0,stroke=null,tool=0,color=0,size=12,playing=false,flashAt=0,melody=0,seqStart=0;
+  let frame,last=performance.now(),t=0,muted=!sound.userWantsMusic,beat=0,next=0,stroke=null,tool=0,color=0,size=12;
   clearTimeout(sound.resumeTimer);sound.stopMusic(true);sound.ensureContext();
+  const mix=sequencer(sound.ctx);
   function note(n,d=.5,v=.05){if(!muted)sound.playPianoNote(440*2**((n-69)/12),d,v);}
   function music(){
+    if(g.mode==='inside'&&g.scene===4&&g.mix&&!document.hidden){mix.tick(g.mix,!muted);return;}
     if(muted||t<next||document.hidden||g.mode==='game'&&g.i===3)return;
-    const day=g.mode==='opening',line=day?[60,64,67,72,76,72,69,67]:[69,72,76,83,81,76,74,72,65,69,72,79,76,72,67,64];
+    const day=g.mode==='opening'||g.mode==='inside',line=day?[60,64,67,72,76,72,69,67]:[69,72,76,83,81,76,74,72,65,69,72,79,76,72,67,64];
     if(beat%4===0)note(line[beat%line.length]-24,3,.026);
     note(line[beat++%line.length],day?.93:2.1,.022);next=t+(day?.36:.78);
   }
@@ -49,9 +69,9 @@ export function neptuneDay({state,save,sound,finish,leave}){
     return true;
   }
   function page(id,title,text){
-    stop();playing=false;dlg.classList.remove('wide');g.mode=id;dlg.dataset.stage=id;g.since=t;
+    stop();dlg.classList.remove('wide');g.mode=id;dlg.dataset.stage=id;g.since=t;
     for(const n of [nav,palette,footer])n.replaceChildren();
-    say(title,text);el('header span').textContent=f.done?'★ Получена':'Крыши  '+f.saved.length+' / 4';
+    say(title,text);el('header span').textContent=f.done?'★ Получена':'Краски  '+f.saved.length+' / 4';
     canvas.setAttribute('aria-label',id==='studio'?'Холст':title);
     canvas.focus({preventScroll:true});dlg.scrollTop=0;store();
   }
@@ -60,14 +80,20 @@ export function neptuneDay({state,save,sound,finish,leave}){
     if(primary)b.className='main';return b;
   }
   function back(){btn('В лодку',sea,footer);}
+  function recap(i=0){
+    page('intro',...talk[i]);
+    btn(i===talk.length-1?'В лодку':'Дальше',()=>i===talk.length-1?sea():recap(i+1),nav,true);
+    if(i<talk.length-1)back();
+  }
   function intro(){
-    page('intro',...talk[f.intro]);btn(f.intro===3?'Оттолкнуться от берега':'Дальше',()=>{f.intro++;if(f.intro<4)intro();else sea();},nav,true);
+    page('intro',...talk[f.intro]);btn(f.intro===talk.length-1?'Оттолкнуться от берега':'Дальше',()=>{f.intro++;if(f.intro<talk.length)intro();else sea();},nav,true);
   }
   function sea(){
-    page('sea','Нептун, прекрати',f.saved.length===4?'Вода отступает. Плыви к мастерской Нептуна.':'Подплыви к каждой крыше. Выбери имя или управляй лодкой стрелками. У причала нажми пробел.');
+    page('sea','Нептун, прекрати',f.saved.length===4?'Все четыре краски у тебя. Отвези их Нептуну, чтобы вернуть городу сушу.':'Собери четыре краски, которые смыло с рисунка. Выбери имя или плыви стрелками и нажми пробел у крыши.');
     stops.forEach(([name],i)=>btn((f.saved.includes(i)?'✓ ':'')+name,()=>sail(i),nav,i===(f.saved.length===4?4:stops.findIndex((_,j)=>!f.saved.includes(j)))));
     if(f.roof===roofTalk.length)btn('В мастерскую',studio,footer);
     if(f.done)btn('На выставку',exhibit,footer);
+    btn('Что случилось?',()=>recap(),footer);
   }
   function sail(i){
     held.clear();canvas.focus({preventScroll:true});g.target={i,x:stops[i][1],y:227+f.saved.length*6};
@@ -87,82 +113,135 @@ export function neptuneDay({state,save,sound,finish,leave}){
   function dock(i){
     g.i=i;
     if(i===4){
-      if(f.saved.length<4){say('Нептун','Я пока отжимаю акварель. Загляни к остальным, ладно?');return;}
+      if(f.saved.length<4){say('Нептун','Мне ещё нужны краски. Вот что осталось найти. '+jars.filter((_,j)=>!f.saved.includes(j)).join(', ')+'.');return;}
       if(f.roof<roofTalk.length)roof();else studio();return;
     }
-    page('visit',stops[i][0],stories[i][0]);
-    btn(f.saved.includes(i)?'Сыграть ещё раз':'Помочь',game,nav,true);back();
+    const again=f.saved.includes(i);
+    page('visit',stops[i][0],stories[i][again?2:0]);
+    if(again)btn('Сыграть ещё раз',game,nav,true);
+    else btn('Чем помочь?',()=>{
+      page('visit',stops[i][0],stories[i][1]);
+      btn(['Собрать мост','За сосисками','За рычаги','К пульту'][i],game,nav,true);back();
+    },nav,true);
+    back();
   }
   function roof(){
-    page('roof',...roofTalk[f.roof]);btn(f.roof===4?'Взять кисть':'Дальше',()=>{f.roof++;if(f.roof<5)roof();else studio();},nav,true);back();
+    page('roof',...roofTalk[f.roof]);btn(f.roof===roofTalk.length-1?'Взять кисть':'Дальше',()=>{f.roof++;if(f.roof<roofTalk.length)roof();else studio();},nav,true);back();
   }
   function won(){
-    if(!f.saved.includes(g.i))f.saved.push(g.i);
-    note(79,1.3);page('won',stops[g.i][0],stories[g.i][1]);
+    if(g.i===0)delete f.bridgeLevel;
+    if(g.i===2)delete f.stopIndex;
+    const fresh=!f.saved.includes(g.i);
+    if(fresh)f.saved.push(g.i);
+    note(79,1.3);page('won',stops[g.i][0],stories[g.i][2]+(fresh?'\n'+jars[g.i]+' краска в лодке. Вода отступила ещё на одну ступеньку.':''));
+    g.fresh=fresh;
     btn(f.saved.length===4?'К Нептуну':'Плыть дальше',()=>{sea();if(f.saved.length===4)sail(4);},nav,true);
   }
   function game(){
-    page('game',...tasks[g.i]);g.cursor=0;
+    page('game',...tasks[g.i]);
     if(g.i===0){
-      g.paths=[[2,3],[0,3],[0,2],[1,2],[1,3],[0,1],[2,3],[1,2],[0,1]];
-      bridge();
-      btn('Повернуть выбранную',()=>turn(g.cursor));btn('Подсказка',()=>say('Лев','От кота сначала вверх, потом направо, дважды вниз, направо и вверх.'));
+      g.b=bridgeLevel(f.bridgeLevel||0);
+      btn('Повернуть',()=>turn(g.b.cursor),nav,true);
+      btn('Подсказка',()=>{
+        const b=g.b;if(b.route)return;
+        const j=b.path.find(k=>!b.solution[k].every(d=>b.paths[k].includes(d)));
+        if(j!=null){b.cursor=j;turn(j);}
+      });
     }else if(g.i===1){
-      Object.assign(g,{dx:0,dy:2,grid:['..#..*.','.*#.#..','.#...#.','...#.#.','.#.#*..'],dir:1,food:[]});
-      ['←','↑','↓','→'].forEach((v,j)=>btn(v,()=>dog(...[[-1,0],[0,-1],[0,1],[1,0]][j])));
+      g.b=stream();g.b.slow=reduced;g.b.count=f.catchCount||0;
+      btn('↑ Выше',()=>lane(-1));btn('↓ Ниже',()=>lane(1));
+      btn('Сильва, сидеть!',calm,nav,true);
+      const slow=btn('Тихий ход',()=>{g.b.slow=!g.b.slow;slow.setAttribute('aria-pressed',String(g.b.slow));});
+      slow.setAttribute('aria-pressed',String(g.b.slow));
     }else if(g.i===2){
-      g.poster=tramPoster();g.pieces=[4,2,0,5,1,3];g.selected=-1;
-      for(let j=0;j<6;j++)btn(j+1,()=>swap(j));
-    }else{melody=0;organ();}
-    btn('Заново',game,footer);back();
-  }
-  function bridge(){
-    g.lit=new Set();
-    if(!g.paths[3].includes(3))return;
-    g.lit.add(3);
-    for(const i of g.lit)for(const d of g.paths[i]){
-      const n=i+[-3,1,3,-1][d];
-      if(d===1&&i%3===2||d===3&&i%3===0)continue;
-      if(g.paths[n]?.includes((d+2)%4))g.lit.add(n);
+      g.b=tram(f.stopIndex||0);railPanel();
+    }else{
+      g.b={on:[false,false,false,false,false,false],step:-1};
+      stems.forEach((v,i)=>btn(v,()=>toggle(i)).setAttribute('aria-pressed','false'));
+      btn('Устроить дискотеку',disco,footer,true);
     }
-    if(g.lit.has(5)&&g.paths[5].includes(1))won();
+    if(g.i===1||g.i===2)btn('Пауза',pause,footer).className='pause';
+    btn('Заново',()=>{if(g.i===1)f.catchCount=0;game();},footer);back();
+  }
+  function pause(){
+    const b=g.b;
+    b.paused=!b.paused;
+    el('.pause').textContent=b.paused?'Продолжить':'Пауза';
+    for(const n of nav.children)n.disabled=b.paused;
   }
   function turn(j){
-    g.cursor=j;g.paths[j]=g.paths[j].map(d=>(d+1)%4);note(59+j);bridge();
+    const b=g.b;if(j<0||j>=b.paths.length||b.route)return;
+    b.cursor=j;b.paths[j]=b.paths[j].map(d=>(d+1)%4);note(59+j%12);
+    if(trace(b)){
+      b.meet=reduced?1:0;nav.replaceChildren();footer.replaceChildren();
+      say('Никита', ['Ты видела? Он его узнал! Смотри, они уже бегут к следующему мосту.','На другом берегу их ждёт целый двор. Остался последний канал.','Всё, я держусь. Просто дождь на лицо попал.'][b.level]);
+      if(b.level<2)f.bridgeLevel=b.level+1;
+      store();
+      btn(b.level===2?'Забрать краску':'Следующий мост',b.level===2?won:game,nav,true);back();
+    }
   }
-  function dog(dx,dy){
-    const x=g.dx+dx,y=g.dy+dy,v=g.grid[y]?.[x];
-    if(!v||v==='#'){note(44);return;}
-    g.dx=x;g.dy=y;if(dx)g.dir=dx;
-    if(v==='*'&&!g.food.includes(y*7+x)){g.food.push(y*7+x);note(72+g.food.length*2);}
-    if(g.food.length===3)won();
+  function lane(delta){
+    const b=g.b;if(b.paused)return;b.lane=clamp(b.lane+delta,0,3);
   }
-  function swap(i){
-    const j=g.selected;
-    if(j===-1){g.selected=i;note(57);return;}
-    [g.pieces[i],g.pieces[j]]=[g.pieces[j],g.pieces[i]];g.selected=-1;note(64);
-    if(g.pieces.every((v,k)=>v===k))won();
+  function calm(){
+    const b=g.b;if(b.paused)return;
+    b.energy=0;b.message='Сильва села. На всякий случай на Льва.';b.show=1.5;note(64);
   }
-  function organ(){
-    g.seq=[[0,1,2],[1,0,2,3],[0,2,1,3,2]][melody];
-    nav.replaceChildren();notes.forEach((v,i)=>btn(v,()=>key(i)));btn('Прослушать',listen);
-    listen();
+  function railPanel(){
+    const b=g.b;nav.replaceChildren();
+    say('Рейс №23 · '+route[b.index][0],'Стрелка '+(b.index%2?'вниз ↓':'вверх ↑')+'. Выбери путь, дай ход и нажми «Стоп» в зелёной зоне. Затем звони.');
+    btn('↑ Вверх',()=>switchTo(-1));btn('↓ Вниз',()=>switchTo(1));
+    btn('Ход',()=>speed(94));btn('Тише',()=>speed(40));btn('Стоп',()=>speed(0));
+    btn('Звонок',bell,nav,true);
   }
-  function listen(){
-    g.hit=0;g.flash=-1;playing=true;seqStart=t+.45;
-    say('Фраза '+(melody+1)+' / 3','Смотри на клавиши и запомни порядок.');
+  function speed(v){const b=g.b;if(!b.paused&&!b.picked){b.speed=v;b.hint='';note(v?46:51);}}
+  function switchTo(dir){
+    const b=g.b;if(b.paused||b.picked)return;
+    if(b.branch){b.hint='Стрелка позади. «Заново» вернёт к ней.';return;}
+    b.lever=dir;note(59);
+    [...nav.children].slice(0,2).forEach((el,j)=>el.setAttribute('aria-pressed',String(dir===(j?1:-1))));
   }
-  function pattern(){
-    if(!playing){if(t>flashAt)g.flash=-1;return;}
-    const j=Math.floor((t-seqStart)/.78);
-    if(j>=g.seq.length){playing=false;g.flash=-1;say('Теперь ты','Повтори последовательность. Можно прослушать ещё раз.');return;}
-    if(j>=0&&g.flash!==g.seq[j]){g.flash=g.seq[j];note(keys[g.flash],.8);el('p').textContent='Слушай  ·  '+notes[g.flash];}
+  function bell(){
+    const b=g.b;if(b.paused||b.picked)return;
+    note(83,1);note(95,.65,.025);b.ding=.7;
+    if(b.pos<474)b.hint='Ещё рано. Веди до мятной полосы.';
+    else if(b.pos>586)b.hint='Проехали! Нажми «Заново» для повтора перегона.';
+    else if(b.branch!==(b.index%2?1:-1))b.hint='Другой путь! Повтори только этот перегон.';
+    else if(b.speed)b.hint='Сначала останови вагон.';
+    else{
+      b.picked=true;b.hint='';say('Пассажир '+(b.index+1),route[b.index][2]);
+      nav.replaceChildren();footer.replaceChildren();
+      if(b.index<3)f.stopIndex=b.index+1;
+      store();btn(b.index===3?'На конечную':'Дальше по маршруту',b.index===3?won:game,nav,true);back();
+    }
   }
-  function key(i){
-    if(playing)return;
-    note(keys[i]);g.flash=i;flashAt=t+.32;
-    if(i!==g.seq[g.hit]){say('Попробуй ещё раз','Сначала этой фразы. '+g.seq.map(n=>notes[n]).join(' · '));g.hit=0;return;}
-    if(++g.hit===g.seq.length){if(++melody===3)won();else organ();}
+  function toggle(i){
+    const b=g.b;if(b.party)return;
+    b.on[i]=!b.on[i];nav.children[i].setAttribute('aria-pressed',String(b.on[i]));
+    const count=b.on.filter(Boolean).length;
+    say('На пульте · '+count+' / 6',count>=3?'Уже танцуют! Меняй состав группы или начинай дискотеку.':'Включи ещё '+(3-count)+' дорожки. Можно нажимать прямо на пульт.');
+  }
+  function disco(){
+    const b=g.b;
+    if(b.on.filter(Boolean).length<3){say('Органист','Мне бы хотя бы три дорожки. Лай тоже считается!');return;}
+    b.party=true;f.band=b.on.slice();store();
+    nav.replaceChildren();footer.replaceChildren();say('Дискотека на крыше','Органист: мама бы сейчас уже танцевала на кухне.');
+    btn('Забрать краску',won,nav,true);
+    btn('Изменить микс',game);
+  }
+  function updateGame(dt,motion){
+    const b=g.b;
+    if(!b.paused){
+      if(g.i===0&&b.route)b.meet=Math.min(1,b.meet+dt*.62);
+      if(g.i===1){
+        const prev=b.count;
+        if(flow(b,dt,note)){delete f.catchCount;won();return;}
+        if(prev!==b.count){f.catchCount=b.count;store();}
+      }
+      if(g.i===2&&!b.picked)rail(b,dt);
+      if(g.i===3&&!document.hidden)mix.tick(b,!muted);
+    }
+    gameArt(c,motion,g);
   }
   function snapshot(){return {sky:pic.sky,strokes:pic.strokes};}
   function remember(){
@@ -179,8 +258,12 @@ export function neptuneDay({state,save,sound,finish,leave}){
     el('header span').textContent=tools[tool]+' · '+size;
   }
   function studio(){
-    page('studio','Мастерская на крыше','Рисуй пальцем или мышью. Сохрани картину, чтобы открыть выставку и повесить её у Ани.');
-    tools.forEach((v,i)=>{const b=btn(v,()=>{tool=i;sync();});b.dataset.tool=i;});
+    page('studio','Мастерская на крыше','Все краски на месте. Нарисуй, каким ты хочешь увидеть город. Сохрани картину, и рисунок оживёт на выставке.');
+    tools.forEach((v,i)=>{
+      const b=btn(v,()=>{tool=i;sync();el('p').textContent=i>=11?'Коснись холста, чтобы поставить героя. Размер меняется ползунком.':'Рисуй на холсте. Для картины на стене нажми «Сохранить картину».';
+      });b.dataset.tool=i;
+      if(i>=11)b.className='actor';
+    });
     colors.forEach((v,i)=>{
       const b=btn('',()=>{color=i;sync();},palette);b.style.background=v;b.dataset.color=i;
       b.setAttribute('aria-label',['Жёлтый','Коралловый','Розовый','Сиреневый','Голубой','Мятный','Белый','Чернильный'][i]);
@@ -216,8 +299,30 @@ export function neptuneDay({state,save,sound,finish,leave}){
   }
   function exhibit(){
     g.art=f.art;beat=0;next=0;
-    page('opening','★ «'+f.art.title+'»','Вода ушла! Трамвай №23 привёз весь город на открытие выставки Ани.\nНептун: а можно ещё одну? Мне на холодильник.\nАня: только давай на этот раз без воды.\nНептун: договорились. Я купил карандаши!');
-    btn('На карту',exit,nav,true);btn('Снова рисовать',studio);btn('Скачать PNG',()=>download(f.art));back();
+    g.mix=f.band?{on:f.band,step:-1}:null;
+    g.portraits=[];
+    g.landscape={...f.art,strokes:f.art.strokes.filter(s=>{
+      if(s.k<11)return true;
+      g.portraits[s.k-11]=s;return false;
+    })};
+    page('opening','★ «'+f.art.title+'»','Из воды показались рельсы. Трамвай №23 привёз всех на выставку Ани. Лев: погодите, а картина всегда шевелилась?');
+    btn('Заглянуть в картину',()=>inside(0),nav,true);
+    btn('Скачать PNG',()=>download(f.art));back();
+  }
+  function inside(scene){
+    g.scene=scene;
+    const lines=[
+      ['Лев','Смотри, это же мы! А Нептун-то как раз в середине.'],
+      ['Нептун','А я тоже здесь?'],['Аня','Конечно.'],['Нептун','Блин…'],
+      ['Лев','НЕ НАДО!']
+    ];
+    page('inside',...lines[scene]);
+    if(scene===0)g.zoomStart=t;
+    if(scene<4)btn(scene===3?'Лев!':'Дальше',()=>inside(scene+1),nav,true);
+    else{
+      note(76);note(83);el('p').textContent='НЕ НАДО!\nВсе раскрыли зонтики. Нептун рассмеялся. Вместо потопа посыпались звёзды.';
+      btn('На карту',exit,nav,true);btn('Ещё раз',exhibit);btn('Снова рисовать',studio);btn('Скачать PNG',()=>download(f.art),footer);back();
+    }
   }
   function point(e){
     const b=canvas.getBoundingClientRect();
@@ -228,6 +333,7 @@ export function neptuneDay({state,save,sound,finish,leave}){
   }
   function begin(e,x,y){
     if(stroke)return;
+    if(tool>=11&&pic.strokes.filter(v=>v.k>=11).length>=32){say('Аншлаг','На холсте уже 32 героя. Можно отменить последний штамп.');return;}
     const count=pic.strokes.reduce((n,s)=>n+s.p.length/2,0);
     if(count>=2200||pic.strokes.length>=500){say('Холст заполнен','Сохрани картину или отмени несколько мазков.');return;}
     remember();
@@ -236,7 +342,7 @@ export function neptuneDay({state,save,sound,finish,leave}){
   }
   function endStroke(){if(stroke){stroke=null;store();}}
   canvas.onpointermove=e=>{
-    if(!stroke||stroke.id!==e.pointerId)return;
+    if(!stroke||stroke.id!==e.pointerId||stroke.s.k>=11)return;
     const [x,y]=point(e),{s}=stroke,p=s.p,dx=x-p.at(-2),dy=y-p.at(-1),d=Math.hypot(dx,dy);
     const spacing=[.36,.18,2,1.3,2.7,2,1.45,1.8,2.8,2.2,.25][s.k]*s.size;
     if(d<Math.max(2,spacing)||stroke.remaining<=0)return;
@@ -248,6 +354,7 @@ export function neptuneDay({state,save,sound,finish,leave}){
   canvas.onpointerdown=e=>{
     e.preventDefault();canvas.focus({preventScroll:true});const [x,y]=point(e);
     if(g.mode==='studio')return begin(e,x,y);
+    if(g.mode==='opening'||g.mode==='inside'&&g.scene<4){el('.main')?.click();return;}
     if(g.mode==='sea'){
       const px=x+g.cam;
       const i=stops.findIndex(([,u])=>Math.abs(u-px)<82&&y<220);
@@ -255,13 +362,10 @@ export function neptuneDay({state,save,sound,finish,leave}){
       else if(y>=327&&x>=90&&x<551)sail(stops.reduce((a,[,u],j)=>Math.abs(u-(x-114)*5)<Math.abs(stops[a][1]-(x-114)*5)?j:a,0));
       else{held.clear();g.target={i:-1,x:clamp(px,51,2009),y:clamp(y,202+f.saved.length*10,316)};}
     }else if(g.mode==='game'){
-      if(g.i===0&&x>=197&&x<443&&y>=42&&y<288)turn(Math.floor((y-42)/82)*3+Math.floor((x-197)/82));
-      if(g.i===1){
-        const dx=Math.round((x-140)/60)-g.dx,dy=Math.round((y-58)/60)-g.dy;
-        if(Math.abs(dx)+Math.abs(dy)===1)dog(dx,dy);
-      }
-      if(g.i===2&&x>=68&&x<575&&y>=55&&y<311)swap(Math.floor((y-55)/128)*3+Math.floor((x-68)/169));
-      if(g.i===3&&x>=87&&x<551&&y>65&&y<270)key(Math.floor((x-87)/116));
+      if(g.i===0)turn(gridPoint(g.b,x,y));
+      if(g.i===1&&y>44)lane(clamp(Math.floor((y-46)/73),0,3)-g.b.lane);
+      if(g.i===2&&x<640&&y>48)switchTo(y<201?-1:1);
+      if(g.i===3&&x>=32&&x<608&&y>190&&y<304)toggle(Math.floor((x-32)/96));
     }
   };
   const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -279,13 +383,16 @@ export function neptuneDay({state,save,sound,finish,leave}){
     }
     if(g.mode==='game'){
       if(dirs[e.code]){
-        e.preventDefault();const [x,y]=dirs[e.code];
-        if(g.i===0)g.cursor=clamp(g.cursor+x+3*y,0,8);
-        if(g.i===1)dog(x,y);return;
+        e.preventDefault();const [x,y]=dirs[e.code],b=g.b;
+        if(g.i===0)b.cursor=clamp(b.cursor+x+y*b.n,0,b.paths.length-1);
+        if(g.i===1)lane(y||x);
+        if(g.i===2){if(y)switchTo(y);else speed(x>0?94:0);}
+        return;
       }
+      if(e.code==='Space'&&e.target===canvas&&g.i===2&&!g.b.picked){e.preventDefault();if(!e.repeat)bell();return;}
       if(!e.repeat&&/^Digit[1-9]$/.test(e.code)){
         const n=Number(e.code.slice(-1))-1;
-        if(g.i===0)turn(n);if(g.i===2&&n<6)swap(n);if(g.i===3&&n<4)key(n);
+        if(g.i===0)turn(n);if(g.i===3&&n<6)toggle(n);
       }
     }
     if(!e.repeat&&e.target===canvas&&['Space','Enter'].includes(e.code)){
@@ -297,18 +404,22 @@ export function neptuneDay({state,save,sound,finish,leave}){
     }
   };
   dlg.onkeyup=e=>held.delete(e.code);
-  function blur(){stop();endStroke();}
+  function blur(){
+    stop();endStroke();
+    if(g.mode==='game'&&el('.pause')&&!g.b.paused)pause();
+  }
   function persist(){if(g.mode==='studio')store();}
   function exit(){
-    cancelAnimationFrame(frame);window.removeEventListener('blur',blur);window.removeEventListener('pagehide',persist);store();dlg.close();dlg.remove();
+    mix.close();cancelAnimationFrame(frame);window.removeEventListener('blur',blur);window.removeEventListener('pagehide',persist);store();dlg.close();dlg.remove();
     if(sound.userWantsMusic)sound.startMusic();leave();
   }
   function loop(now){
     const dt=document.hidden?0:clamp((now-last)/1000,0,.1);last=now;t+=dt;music();
     const motion=reduced?0:t;
     if(g.mode==='sea')cruise(dt);
-    if(g.mode==='game'){if(g.i===3)pattern();puzzle(c,motion,g);}
+    if(g.mode==='game')updateGame(dt,motion);
     else if(g.mode==='studio')render(c,pic,motion);
+    else if(g.mode==='inside')finale(c,motion,g,render,t-g.since,reduced);
     else if(g.mode==='opening')opening(c,motion,g,render);
     else if(g.mode==='roof')rooftop(c,motion);
     else flood(c,motion,g);
@@ -317,6 +428,6 @@ export function neptuneDay({state,save,sound,finish,leave}){
   dlg.oncancel=e=>{e.preventDefault();escape();};
   el('.exit').onclick=exit;
   el('.audio').onclick=()=>{muted=!muted;sound.ensureContext();audio();};
-  window.addEventListener('blur',blur);window.addEventListener('pagehide',persist);dlg.showModal();audio();if(f.intro<4)intro();else sea();
+  window.addEventListener('blur',blur);window.addEventListener('pagehide',persist);dlg.showModal();audio();if(f.intro<talk.length)intro();else sea();
   frame=requestAnimationFrame(loop);
 }

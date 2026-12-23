@@ -1,4 +1,4 @@
-import {renderer} from './watercolor.js?v=75';
+import {renderer} from './watercolor.js?v=76';
 import {eveningArt,apartment,places,workshop,threshold,palettes,corners} from './saturdayArt.js?v=69';
 import {clamp} from './detourArt.js?v=66';
 import {playChip} from './chip.js?v=63';

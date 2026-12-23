@@ -1,7 +1,7 @@
 import {brush} from './detourArt.js?v=66';
 import {drawAnyaSprite,drawNikitaSprite,drawPaperLionSprite} from './sprites.js?v=57';
 import {corgi} from './silvaArt.js?v=62';
-import {dot,haze,shape,glint,fish,sky,stamp} from './watercolor.js?v=75';
+import {dot,haze,shape,glint,fish,sky,neptune,personStamp} from './watercolor.js?v=76';
 export const stops=[
  ['Никита',317,'КИНОТЕАТР'],['Сильва',700,'ВНЕ ВРЕМЕНИ'],['Кондукторша',1060,'КОЛЬЦО № 23'],['Органист',1420,'КОНЦЕРТНЫЙ ЗАЛ'],['Нептун',1800,'МАСТЕРСКАЯ']
 ];
@@ -26,28 +26,6 @@ function line(c,x,y,X,Y,col,w=1){
 }
 function grad(c,A,B,y,h){
   const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,A);g.addColorStop(1,B);c.fillStyle=g;c.fillRect(0,y,640,h);
-}
-function neptune(c,x,y,s,t){
-  scaled(c,x,y,s,()=>{
-    const {r}=brush(c);
-    // Wet feet, striped dressing gown, sea-foam hair and a slightly bent crown.
-    for(const a of [-1,1]){
-      r('#6c99b1',a*9-4,-10,8,17);r('#86cecb',a*9-4,5+Math.sin(t*2+a)*2,10,6);
-      r('#3995a2',a*18-4,-29,9,21);
-    }
-    r('#16687a',-16,-33,33,29);r('#1a445f',-17,-10,35,8);
-    for(let i=-1;i<=1;i++)r('#5fb8bb',i*11,-26,2,17);
-    for(let j=0;j<9;j++)dot(c,Math.sin(j*3)*15,-38+Math.cos(j*2)*9,9,'#94d4d8');
-    r('#89c8cd',-13,-51,27,22);
-    for(const a of [-1,1]){r(ink,a*7-1,-43,3,4);r(snow,a*7-4,-47,8,2);}
-    r('#5fabbe',-2,-42,5,7);
-    for(let i=-3;i<=3;i++)dot(c,i*4,-21-2*Math.abs(i)+Math.sin(t+i),7,snow);
-    r('#824461',-4,-33,8,2);
-    shape(c,gold,-13,-52,-18,-65,-6,-58,0,-70,5,-58,16,-66,12,-52);
-    dot(c,0,-56,3,red);
-    r(gold,-30,-44,2,54);for(let i=-1;i<=1;i++)r(gold,-30+i*7,-58,2,15);
-    r(gold,-37,-44,16,2);
-  });
 }
 function skyline(c,t,cam){
   const {r}=brush(c);
@@ -100,7 +78,7 @@ function skyline(c,t,cam){
   }
   return moon;
 }
-function character(c,i,x,y,t){
+export function character(c,i,x,y,t){
   const {r}=brush(c);
   if(i===4)neptune(c,x,y-4,.93,t);
   else if(i===1)corgi(c,x,y,t*44,-1,'sit',1.25);
@@ -114,6 +92,14 @@ function character(c,i,x,y,t){
     }
     if(i===3){r(gold,-6,-19,13,3);r(red,-6,-10,13,11);r(ink,-8,-16,3,7);r(ink,6,-16,3,7);}
   });
+}
+const pigments=['#ffe39e','#ff8169','#70caff','#a7a4ff'];
+function jar(c,x,y,i,filled=true){
+  const {r}=brush(c);
+  if(filled)haze(c,x,y,18,pigments[i]);
+  r(ink,x-8,y-7,16,17);r('#697893',x-6,y-6,12,14);
+  r(filled?pigments[i]:ink,x-5,y-3,10,10);
+  r(filled?cream:'#7b84a0',x-7,y-9,14,4);r(snow,x-4,y-2,2,5);
 }
 function roof(c,i,x,t,done,level){
   const {r,txt}=brush(c);
@@ -134,6 +120,7 @@ function roof(c,i,x,t,done,level){
     line(c,x+28,132,x+50,72,gold,3);line(c,x+64,132,x+50,72,gold,3);
     r(cream,x+23,77,49,37);dot(c,x+53,91,9,'#ffaf70');r('#5094ad',x+24,100,47,13);
   }
+  if(!done&&i<4)jar(c,x-54,120,i);
   character(c,i,x-9,127,t);
   if(!done)for(let j=0;j<2;j++)dot(c,x-23+j*16,108+(t*22+j*11)%23,2,mint);
 }
@@ -204,6 +191,14 @@ export function flood(c,t,g){
     if(g.target?.i===i)glint(c,x,72,8,cream);
   });
   boat(c,g.x-cam,g.y,t,g.moving);
+  if(['sea','visit','won'].includes(g.mode)){
+    r('#11162fde',12,12,117,36);
+    pigments.forEach((_,i)=>jar(c,28+i*28,30,i,g.saved.includes(i)));
+    if(g.mode==='won'&&g.fresh&&t>0){
+      const p=Math.min(1,(t-g.since)/1.1);
+      if(p<1)jar(c,(1-p)*(stops[g.i][1]-cam-54)+p*(28+g.i*28),120-90*p-46*Math.sin(p*Math.PI),g.i);
+    }
+  }
   if(g.mode==='sea'){
     r(ink,94,331,452,23);r('#63769a',114,342,412,2);
     stops.forEach(([,u],i)=>dot(c,114+u/5,343,5,g.saved.includes(i)?mint:gold));
@@ -225,7 +220,7 @@ export function rooftop(c,t){
   r(cream,25,68,156,111);r('#577799',31,74,144,99);
   dot(c,129,111,22,gold);r('#2a456c',31,134,144,39);
   fish(c,68+Math.sin(t)*9,150,gold,t);
-  for(let j=0;j<5;j++)r([mint,gold,red,snow,slate][j],38+j*24,190,20,34);
+  pigments.forEach((_,i)=>jar(c,45+i*33,212,i));
 }
 export function opening(c,t,g,render){
   const {r,txt}=brush(c);
@@ -243,6 +238,7 @@ export function opening(c,t,g,render){
   r(cream,0,247,640,36);r(ink,0,333,640,3);r(ink,0,346,640,3);
   for(let j=0;j<19;j++){const x=j*36;glint(c,x,12+Math.sin(t+j)*8,6,j%2?red:cream);}
   [0,1,2,3].forEach((i)=>character(c,i,146+i*65,265-Math.abs(Math.sin(t*4+i))*6,t));
+  personStamp(c,4,91,254,12,t);
   scaled(c,408,268,2.1,()=>drawAnyaSprite(c,0,0,0,-1));
   scaled(c,455,266,2,()=>drawPaperLionSprite(c,0,0,t*50));
   neptune(c,567,254,1.45,t);
@@ -254,78 +250,52 @@ export function opening(c,t,g,render){
   r(ink,x+134,301,58,22);txt('№ 23',x+163,318,15,cream);
   for(let j=0;j<4;j++)dot(c,x+22+j*53,337,6,ink);
 }
-export function puzzle(c,t,g){
-  backdrop(c,t);
-  const {r,txt}=brush(c);
-  if(g.i===0){
-    txt('КОТ     ↔     ПЁС',320,32,19,cream);
-    for(let j=0;j<9;j++){
-      const x=238+j%3*82,y=83+Math.floor(j/3)*82;
-      r(j===g.cursor?gold:slate,x-40,y-40,80,80);r('#233858',x-37,y-37,74,74);
-      for(const d of g.paths[j]){
-        const a=d*Math.PI/2;
-        line(c,x,y,x+Math.sin(a)*41,y-Math.cos(a)*41,ink,23);
-        line(c,x,y,x+Math.sin(a)*41,y-Math.cos(a)*41,g.lit.has(j)?mint:'#bd966e',16);
-      }
-      dot(c,x,y,10,g.lit.has(j)?mint:gold);dot(c,x,y,4,ink);
-    }
-    stamp(c,8,141,148,22,1,t);dot(c,155,167,15,'#ed984e');
-    shape(c,'#ed984e',141,163,141,144,151,154,161,154,168,144,168,163);
-    for(const x of [149,161])dot(c,x,164,2,ink);
-    r(gold,169,159,29,12);r(gold,443,159,30,12);corgi(c,509,176,t*48,-1,'sit',1.8);
-    txt('Нажми на плитку, чтобы повернуть мостик',320,325,15,cream);
-  }else if(g.i===1){
-    grad(c,'#316280','#132e59',0,360);
-    for(let j=0;j<24;j++)stamp(c,7,30+j*114%640,j*73%360,9,4,t);
-    g.grid.forEach((row,j)=>[...row].forEach((v,i)=>{
-      const x=140+i*60,y=58+j*60;
-      r('#20325199',x-28,y-28,56,56);
-      if(v==='#'){oval(c,x,y+4,26,15,slate);oval(c,x,y,26,15,snow);r('#b7cde8',x-16,y,21,4);}
-      if(v==='*'&&!g.food.includes(j*7+i)){
-        haze(c,x,y,29,gold);line(c,x-13,y+8,x+13,y-8,cream,14);
-        line(c,x-13,y+8,x+13,y-8,red,9);glint(c,x+16,y-14,6,gold);
-      }
-    }));
-    const x=140+g.dx*60,y=58+g.dy*60;
-    oval(c,x,y+12,25,8,'#e1aa56');corgi(c,x,y+10,t*44,g.dir,'sit',1.12);
-    txt('Сосиски  '+g.food.length+' / 3',320,345,17,gold);
-  }else if(g.i===2){
-    txt('ПОСЛЕДНИЙ ТРАМВАЙ   /   № 23',320,38,19,gold);
-    g.pieces.forEach((n,j)=>{
-      const x=68+j%3*169,y=55+Math.floor(j/3)*128;
-      r(g.selected===j?gold:ink,x-3,y-3,169,128);
-      c.drawImage(g.poster,n%3*165,Math.floor(n/3)*124,165,124,x,y,163,122);
-      r(ink,x+4,y+4,21,21);txt(j+1,x+14,y+20,14,cream);
-    });
-    txt('Мест на схеме   '+g.pieces.filter((v,j)=>v===j).length+' / 6',320,338,16,mint);
-  }else{
-    txt('Свет в конце такта',320,42,23,cream);
-    const colors=[mint,gold,'#e38bb5','#b4a0f4'];
-    for(let i=0;i<4;i++){
-      const x=145+i*116,col=colors[i],active=g.flash===i;
-      for(let j=-1;j<2;j++){
-        const h=93+32*Math.sin(i+j);
-        r(gold,x+j*23-9,181-h,18,h);r(cream,x+j*23-6,181-h,4,h);r(ink,x+j*23-7,161,13,6);
-      }
-      if(active)haze(c,x,186,95,col);
-      r(active?cream:col,x-53,186,106,82);r(ink,x-49,190,98,74);
-      txt(['До','Ми','Соль','Ля'][i],x,238,23,active?cream:col);
-    }
-    g.seq.forEach((v,j)=>dot(c,320+(j-(g.seq.length-1)/2)*35,310,9,j<g.hit?colors[v]:slate));
+
+// Let the gallery frame fill the viewport, then bring the audience into the painting.
+export function finale(c,t,g,render,age,reduced){
+  const {r,txt}=brush(c),k=reduced||g.scene>0?1:Math.min(1,age/2.5),p=k*k*(3-2*k);
+  if(p<1){
+    c.save();const sx=1+p*(640/398-1),sy=1+p*(360/211-1);
+    c.scale(sx,sy);c.translate(-121*p,-28*p);opening(c,t,g,render);c.restore();
+    return;
   }
-}
-export function tramPoster(){
-  const cv=document.createElement('canvas');cv.width=495;cv.height=248;
-  const c=cv.getContext('2d'),{r,txt}=brush(c);
-  grad(c,'#342262','#fea196',0,248);dot(c,388,65,41,cream);
-  for(let j=0;j<15;j++){
-    const y=76+Math.sin(j*21)*21;
-    r(slate,j*36,y,34,152);for(let n=0;n<3;n++)r(gold,j*36+n*9+4,y+8,6,8);
+  render(c,g.landscape,t);
+  const gather=reduced||g.scene>0?1:Math.min(1,(age-2.5)/1.1);
+  const phase=g.scene,deploy=phase===4,open=deploy?(reduced?1:Math.min(1,age*2.35)):0;
+  if(deploy){
+    for(let i=0;i<60;i++){
+      const x=(i*89+12)%640,y=(i*51+t*66)%359;
+      if(y<148||y>307)glint(c,x,y,2+i%4,[gold,snow,mint][i%3]);
+    }
   }
-  r('#a42d48',49,99,397,101);r(cream,45,93,401,12);
-  for(let i=0;i<8;i++){r(ink,58+48*i,110,43,52);r(gold,62+48*i,115,35,41);}
-  r(cream,49,173,397,12);r(ink,350,112,83,48);txt('№23',392,144,23,cream);
-  for(let x=0;x<495;x++){const y=204+14*Math.sin(x/64);r(mint,x,y,1,8);if(x%100===44)dot(c,x,y+4,10,cream);}
-  line(c,194,93,234,33,ink,4);line(c,234,33,295,92,ink,4);r(ink,0,30,495,4);
-  return cv;
+  oval(c,320,304,352,32,'#13193369');
+  const group=[4,0,5,2,3,1],heights=[73,97,76,108,77,97];
+  for(let i=0;i<6;i++){
+    const original=g.portraits[group[i]],endX=61+103*i,endY=274+(i%2)*14;
+    const [u,v]=original?.p||[endX,427];
+    const x=u+(endX-u)*gather,y=v+(endY-v)*gather-Math.sin(gather*Math.PI)*18;
+    const jump=reduced?0:Math.abs(Math.sin(t*4+i))*(deploy?6:1);
+    oval(c,x,y+24,36,6,'#16122866');
+    personStamp(c,group[i],x,y-jump,16+((original?.size??16)-16)*(1-gather),t);
+    if(i===3){
+      line(c,x-4,y-8,x+2,y-5,'#912f46',3);line(c,x+2,y-5,x+9,y-9,'#912f46',3);
+      if(phase>=3)dot(c,x+11,y-13,4,'#47cfff');
+    }
+    if(!deploy)continue;
+    const h=y-heights[i]-jump;
+    const color=[red,'#9666d9',gold,'#46afa8','#fa975b','#5285ce'][i];
+    line(c,x+24,h-12,x+24,y+1,ink,4);line(c,x+24,h-12,x+24,y+1,gold,2);
+    c.save();c.translate(x,h);c.scale(open,1);c.rotate(Math.sin(t*2+i)*.04);
+    shape(c,ink,-53,7,-46,-10,-24,-25,0,-32,23,-25,45,-10,53,7);
+    shape(c,color,-51,4,-42,-10,-24,-23,0,-30,23,-23,44,-8,51,4);
+    shape(c,'#fff5cf91',-29,3,-17,-17,0,-30,17,-17,29,3);
+    dot(c,0,-31,4,ink);for(let n=-2;n<=2;n++)oval(c,n*20,3,10,5,color);
+    c.restore();
+  }
+  const lines=['','А я тоже здесь?','Конечно.','Блин…','НЕ НАДО!'];
+  if(phase){
+    const x=phase===2?164:phase===4?267:370,w=phase===1?202:155;
+    r(ink,x-w/2,44,w,52);shape(c,ink,x-8,96,x+7,96,x,107);
+    txt(lines[phase],x,78,phase===4?24:19,phase===4?gold:cream);
+  }
 }

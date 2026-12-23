@@ -1,5 +1,5 @@
-import {neptuneDay} from './flood.js?v=75';
-import {floodMark} from './floodArt.js?v=75';
+import {neptuneDay} from './flood.js?v=76';
+import {floodMark} from './floodArt.js?v=76';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -10,7 +10,7 @@ let inCasino=false;
 import {club} from './club.js?v=71';
 import {clubMap} from './rallyArt.js?v=71';
 let inClub=false;
-import {saturday} from './saturday.js?v=75';
+import {saturday} from './saturday.js?v=76';
 import {homeMarker,folded,lighthouseStars} from './saturdayArt.js?v=69';
 let inFlat=false;
 import {friday} from './friday.js?v=67';

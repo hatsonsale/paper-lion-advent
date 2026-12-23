@@ -3690,3 +3690,19 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (orientation:portrait) and (max-width:680px){
  #flood23[data-stage=studio].wide[open]{height:auto;width:min(98dvh,calc((100vw - 54px)*1.77));max-width:98dvh;max-height:99vw;min-width:0;inset:0 auto auto 50%;top:50%;margin:0;transform:translate(-50%,-50%) rotate(90deg);}
 }
+#flood23 .actor {background:#44345b;border-color:#956a96;}
+#flood23 nav button[aria-pressed=true] {background:#95e9db;color:#161934;}
+#flood23[data-stage=studio] nav {display:grid;grid-template-columns:repeat(6,1fr);}
+#flood23[data-stage=studio] nav button {padding:4px;}
+#flood23[data-stage=studio] nav button[data-tool="10"] {grid-column:span 2;}
+#flood23[data-stage=studio]:not(.wide) {width:min(980px,97vw,calc((100dvh - 402px)*1.77));}
+#flood23[data-stage=inside] canvas {image-rendering:auto;}
+@media(max-width:680px){
+ #flood23[data-stage=studio] nav {display:flex;gap:4px;}
+ #flood23[data-stage=studio] nav button {padding:5px 7px;}
+ #flood23[data-stage=game] button {min-width:45px;}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #flood23[data-stage=studio]:not(.wide){width:98vw;}
+ #flood23[data-stage=studio] nav {display:flex;}
+}
