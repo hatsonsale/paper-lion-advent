@@ -1,6 +1,7 @@
 // ============================================================================
-// Day 24 Mini-game: «Тетрис · Весь ваш 2026-й (Апрель — Декабрь)»
-// Full Guideline-style 8-bit Tetris with custom pixel-art pieces from the whole year
+// Day 24 Mini-game: «Сундук-генератор 2026 → 2027 · Тетрис»
+// Full Guideline-style 8-bit Tetris with 7 custom-visualized personal figures,
+// per-piece line-clear special powers, and 0%→100% holiday charge progression.
 // ============================================================================
 
 const COLS = 10;
@@ -10,14 +11,27 @@ const TARGET_LINES = 10;
 const BEST_KEY = 'paper_lion_tetris24_best';
 
 const PIECES = {
+  O: {
+    id: 'O',
+    name: 'Сильва',
+    short: 'Сильва',
+    power: 'Сгрызает 1 верхний блок',
+    color: '#2d3340',
+    accent: '#f8fafc',
+    glow: 'rgba(248,250,252,0.4)',
+    matrix: [
+      [1, 1],
+      [1, 1],
+    ],
+  },
   I: {
     id: 'I',
-    name: 'Лорд Гася',
-    short: 'Гася',
-    desc: 'На 100% лучший такса-пёс · 3D-такса Добби',
-    color: '#c97b3e',
-    accent: '#ffd9b3',
-    glow: 'rgba(201,123,62,0.45)',
+    name: 'Кисточка',
+    short: 'Кисточка',
+    power: 'Мазок краски +100',
+    color: '#0d9488',
+    accent: '#fb7185',
+    glow: 'rgba(45,212,191,0.45)',
     matrix: [
       [0, 0, 0, 0],
       [1, 1, 1, 1],
@@ -25,27 +39,14 @@ const PIECES = {
       [0, 0, 0, 0],
     ],
   },
-  O: {
-    id: 'O',
-    name: 'Корги Сильва',
-    short: 'Сильва',
-    desc: '«Это таксик? — Нет, это корги!» · Диванчик из подушек',
-    color: '#e69b45',
-    accent: '#fff7ed',
-    glow: 'rgba(230,155,69,0.45)',
-    matrix: [
-      [1, 1],
-      [1, 1],
-    ],
-  },
   T: {
     id: 'T',
-    name: 'Кофе 100/10',
-    short: 'Кофе',
-    desc: 'Капучинатор, кофейный передоз и мысленные объятья',
-    color: '#8b4513',
+    name: 'Бумажный лев',
+    short: 'Лев',
+    power: '×2 очка за линию',
+    color: '#d97706',
     accent: '#fde68a',
-    glow: 'rgba(217,119,6,0.45)',
+    glow: 'rgba(251,191,36,0.45)',
     matrix: [
       [0, 1, 0],
       [1, 1, 1],
@@ -54,12 +55,12 @@ const PIECES = {
   },
   L: {
     id: 'L',
-    name: 'Лаурские горы',
-    short: 'Урал',
-    desc: 'Футболка Joy Division и Урал Лаурские горы ❤️',
-    color: '#222430',
-    accent: '#e2e8f0',
-    glow: 'rgba(226,232,240,0.45)',
+    name: 'Сапожок',
+    short: 'Сапожок',
+    power: 'Подарок +120',
+    color: '#dc2626',
+    accent: '#fef2f2',
+    glow: 'rgba(248,113,113,0.45)',
     matrix: [
       [0, 0, 1],
       [1, 1, 1],
@@ -68,12 +69,12 @@ const PIECES = {
   },
   J: {
     id: 'J',
-    name: 'Кино без меня',
-    short: 'Кино',
-    desc: '«Это чёртов фильм, который ты посмотрел без меня!»',
-    color: '#2563eb',
-    accent: '#fbbf24',
-    glow: 'rgba(59,130,246,0.45)',
+    name: 'Пиво',
+    short: 'Пиво',
+    power: 'Замедляет время (6с)',
+    color: '#f59e0b',
+    accent: '#fef9c3',
+    glow: 'rgba(251,191,36,0.45)',
     matrix: [
       [1, 0, 0],
       [1, 1, 1],
@@ -82,12 +83,12 @@ const PIECES = {
   },
   S: {
     id: 'S',
-    name: 'Авокадо',
-    short: 'Авокадо',
-    desc: '«Молодые родители авокадо» (Август)',
-    color: '#16a34a',
-    accent: '#bef264',
-    glow: 'rgba(34,197,94,0.45)',
+    name: 'Гирлянда',
+    short: 'Гирлянда',
+    power: 'Волна огоньков +150',
+    color: '#10b981',
+    accent: '#fde047',
+    glow: 'rgba(52,211,153,0.45)',
     matrix: [
       [0, 1, 1],
       [1, 1, 0],
@@ -96,12 +97,12 @@ const PIECES = {
   },
   Z: {
     id: 'Z',
-    name: 'Сырники & ВВ',
-    short: 'Сырники',
-    desc: '«Улыбалась, жуя сырники» · Шаурма из ВВ',
-    color: '#d97706',
-    accent: '#fef3c7',
-    glow: 'rgba(245,158,11,0.45)',
+    name: 'Киноплёнка',
+    short: 'Кино',
+    power: 'Кадр года +120',
+    color: '#334155',
+    accent: '#38bdf8',
+    glow: 'rgba(56,189,248,0.45)',
     matrix: [
       [1, 1, 0],
       [0, 1, 1],
@@ -110,7 +111,7 @@ const PIECES = {
   },
 };
 
-const PIECE_KEYS = Object.keys(PIECES);
+const PIECE_KEYS = ['O', 'I', 'T', 'L', 'J', 'S', 'Z'];
 
 // ---- Minimal Retro Synth SFX ----
 let sfxCtx = null;
@@ -139,272 +140,226 @@ function sfxMove() { playTone(260, 0.025, 'triangle', 0.035); }
 function sfxRotate() { playTone(440, 0.045, 'square', 0.04, 620); }
 function sfxHold() { playTone(350, 0.05, 'triangle', 0.045, 520); }
 function sfxDrop() { playTone(140, 0.075, 'triangle', 0.08, 70); }
+function sfxPower() { playTone(660, 0.09, 'triangle', 0.055, 990); }
 function sfxClear(count) {
   const notes = count >= 4 ? [523, 659, 784, 1046] : count === 3 ? [494, 659, 784] : count === 2 ? [440, 587] : [523, 659];
   notes.forEach((n, i) => setTimeout(() => playTone(n, 0.11, 'square', 0.055), i * 55));
 }
 function sfxWin() {
-  [523, 659, 784, 1046, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, 0.14, 'triangle', 0.07), i * 85));
+  [523, 659, 784, 1046, 784, 1046, 1318].forEach((n, i) => setTimeout(() => playTone(n, 0.14, 'triangle', 0.07), i * 85));
 }
 function sfxOver() {
   [330, 294, 247, 196].forEach((n, i) => setTimeout(() => playTone(n, 0.14, 'sawtooth', 0.05), i * 95));
 }
 
-// ---- Custom Pixel-Art Cell Renderer ----
-// Each locked or active cell carries { type, role, rot } so its pixel art looks iconic!
-// Roles:
-// I: 0=head (Dobbie dachshund), 1=sweater1, 2=sweater2, 3=tail
-// O: 0=TL, 1=TR, 2=BL, 3=BR (Snow Pig-Cat 2x2)
-// T: 0=top handle, 1=left, 2=center ("SHU"), 3=right (-50%)
-// L: 0=collar/rose, 1=sleeve, 2=buttons, 3=hem
-// J: 0=lock, 1=rub, 2=goldbar, 3=percent
-// S: 0=helix, 1=seal, 2=helix2, 3=strand
-// Z: 0=eyes, 1=worm, 2=film, 3=spice
+// ---- Exact 12×12 Pixel-Art Cell Renderer (matching approved preview!) ----
+function pxRect(ctx, u, x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x * u, y * u, w * u, h * u);
+}
 
-function drawBevelBase(ctx, x, y, s, base, light, dark) {
-  ctx.fillStyle = base;
-  ctx.fillRect(x, y, s, s);
-  ctx.fillStyle = light;
-  ctx.fillRect(x, y, s, 2);
-  ctx.fillRect(x, y, 2, s);
-  ctx.fillStyle = dark;
-  ctx.fillRect(x, y + s - 2, s, 2);
-  ctx.fillRect(x + s - 2, y, 2, s);
+function drawBevelBase(ctx, u, base, light, dark) {
+  pxRect(ctx, u, 0, 0, 12, 12, base);
+  pxRect(ctx, u, 0, 0, 12, 1, light);
+  pxRect(ctx, u, 0, 0, 1, 12, light);
+  pxRect(ctx, u, 0, 11, 12, 1, dark);
+  pxRect(ctx, u, 11, 0, 1, 12, dark);
 }
 
 function drawCustomCell(ctx, px, py, s, cell, alpha = 1) {
   const { type, role = 0, rot = 0 } = cell;
   ctx.save();
   ctx.globalAlpha = alpha;
-  // Translate to cell center and rotate for directional pieces (I, T, L, J, S, Z)
-  const cx = px + s / 2;
-  const cy = py + s / 2;
-  const u = s / 12; // 12x12 pixel grid per cell (2px per pixel at s=24)
+  const u = s / 12;
 
   if (type === 'I') {
-    // Такса-Добби! Rotates with piece orientation
-    ctx.translate(cx, cy);
+    // Кисточка иллюстратора (вращается вместе с фигурой!)
+    ctx.translate(px + s / 2, py + s / 2);
     ctx.rotate((rot * Math.PI) / 2);
     ctx.translate(-s / 2, -s / 2);
 
     if (role === 0) {
-      // Head with big pointed Dobbie ears & cute snout
-      drawBevelBase(ctx, 0, 0, s, '#c97b3e', '#e5a066', '#8a4c20');
-      // Pointed Dobbie ears sticking sideways/up
-      ctx.fillStyle = '#7c4019';
-      ctx.fillRect(u * 4, u * 1, u * 4, u * 2);
-      ctx.fillRect(u * 6, u * 0, u * 4, u * 2);
-      ctx.fillStyle = '#f3b699';
-      ctx.fillRect(u * 6, u * 1, u * 3, u * 1);
-      // Snout on left
-      ctx.fillStyle = '#e5a066';
-      ctx.fillRect(u * 1, u * 4, u * 4, u * 5);
-      // Black nose
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(u * 0.5, u * 4.5, u * 2.2, u * 2.2);
-      // Big expressive Dobbie eye
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(u * 5, u * 4, u * 2.8, u * 2.8);
-      ctx.fillStyle = '#141418';
-      ctx.fillRect(u * 5.6, u * 4.6, u * 1.6, u * 1.6);
-      // Collar
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(u * 10, u * 2, u * 2, u * 8);
-    } else if (role === 1 || role === 2) {
-      // Cozy red-and-cream striped dog sweater + little paws
-      drawBevelBase(ctx, 0, 0, s, '#c97b3e', '#e5a066', '#8a4c20');
-      ctx.fillStyle = role === 1 ? '#dc2626' : '#b91c1c';
-      ctx.fillRect(u * 0, u * 2, u * 12, u * 7);
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 2, u * 2, u * 2, u * 7);
-      ctx.fillRect(u * 8, u * 2, u * 2, u * 7);
-      // Tiny dachshund paw at bottom
-      ctx.fillStyle = '#9c5624';
-      ctx.fillRect(u * 4, u * 9, u * 4, u * 2.5);
+      drawBevelBase(ctx, u, '#241916', '#3d2b26', '#120c0a');
+      pxRect(ctx, u, 7, 2, 5, 8, '#78350f');
+      pxRect(ctx, u, 4, 3, 4, 6, '#e11d48');
+      pxRect(ctx, u, 2, 4, 3, 4, '#fb7185');
+      pxRect(ctx, u, 0, 5, 2, 2, '#fda4af');
+      pxRect(ctx, u, 4, 4, 2, 1, '#fef08a');
+    } else if (role === 1) {
+      drawBevelBase(ctx, u, '#94a3b8', '#e2e8f0', '#475569');
+      pxRect(ctx, u, 0, 2, 12, 8, '#cbd5e1');
+      pxRect(ctx, u, 0, 3, 12, 2, '#f8fafc');
+      pxRect(ctx, u, 0, 8, 12, 2, '#64748b');
+      pxRect(ctx, u, 3, 2, 1, 8, '#475569');
+      pxRect(ctx, u, 8, 2, 1, 8, '#475569');
+    } else if (role === 2) {
+      drawBevelBase(ctx, u, '#0f766e', '#2dd4bf', '#134e4a');
+      pxRect(ctx, u, 0, 2, 12, 8, '#0d9488');
+      pxRect(ctx, u, 0, 3, 12, 2, '#5eead4');
+      pxRect(ctx, u, 0, 8, 12, 2, '#115e59');
+      pxRect(ctx, u, 5, 2, 2, 8, '#fbbf24');
     } else {
-      // Back & wagging tail
-      drawBevelBase(ctx, 0, 0, s, '#c97b3e', '#e5a066', '#8a4c20');
-      ctx.fillStyle = '#9c5624';
-      ctx.fillRect(u * 1, u * 9, u * 3.5, u * 2.5);
-      // Wagging tail
-      ctx.fillStyle = '#7c4019';
-      ctx.fillRect(u * 7, u * 3, u * 2.5, u * 4);
-      ctx.fillRect(u * 9, u * 1, u * 2.5, u * 3);
-      ctx.fillStyle = '#fde68a';
-      ctx.fillRect(u * 10, u * 1, u * 1.5, u * 1.5);
+      drawBevelBase(ctx, u, '#0f766e', '#2dd4bf', '#134e4a');
+      pxRect(ctx, u, 0, 3, 9, 6, '#0d9488');
+      pxRect(ctx, u, 0, 4, 8, 2, '#5eead4');
+      pxRect(ctx, u, 8, 4, 3, 4, '#fbbf24');
+      pxRect(ctx, u, 9, 5, 2, 2, '#fef08a');
     }
   } else if (type === 'O') {
-    // Корги Сильва (2x2 пушистая рыже-белая мордочка!)
+    // Сильва — чёрно-тигровая корги-кардиган с белой полосой и белыми лапками!
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#e69b45', '#fbbf24', '#b45309');
+    drawBevelBase(ctx, u, '#1c1f26', '#333845', '#0d0f14');
     if (role === 0) {
-      // Top-left: big pointy corgi ear + white blaze + left eye
-      ctx.fillStyle = '#c26d1f';
-      ctx.fillRect(u * 0.8, u * 0.8, u * 4.5, u * 4.5);
-      ctx.fillStyle = '#fda4af';
-      ctx.fillRect(u * 2, u * 2, u * 2.2, u * 2.2);
-      // White snout blaze on right edge
-      ctx.fillStyle = '#fffbeb';
-      ctx.fillRect(u * 9, u * 5, u * 3, u * 7);
-      // Eye
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(u * 5, u * 6.5, u * 2.6, u * 2.6);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(u * 5.4, u * 6.9, u * 1, u * 1);
+      pxRect(ctx, u, 1, 1, 5, 5, '#12141a');
+      pxRect(ctx, u, 2, 2, 3, 3, '#4f3c30');
+      pxRect(ctx, u, 1, 7, 4, 4, '#5e4028');
+      pxRect(ctx, u, 2, 8, 2, 2, '#7d5636');
+      pxRect(ctx, u, 10, 1, 2, 11, '#f8fafc');
+      pxRect(ctx, u, 9, 7, 1, 5, '#f8fafc');
+      pxRect(ctx, u, 5, 6, 3, 3, '#111827');
+      pxRect(ctx, u, 5, 7, 2, 2, '#854d0e');
+      pxRect(ctx, u, 6, 6, 1, 1, '#ffffff');
     } else if (role === 1) {
-      // Top-right: pointy corgi ear + white blaze + right eye
-      ctx.fillStyle = '#c26d1f';
-      ctx.fillRect(u * 6.7, u * 0.8, u * 4.5, u * 4.5);
-      ctx.fillStyle = '#fda4af';
-      ctx.fillRect(u * 7.8, u * 2, u * 2.2, u * 2.2);
-      ctx.fillStyle = '#fffbeb';
-      ctx.fillRect(u * 0, u * 5, u * 3, u * 7);
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(u * 4.4, u * 6.5, u * 2.6, u * 2.6);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(u * 4.8, u * 6.9, u * 1, u * 1);
+      pxRect(ctx, u, 6, 1, 5, 5, '#12141a');
+      pxRect(ctx, u, 7, 2, 3, 3, '#4f3c30');
+      pxRect(ctx, u, 7, 7, 4, 4, '#5e4028');
+      pxRect(ctx, u, 8, 8, 2, 2, '#7d5636');
+      pxRect(ctx, u, 0, 1, 2, 11, '#f8fafc');
+      pxRect(ctx, u, 2, 7, 1, 5, '#f8fafc');
+      pxRect(ctx, u, 4, 6, 3, 3, '#111827');
+      pxRect(ctx, u, 5, 7, 2, 2, '#854d0e');
+      pxRect(ctx, u, 5, 6, 1, 1, '#ffffff');
     } else if (role === 2) {
-      // Bottom-left: fluffy white chest + left half of nose & happy smile
-      ctx.fillStyle = '#fffbeb';
-      ctx.fillRect(u * 3, u * 0, u * 9, u * 10);
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(u * 9.5, u * 1.5, u * 2.5, u * 2.5);
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(u * 9.5, u * 5, u * 2.5, u * 2);
-      // Little white paw
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 2, u * 8.5, u * 4, u * 2.5);
+      pxRect(ctx, u, 1, 1, 4, 4, '#5e4028');
+      pxRect(ctx, u, 5, 0, 7, 9, '#f8fafc');
+      pxRect(ctx, u, 4, 2, 1, 6, '#e2e8f0');
+      pxRect(ctx, u, 7, 1, 1, 1, '#cbd5e1');
+      pxRect(ctx, u, 9, 2, 3, 3, '#0f172a');
+      pxRect(ctx, u, 10, 2, 1, 1, '#64748b');
+      pxRect(ctx, u, 9, 6, 3, 1, '#475569');
+      pxRect(ctx, u, 6, 8, 6, 1, '#64748b');
+      pxRect(ctx, u, 2, 9, 4, 2, '#f8fafc');
     } else {
-      // Bottom-right: fluffy white chest + right half of nose & happy tongue
-      ctx.fillStyle = '#fffbeb';
-      ctx.fillRect(u * 0, u * 0, u * 9, u * 10);
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(u * 0, u * 1.5, u * 2.5, u * 2.5);
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(u * 0, u * 5, u * 2.5, u * 2);
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 6, u * 8.5, u * 4, u * 2.5);
+      pxRect(ctx, u, 7, 1, 4, 4, '#5e4028');
+      pxRect(ctx, u, 0, 0, 7, 9, '#f8fafc');
+      pxRect(ctx, u, 7, 2, 1, 6, '#e2e8f0');
+      pxRect(ctx, u, 4, 1, 1, 1, '#cbd5e1');
+      pxRect(ctx, u, 0, 2, 3, 3, '#0f172a');
+      pxRect(ctx, u, 0, 6, 3, 1, '#475569');
+      pxRect(ctx, u, 0, 8, 6, 1, '#64748b');
+      pxRect(ctx, u, 6, 9, 4, 2, '#f8fafc');
     }
   } else if (type === 'T') {
-    // Кофе 100/10 (капучинатор + пенка + сердечко латте-арт)
+    // Бумажный лев (@paper_lion)
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#854d27', '#b46936', '#4a2511');
+    drawBevelBase(ctx, u, '#d97706', '#fbbf24', '#92400e');
     if (role === 0) {
-      // Rising steam wisps above coffee cup
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 3, u * 2, u * 1.5, u * 4);
-      ctx.fillRect(u * 4.5, u * 5, u * 1.5, u * 4);
-      ctx.fillRect(u * 7.5, u * 1.5, u * 1.5, u * 4);
-      ctx.fillRect(u * 6, u * 5, u * 1.5, u * 4);
+      pxRect(ctx, u, 2, 2, 3, 3, '#f59e0b');
+      pxRect(ctx, u, 7, 2, 3, 3, '#f59e0b');
+      pxRect(ctx, u, 3, 3, 1, 1, '#fef3c7');
+      pxRect(ctx, u, 8, 3, 1, 1, '#fef3c7');
+      pxRect(ctx, u, 5, 4, 2, 6, '#fde68a');
     } else if (role === 2) {
-      // Creamy froth & latte-art heart
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 1.5, u * 1.5, u * 9, u * 9);
-      ctx.fillStyle = '#7c2d12';
-      ctx.fillRect(u * 3, u * 3.5, u * 2.4, u * 2.4);
-      ctx.fillRect(u * 6.6, u * 3.5, u * 2.4, u * 2.4);
-      ctx.fillRect(u * 3.8, u * 5.2, u * 4.4, u * 2.2);
-      ctx.fillRect(u * 5, u * 7, u * 2, u * 1.8);
+      pxRect(ctx, u, 2, 1, 8, 9, '#fef3c7');
+      pxRect(ctx, u, 3, 4, 2, 2, '#18181b');
+      pxRect(ctx, u, 7, 4, 2, 2, '#18181b');
+      pxRect(ctx, u, 5, 6, 2, 2, '#c2410c');
+      pxRect(ctx, u, 2, 6, 1, 1, '#fca5a5');
+      pxRect(ctx, u, 9, 6, 1, 1, '#fca5a5');
     } else {
-      // Ceramic mug sides + handle detail
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 2, u * 2, u * 8, u * 2.2);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(u * 3.5, u * 6, u * 5, u * 2.5);
+      pxRect(ctx, u, 2, 2, 8, 8, '#f59e0b');
+      pxRect(ctx, u, 3, 3, 6, 3, '#fcd34d');
+      pxRect(ctx, u, 3, 7, 6, 2, '#b45309');
+      pxRect(ctx, u, 4, 9, 4, 2, '#fef3c7');
     }
   } else if (type === 'L') {
-    // Футболка Joy Division «Урал · Лаурские горы»
+    // Новогодний сапожок
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#181a24', '#393d52', '#090a10');
-    // Iconic white pulsar / mountain ridges!
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(u * 1, u * 3.5, u * 10, u * 1);
-    ctx.fillRect(u * 4, u * 2, u * 4, u * 1.5);
-    ctx.fillRect(u * 5.2, u * 1, u * 1.6, u * 1);
-    ctx.fillRect(u * 1, u * 6.8, u * 10, u * 1);
-    ctx.fillRect(u * 3, u * 5.4, u * 3.5, u * 1.4);
-    ctx.fillRect(u * 1, u * 9.8, u * 10, u * 1);
+    drawBevelBase(ctx, u, '#dc2626', '#f87171', '#991b1b');
     if (role === 0) {
-      // Tiny red heart for ❤️❤️❤️❤️
-      ctx.fillStyle = '#fb7185';
-      ctx.fillRect(u * 7.5, u * 2, u * 3, u * 3);
+      pxRect(ctx, u, 0, 1, 12, 6, '#f8fafc');
+      pxRect(ctx, u, 1, 0, 10, 1, '#ffffff');
+      pxRect(ctx, u, 0, 6, 12, 1, '#cbd5e1');
+      pxRect(ctx, u, 9, 0, 2, 2, '#fbbf24');
+      pxRect(ctx, u, 1, 9, 10, 1, '#fde047');
+    } else if (role === 1) {
+      pxRect(ctx, u, 1, 2, 6, 8, '#f8fafc');
+      pxRect(ctx, u, 2, 1, 4, 10, '#f8fafc');
+      pxRect(ctx, u, 1, 3, 2, 6, '#e2e8f0');
+      pxRect(ctx, u, 8, 2, 1, 8, '#fde047');
+    } else if (role === 2) {
+      pxRect(ctx, u, 5, 2, 2, 8, '#fef2f2');
+      pxRect(ctx, u, 2, 5, 8, 2, '#fef2f2');
+      pxRect(ctx, u, 3, 3, 2, 2, '#fde047');
+      pxRect(ctx, u, 7, 7, 2, 2, '#fde047');
+      pxRect(ctx, u, 7, 3, 2, 2, '#fde047');
+      pxRect(ctx, u, 3, 7, 2, 2, '#fde047');
+    } else {
+      pxRect(ctx, u, 5, 5, 6, 6, '#f8fafc');
+      pxRect(ctx, u, 6, 4, 5, 7, '#f8fafc');
+      pxRect(ctx, u, 7, 7, 4, 4, '#e2e8f0');
+      pxRect(ctx, u, 2, 2, 2, 2, '#fde047');
     }
   } else if (type === 'J') {
-    // Кино без меня! (киноплёнка + звёздочка киносноба)
+    // Кружка пива с пеной
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#1d4ed8', '#60a5fa', '#1e3a8a');
-    // Film perforations
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(u * 1.5, u * 1, u * 2, u * 1.4);
-    ctx.fillRect(u * 5, u * 1, u * 2, u * 1.4);
-    ctx.fillRect(u * 8.5, u * 1, u * 2, u * 1.4);
-    ctx.fillRect(u * 1.5, u * 9.6, u * 2, u * 1.4);
-    ctx.fillRect(u * 5, u * 9.6, u * 2, u * 1.4);
-    ctx.fillRect(u * 8.5, u * 9.6, u * 2, u * 1.4);
     if (role === 0) {
-      // Clapperboard stripes
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(u * 2, u * 3.5, u * 2.5, u * 2);
-      ctx.fillRect(u * 6.5, u * 3.5, u * 2.5, u * 2);
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(u * 2, u * 6.5, u * 8, u * 1.8);
+      drawBevelBase(ctx, u, '#fef9c3', '#ffffff', '#cbd5e1');
+      pxRect(ctx, u, 1, 1, 10, 9, '#ffffff');
+      pxRect(ctx, u, 2, 0, 8, 2, '#f8fafc');
+      pxRect(ctx, u, 3, 3, 2, 2, '#e2e8f0');
+      pxRect(ctx, u, 7, 4, 2, 2, '#e2e8f0');
+      pxRect(ctx, u, 1, 10, 10, 2, '#f59e0b');
+    } else if (role === 3) {
+      drawBevelBase(ctx, u, '#1e293b', '#475569', '#0f172a');
+      pxRect(ctx, u, 0, 2, 9, 8, '#cbd5e1');
+      pxRect(ctx, u, 0, 3, 8, 2, '#f8fafc');
+      pxRect(ctx, u, 1, 4, 5, 4, '#0d1322');
+      pxRect(ctx, u, 0, 1, 2, 10, '#f59e0b');
     } else {
-      // Glowing cinema frame & golden star
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(u * 2, u * 3.5, u * 8, u * 5);
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(u * 5, u * 4.5, u * 2, u * 3);
-      ctx.fillRect(u * 4, u * 5.5, u * 4, u * 1.2);
+      drawBevelBase(ctx, u, '#d97706', '#fbbf24', '#92400e');
+      pxRect(ctx, u, 1, 1, 10, 10, '#f59e0b');
+      pxRect(ctx, u, 2, 1, 2, 10, '#fcd34d');
+      pxRect(ctx, u, 1, 1, 10, 2, '#fef3c7');
+      pxRect(ctx, u, 6, 4, 2, 2, '#fef9c3');
+      pxRect(ctx, u, 8, 7, 1, 1, '#ffffff');
+      pxRect(ctx, u, 4, 8, 2, 1, '#fef9c3');
     }
   } else if (type === 'S') {
-    // Молодые родители Авокадо 🥑
+    // Новогодняя гирлянда
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#15803d', '#4ade80', '#14532d');
-    // Creamy lime-green flesh
-    ctx.fillStyle = '#bef264';
-    ctx.fillRect(u * 2, u * 2, u * 8, u * 8);
-    if (role === 1 || role === 2) {
-      // Cute brown avocado pit with tiny smile!
-      ctx.fillStyle = '#92400e';
-      ctx.fillRect(u * 3.5, u * 3.5, u * 5, u * 5);
-      ctx.fillStyle = '#b45309';
-      ctx.fillRect(u * 4.2, u * 4.2, u * 2, u * 1.5);
-      // Tiny eyes
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(u * 4.4, u * 6, u * 1, u * 1);
-      ctx.fillRect(u * 6.6, u * 6, u * 1, u * 1);
-    } else {
-      // Fresh leaf highlight
-      ctx.fillStyle = '#ecfccb';
-      ctx.fillRect(u * 3.5, u * 3.5, u * 4, u * 4);
-    }
+    const bulbs = [
+      ['#fbbf24', '#fef08a', '#78350f'],
+      ['#fb7185', '#ffe4e6', '#881337'],
+      ['#34d399', '#d1fae5', '#065f46'],
+      ['#38bdf8', '#e0f2fe', '#075985'],
+    ];
+    const [glow, core, halo] = bulbs[role % 4];
+    drawBevelBase(ctx, u, '#142922', '#264d40', '#0a1612');
+    pxRect(ctx, u, 0, 2, 12, 1, '#475569');
+    pxRect(ctx, u, 5, 2, 2, 2, '#94a3b8');
+    pxRect(ctx, u, 2, 4, 8, 6, halo);
+    pxRect(ctx, u, 3, 4, 6, 6, glow);
+    pxRect(ctx, u, 4, 5, 4, 4, core);
+    pxRect(ctx, u, 1, 6, 1, 1, core);
+    pxRect(ctx, u, 10, 6, 1, 1, core);
+    pxRect(ctx, u, 5, 10, 2, 1, glow);
   } else if (type === 'Z') {
-    // Сырники со сметанкой & Шаурма из ВВ
+    // Киноплёнка
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#d97706', '#fbbf24', '#92400e');
-    // Golden-brown syrnik crust
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(u * 2, u * 2, u * 8, u * 8);
-    ctx.fillStyle = '#b45309';
-    ctx.fillRect(u * 3, u * 3, u * 6, u * 6);
-    if (role === 0 || role === 2) {
-      // Dollop of sour cream + red berry!
-      ctx.fillStyle = '#fffbeb';
-      ctx.fillRect(u * 3.5, u * 3.5, u * 5, u * 5);
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(u * 5, u * 4.5, u * 2.4, u * 2.4);
-    } else {
-      // Warm melted butter / powdered sugar dots
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 3.5, u * 4, u * 1.5, u * 1.5);
-      ctx.fillRect(u * 7, u * 5.5, u * 1.5, u * 1.5);
-      ctx.fillRect(u * 4.5, u * 7, u * 1.5, u * 1.5);
+    drawBevelBase(ctx, u, '#1e293b', '#475569', '#090d16');
+    for (const sx of [1, 5, 9]) {
+      pxRect(ctx, u, sx, 1, 2, 2, '#e2e8f0');
+      pxRect(ctx, u, sx, 9, 2, 2, '#e2e8f0');
     }
+    pxRect(ctx, u, 1, 4, 10, 4, role === 0 || role === 3 ? '#38bdf8' : '#f59e0b');
+    pxRect(ctx, u, 2, 5, 8, 2, '#0f172a');
+    pxRect(ctx, u, 5, 5, 2, 2, '#fde047');
   }
+
   ctx.restore();
 }
 
-// Build initial cell-role matrix for a piece
 function buildPieceMatrix(type) {
   const base = PIECES[type].matrix;
   let idx = 0;
@@ -420,17 +375,13 @@ function rotateMatrix(mat, dir = 1) {
     for (let c = 0; c < N; c++) {
       const cell = mat[r][c];
       const next = cell ? { ...cell, rot: (cell.rot + (dir > 0 ? 1 : 3)) % 4 } : null;
-      if (dir > 0) {
-        res[c][N - 1 - r] = next;
-      } else {
-        res[N - 1 - c][r] = next;
-      }
+      if (dir > 0) res[c][N - 1 - r] = next;
+      else res[N - 1 - c][r] = next;
     }
   }
   return res;
 }
 
-// SRS Wall Kick offsets
 const JLSTZ_KICKS = {
   '0>1': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
   '1>0': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
@@ -457,7 +408,6 @@ function renderPreviewCanvas(canvas, type) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (!type) return;
   const mat = buildPieceMatrix(type);
-  // Find tight bounding box
   let minR = 99, maxR = -1, minC = 99, maxC = -1;
   for (let r = 0; r < mat.length; r++) {
     for (let c = 0; c < mat[r].length; c++) {
@@ -490,8 +440,19 @@ export function mountTetrisGame(container, onComplete) {
   root.className = 'tetris24-wrap';
 
   root.innerHTML = `
+    <div class="t24-charge-header" id="t24-charge-header">
+      <div class="t24-charge-meta">
+        <span class="t24-charge-title">⚡ СУНДУК-ГЕНЕРАТОР «2026 → 2027»</span>
+        <span class="t24-charge-pct" id="t24-charge-pct">0%</span>
+      </div>
+      <div class="t24-charge-bar">
+        <div class="t24-charge-fill" id="t24-charge-fill"></div>
+      </div>
+      <div class="t24-power-toast" id="t24-power-toast">Укладывай любимые вещи — каждая фигура даёт свой эффект при закрытии линии!</div>
+    </div>
+
     <div class="tetris24-main">
-      <!-- Left column: Hold + Visual Legend -->
+      <!-- Left column: Hold + Visual Legend with powers -->
       <div class="tetris24-side tetris24-left">
         <div class="t24-panel t24-hold-box" id="t24-hold-btn" title="Отложить фигуру (C / Shift)">
           <div class="t24-panel-title">ЗАПАС (C)</div>
@@ -500,14 +461,15 @@ export function mountTetrisGame(container, onComplete) {
         </div>
 
         <div class="t24-panel t24-legend">
-          <div class="t24-panel-title">ФИГУРЫ ДНЯ</div>
+          <div class="t24-panel-title">ВЕЩИ И ЭФФЕКТЫ</div>
           <div class="t24-legend-list" id="t24-legend-list"></div>
         </div>
       </div>
 
       <!-- Center: Playfield Canvas -->
-      <div class="tetris24-board-frame">
+      <div class="tetris24-board-frame" id="t24-board-frame">
         <canvas id="t24-board" width="${COLS * CELL}" height="${ROWS * CELL}"></canvas>
+        <div class="t24-slow-pill hidden" id="t24-slow-pill">🍺 Замедление: <span id="t24-slow-sec">6</span>с</div>
         <div class="t24-overlay hidden" id="t24-overlay">
           <div class="t24-overlay-card" id="t24-overlay-card"></div>
         </div>
@@ -526,10 +488,9 @@ export function mountTetrisGame(container, onComplete) {
 
         <div class="t24-panel t24-stats">
           <div class="t24-stat-row">
-            <span>ЛИНИИ</span>
+            <span>РЯДЫ</span>
             <strong id="t24-lines">0 / ${TARGET_LINES}</strong>
           </div>
-          <div class="t24-progress-track"><div class="t24-progress-fill" id="t24-progress-fill"></div></div>
           <div class="t24-stat-row">
             <span>СЧЁТ</span>
             <strong id="t24-score">0</strong>
@@ -567,6 +528,7 @@ export function mountTetrisGame(container, onComplete) {
 
   const boardCv = root.querySelector('#t24-board');
   const ctx = boardCv.getContext('2d');
+  const boardFrameEl = root.querySelector('#t24-board-frame');
   const holdCv = root.querySelector('#t24-hold-cv');
   const next0Cv = root.querySelector('#t24-next0-cv');
   const next1Cv = root.querySelector('#t24-next1-cv');
@@ -574,7 +536,11 @@ export function mountTetrisGame(container, onComplete) {
   const next0NameEl = root.querySelector('#t24-next0-name');
   const next1NameEl = root.querySelector('#t24-next1-name');
   const linesEl = root.querySelector('#t24-lines');
-  const progressFill = root.querySelector('#t24-progress-fill');
+  const chargePctEl = root.querySelector('#t24-charge-pct');
+  const chargeFillEl = root.querySelector('#t24-charge-fill');
+  const powerToastEl = root.querySelector('#t24-power-toast');
+  const slowPillEl = root.querySelector('#t24-slow-pill');
+  const slowSecEl = root.querySelector('#t24-slow-sec');
   const scoreEl = root.querySelector('#t24-score');
   const levelEl = root.querySelector('#t24-level');
   const bestEl = root.querySelector('#t24-best');
@@ -582,20 +548,20 @@ export function mountTetrisGame(container, onComplete) {
   const overlayCardEl = root.querySelector('#t24-overlay-card');
   const legendListEl = root.querySelector('#t24-legend-list');
 
-  // Build visual legend with tiny live pixel-art canvases for every piece!
   const legendRows = {};
   for (const key of PIECE_KEYS) {
     const p = PIECES[key];
     const row = document.createElement('div');
     row.className = 't24-legend-item';
-    row.title = p.desc;
+    row.title = `${p.name}: ${p.power}`;
     const cv = document.createElement('canvas');
-    cv.width = 44;
+    cv.width = 42;
     cv.height = 24;
     renderPreviewCanvas(cv, key);
-    const span = document.createElement('span');
-    span.textContent = p.name;
-    row.append(cv, span);
+    const info = document.createElement('div');
+    info.className = 't24-legend-text';
+    info.innerHTML = `<strong>${p.name}</strong><small>${p.power}</small>`;
+    row.append(cv, info);
     legendListEl.appendChild(row);
     legendRows[key] = row;
   }
@@ -618,23 +584,31 @@ export function mountTetrisGame(container, onComplete) {
   let gameOver = false;
   let destroyed = false;
 
-  // Timing & feel
+  // Timing & special effects
   let dropAcc = 0;
   let lockTimer = 0;
   let lockMoves = 0;
   let clearFlashTimer = 0;
   let clearingRows = [];
   let shakeTimer = 0;
+  let slowTimer = 0;         // Beer power: 6s slow-motion!
+  let garlandWaveTimer = 0;  // Garland power: colorful light wave!
   let particles = [];
   let floatingTexts = [];
 
-  // DAS / ARR for smooth left/right holding
   const keysHeld = { left: false, right: false, down: false };
   let dasDir = 0;
   let dasTimer = 0;
   let arrTimer = 0;
 
   bestEl.textContent = String(bestScore);
+
+  function showPowerToast(msg) {
+    powerToastEl.textContent = msg;
+    powerToastEl.classList.remove('pop');
+    void powerToastEl.offsetWidth;
+    powerToastEl.classList.add('pop');
+  }
 
   function refillBag() {
     const b = [...PIECE_KEYS];
@@ -664,12 +638,17 @@ export function mountTetrisGame(container, onComplete) {
     gameOver = false;
     clearingRows = [];
     clearFlashTimer = 0;
+    slowTimer = 0;
+    garlandWaveTimer = 0;
     particles = [];
     floatingTexts = [];
     dropAcc = 0;
     lockTimer = 0;
     lockMoves = 0;
+    slowPillEl.classList.add('hidden');
+    boardFrameEl.classList.remove('slow-active');
     overlayEl.classList.add('hidden');
+    showPowerToast('Укладывай любимые вещи — каждая фигура даёт свой эффект при закрытии линии!');
     spawnNext();
     updateUI();
   }
@@ -707,9 +686,9 @@ export function mountTetrisGame(container, onComplete) {
       gameOver = true;
       sfxOver();
       showOverlay(
-        'Декабрь не влез в коробку!',
-        `Счёт: <strong>${score}</strong> · Линий: <strong>${lines}</strong><br/>Ничего страшного — давай уложим ещё раз!`,
-        [{ label: '↻ Играть снова', primary: true, action: () => resetBoard() }]
+        'Сундук переполнился!',
+        `Заряд праздника: <strong>${Math.min(100, Math.round((lines / TARGET_LINES) * 100))}%</strong> · Счёт: <strong>${score}</strong><br/>Ничего страшного — давай уложим вещи ещё раз!`,
+        [{ label: '↻ Уложить снова', primary: true, action: () => resetBoard() }]
       );
     }
   }
@@ -775,11 +754,8 @@ export function mountTetrisGame(container, onComplete) {
     const prev = holdType;
     holdType = current.type;
     sfxHold();
-    if (prev) {
-      spawnPiece(prev);
-    } else {
-      spawnNext();
-    }
+    if (prev) spawnPiece(prev);
+    else spawnNext();
     holdUsed = true;
     updateUI();
   }
@@ -787,22 +763,22 @@ export function mountTetrisGame(container, onComplete) {
   function addParticles(x, y, color, count = 10) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 25 + Math.random() * 85;
+      const spd = 28 + Math.random() * 90;
       particles.push({
         x,
         y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 35,
+        vy: Math.sin(ang) * spd - 40,
         color,
-        life: 0.45 + Math.random() * 0.35,
-        maxLife: 0.8,
+        life: 0.45 + Math.random() * 0.4,
+        maxLife: 0.85,
         size: 2 + Math.floor(Math.random() * 3),
       });
     }
   }
 
   function addFloatingText(text, x, y, color = '#fde047') {
-    floatingTexts.push({ text, x, y, color, life: 1.0, maxLife: 1.0 });
+    floatingTexts.push({ text, x, y, color, life: 1.1, maxLife: 1.1 });
   }
 
   function hardDrop() {
@@ -813,7 +789,6 @@ export function mountTetrisGame(container, onComplete) {
     current.y = gy;
     shakeTimer = 0.09;
     sfxDrop();
-    // Tiny landing sparkles
     const p = PIECES[current.type];
     addParticles((current.x + 1.5) * CELL, (current.y + 1.5) * CELL, p.accent, 8);
     lockCurrent();
@@ -827,6 +802,23 @@ export function mountTetrisGame(container, onComplete) {
       dropAcc = 0;
       updateUI();
       return true;
+    }
+    return false;
+  }
+
+  // Silva power: playfully chomps 1 highest leftover block in the stack!
+  function triggerSilvaChomp() {
+    for (let r = 0; r < ROWS; r++) {
+      const filledCols = [];
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c]) filledCols.push(c);
+      }
+      if (filledCols.length > 0) {
+        const pick = filledCols[Math.floor(Math.random() * filledCols.length)];
+        board[r][pick] = null;
+        addParticles(pick * CELL + CELL / 2, r * CELL + CELL / 2, '#f8fafc', 12);
+        return true;
+      }
     }
     return false;
   }
@@ -846,7 +838,6 @@ export function mountTetrisGame(container, onComplete) {
     }
     current = null;
 
-    // Check full lines
     const full = [];
     for (let r = 0; r < ROWS; r++) {
       if (board[r].every((c) => c !== null)) full.push(r);
@@ -874,6 +865,15 @@ export function mountTetrisGame(container, onComplete) {
   function finishLineClear() {
     const count = clearingRows.length;
     clearingRows.sort((a, b) => a - b);
+
+    // Collect which piece types participated in the cleared lines!
+    const clearedTypes = new Set();
+    for (const r of clearingRows) {
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c]) clearedTypes.add(board[r][c].type);
+      }
+    }
+
     for (const r of clearingRows) {
       board.splice(r, 1);
       board.unshift(Array(COLS).fill(null));
@@ -881,9 +881,55 @@ export function mountTetrisGame(container, onComplete) {
     clearingRows = [];
 
     combo++;
-    const basePts = [0, 100, 300, 500, 800][count] || 800;
+    let basePts = [0, 100, 300, 500, 800][count] || 800;
     const comboBonus = combo > 0 ? combo * 50 * level : 0;
-    const gained = basePts * level + comboBonus;
+    let gained = basePts * level + comboBonus;
+
+    // Trigger special piece effects!
+    const notes = [];
+    if (clearedTypes.has('T')) {
+      gained *= 2;
+      notes.push('🦁 Лев ×2 очка!');
+    }
+    if (clearedTypes.has('O')) {
+      if (triggerSilvaChomp()) {
+        notes.push('🐾 Сильва сгрызла лишний блок!');
+      } else {
+        gained += 100;
+        notes.push('🐾 Сильва: «Гав!» +100');
+      }
+    }
+    if (clearedTypes.has('J')) {
+      slowTimer = 6.0;
+      slowPillEl.classList.remove('hidden');
+      boardFrameEl.classList.add('slow-active');
+      notes.push('🍺 Пиво: время замедлено (6с)!');
+    }
+    if (clearedTypes.has('S')) {
+      gained += 150;
+      garlandWaveTimer = 0.85;
+      notes.push('✨ Гирлянда +150!');
+    }
+    if (clearedTypes.has('I')) {
+      gained += 100;
+      const rainbow = ['#fb7185', '#fbbf24', '#34d399', '#38bdf8', '#c084fc'];
+      rainbow.forEach((col, i) => addParticles(35 + i * 42, ROWS * CELL * 0.55, col, 6));
+      notes.push('🎨 Кисточка +100!');
+    }
+    if (clearedTypes.has('L')) {
+      gained += 120;
+      notes.push('🧦 Сапожок +120!');
+    }
+    if (clearedTypes.has('Z')) {
+      gained += 120;
+      notes.push('🎞️ Кино +120!');
+    }
+
+    if (notes.length > 0) {
+      sfxPower();
+      showPowerToast(notes.slice(0, 2).join('  ·  '));
+    }
+
     score += gained;
     lines += count;
     level = 1 + Math.floor(lines / 5);
@@ -894,22 +940,27 @@ export function mountTetrisGame(container, onComplete) {
     }
 
     const label = count >= 4 ? `ТЕТРИС!! +${gained}` : count === 3 ? `ТРИПЛ! +${gained}` : count === 2 ? `ДАБЛ! +${gained}` : `+${gained}`;
-    addFloatingText(label, (COLS * CELL) / 2, (ROWS * CELL) * 0.45, count >= 4 ? '#f472b6' : '#fde047');
+    addFloatingText(label, (COLS * CELL) / 2, (ROWS * CELL) * 0.44, count >= 4 ? '#f472b6' : '#fde047');
     if (combo > 0) {
-      addFloatingText(`КОМБО ×${combo + 1}!`, (COLS * CELL) / 2, (ROWS * CELL) * 0.45 + 20, '#38bdf8');
+      addFloatingText(`КОМБО ×${combo + 1}!`, (COLS * CELL) / 2, (ROWS * CELL) * 0.44 + 20, '#38bdf8');
     }
 
     updateUI();
 
-    // Check victory condition (first time reaching TARGET_LINES)
     if (!wonOnce && lines >= TARGET_LINES) {
       wonOnce = true;
       sfxWin();
+      // Festive firework burst inside canvas!
+      const colors = ['#fde047', '#fb7185', '#34d399', '#38bdf8', '#f59e0b'];
+      for (let i = 0; i < 5; i++) {
+        addParticles(40 + i * 40, 120 + (i % 2) * 80, colors[i], 14);
+      }
+      showPowerToast('⚡ 100%! Сундук «2026 → 2027» заряжен праздником — всё главное с собой!');
       if (typeof onComplete === 'function') onComplete();
       paused = true;
       showOverlay(
-        '★ Весь 2026-й уложен идеально!',
-        `Собрано <strong>${lines}</strong> линий · Счёт: <strong>${score}</strong><br/>От апрельских споров про бар до декабрьских сырников — всё на своих местах!`,
+        '⚡ Заряд праздника — 100%!',
+        `Сундук <strong>«2026 → 2027»</strong> собран идеально!<br/>Рядов: <strong>${lines}</strong> · Счёт: <strong>${score}</strong><br/>Всё главное с собой — впереди последняя неделя до Маяка.`,
         [
           {
             label: '▶ Играть дальше на рекорд',
@@ -951,17 +1002,19 @@ export function mountTetrisGame(container, onComplete) {
     renderPreviewCanvas(next1Cv, queue[1]);
     next1NameEl.textContent = queue[1] ? PIECES[queue[1]].short : '—';
 
-    linesEl.textContent = endlessMode ? `${lines} ★` : `${Math.min(lines, TARGET_LINES)} / ${TARGET_LINES}`;
     const pct = Math.min(100, Math.round((lines / TARGET_LINES) * 100));
-    progressFill.style.width = `${pct}%`;
+    chargePctEl.textContent = endlessMode ? `100% ★` : `${pct}%`;
+    chargeFillEl.style.width = `${pct}%`;
+
+    linesEl.textContent = endlessMode ? `${lines} ★` : `${Math.min(lines, TARGET_LINES)} / ${TARGET_LINES}`;
     scoreEl.textContent = String(score);
     levelEl.textContent = String(level);
     bestEl.textContent = String(bestScore);
   }
 
   function getGravityInterval() {
-    // Starts comfortable at 0.72s/row, smoothly speeds up to 0.16s/row
-    return Math.max(0.16, 0.72 * Math.pow(0.86, level - 1));
+    const base = Math.max(0.16, 0.72 * Math.pow(0.86, level - 1));
+    return slowTimer > 0 ? base * 2.0 : base;
   }
 
   function draw() {
@@ -971,11 +1024,32 @@ export function mountTetrisGame(container, onComplete) {
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
 
-    // Deep cozy night grid background
+    // Deep cozy night grid background (warms up slightly as holiday charge rises!)
     ctx.fillStyle = '#0d1322';
     ctx.fillRect(0, 0, boardCv.width, boardCv.height);
 
-    // Subtle grid lines
+    // Subtle warm glow at bottom proportional to holiday charge
+    const chargeFrac = Math.min(1, lines / TARGET_LINES);
+    if (chargeFrac > 0) {
+      const grad = ctx.createLinearGradient(0, boardCv.height, 0, boardCv.height * 0.45);
+      grad.addColorStop(0, `rgba(251, 191, 36, ${0.14 * chargeFrac})`);
+      grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, boardCv.width, boardCv.height);
+    }
+
+    // Garland festive light wave overlay
+    if (garlandWaveTimer > 0) {
+      const waveY = (1 - garlandWaveTimer / 0.85) * boardCv.height;
+      const g = ctx.createLinearGradient(0, waveY - 36, 0, waveY + 36);
+      g.addColorStop(0, 'rgba(52, 211, 153, 0)');
+      g.addColorStop(0.5, 'rgba(253, 224, 71, 0.28)');
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, boardCv.width, boardCv.height);
+    }
+
+    // Grid lines
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
     ctx.lineWidth = 1;
     for (let c = 1; c < COLS; c++) {
@@ -1005,11 +1079,10 @@ export function mountTetrisGame(container, onComplete) {
       }
     }
 
-    // Ghost piece + active piece
+    // Ghost & active piece
     if (current && !clearingRows.length) {
       const gy = getGhostY();
       const p = PIECES[current.type];
-      // Ghost outline
       for (let r = 0; r < current.mat.length; r++) {
         for (let c = 0; c < current.mat[r].length; c++) {
           const cell = current.mat[r][c];
@@ -1017,7 +1090,7 @@ export function mountTetrisGame(container, onComplete) {
           const x = (current.x + c) * CELL;
           const y = (gy + r) * CELL;
           if (gy + r >= 0) {
-            ctx.fillStyle = p.glow.replace('0.45', '0.16');
+            ctx.fillStyle = p.glow.replace('0.45', '0.16').replace('0.4', '0.16');
             ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
             ctx.strokeStyle = p.accent;
             ctx.globalAlpha = 0.55;
@@ -1027,8 +1100,6 @@ export function mountTetrisGame(container, onComplete) {
           }
         }
       }
-
-      // Active piece
       for (let r = 0; r < current.mat.length; r++) {
         for (let c = 0; c < current.mat[r].length; c++) {
           const cell = current.mat[r][c];
@@ -1052,7 +1123,7 @@ export function mountTetrisGame(container, onComplete) {
     // Floating score / combo popups
     for (const ft of floatingTexts) {
       ctx.save();
-      ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+      ctx.globalAlpha = Math.min(1, ft.life * 1.4);
       ctx.font = 'bold 11px "Press Start 2P", monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#090d16';
@@ -1065,7 +1136,6 @@ export function mountTetrisGame(container, onComplete) {
     ctx.restore();
   }
 
-  // ---- Main RAF Loop ----
   let lastTime = performance.now();
   let rafId = 0;
 
@@ -1076,8 +1146,17 @@ export function mountTetrisGame(container, onComplete) {
 
     if (!paused && !gameOver) {
       if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+      if (garlandWaveTimer > 0) garlandWaveTimer = Math.max(0, garlandWaveTimer - dt);
 
-      // Update particles & floating texts
+      if (slowTimer > 0) {
+        slowTimer = Math.max(0, slowTimer - dt);
+        slowSecEl.textContent = String(Math.ceil(slowTimer));
+        if (slowTimer <= 0) {
+          slowPillEl.classList.add('hidden');
+          boardFrameEl.classList.remove('slow-active');
+        }
+      }
+
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
@@ -1095,11 +1174,8 @@ export function mountTetrisGame(container, onComplete) {
 
       if (clearingRows.length > 0) {
         clearFlashTimer -= dt;
-        if (clearFlashTimer <= 0) {
-          finishLineClear();
-        }
+        if (clearFlashTimer <= 0) finishLineClear();
       } else if (current) {
-        // Horizontal DAS/ARR
         const desiredDir = (keysHeld.right ? 1 : 0) - (keysHeld.left ? 1 : 0);
         if (desiredDir !== 0) {
           if (desiredDir !== dasDir) {
@@ -1121,23 +1197,17 @@ export function mountTetrisGame(container, onComplete) {
           dasTimer = 0;
         }
 
-        // Gravity / Soft Drop / Lock Delay
         const interval = keysHeld.down ? 0.045 : getGravityInterval();
         if (isOnGround()) {
           lockTimer += dt;
-          if (lockTimer >= 0.45) {
-            lockCurrent();
-          }
+          if (lockTimer >= 0.45) lockCurrent();
         } else {
           lockTimer = 0;
           dropAcc += dt;
           if (dropAcc >= interval) {
             dropAcc -= interval;
-            if (keysHeld.down) {
-              softDrop();
-            } else {
-              current.y += 1;
-            }
+            if (keysHeld.down) softDrop();
+            else current.y += 1;
           }
         }
       }
@@ -1147,7 +1217,6 @@ export function mountTetrisGame(container, onComplete) {
     rafId = requestAnimationFrame(tick);
   }
 
-  // ---- Input Handlers ----
   function onKeyDown(e) {
     if (destroyed) return;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyZ', 'KeyX', 'KeyC', 'ShiftLeft', 'ShiftRight', 'KeyP'].includes(e.code)) {
@@ -1158,7 +1227,7 @@ export function mountTetrisGame(container, onComplete) {
       if (!gameOver) {
         paused = !paused;
         if (paused) {
-          showOverlay('Пауза', 'Отдохни секунду — фигуры подождут.', [
+          showOverlay('Пауза', 'Отдохни секунду — сундук подождёт.', [
             { label: '▶ Продолжить', primary: true, action: () => { paused = false; overlayEl.classList.add('hidden'); } },
           ]);
         } else {
@@ -1223,46 +1292,43 @@ export function mountTetrisGame(container, onComplete) {
   };
 }
 
-// Cute 8-bit glowing Tetris arcade cabinet + falling tetrominoes on the winter map (Station 24)
+// Glowing 8-bit Holiday Generator / Tetris Chest on the winter map (Station 24)
 export function tetrisMark(ctx, t, lit) {
   const x = 114;
   const y = 2224;
   ctx.save();
-  // Snow mound under cabinet
   ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
   ctx.fillRect(x - 3, y + 32, 34, 4);
 
-  // Retro arcade cabinet silhouette
+  // Retro arcade chest-generator cabinet
   ctx.fillStyle = '#1e293b';
   ctx.fillRect(x, y + 4, 28, 29);
   ctx.fillStyle = '#334155';
   ctx.fillRect(x + 2, y + 2, 24, 3);
-  // Gold marquee top
   ctx.fillStyle = lit ? '#fbbf24' : '#64748b';
   ctx.fillRect(x + 3, y + 5, 22, 4);
   if (lit) {
     ctx.fillStyle = '#fef08a';
     ctx.fillRect(x + 6, y + 6, 16, 2);
   }
-  // Screen bezel
   ctx.fillStyle = '#090d16';
   ctx.fillRect(x + 4, y + 11, 20, 15);
 
   if (lit) {
-    // Animated falling mini tetrominoes inside screen!
     const fallY = Math.floor((t * 5) % 9);
-    // Stacked blocks at bottom
-    ctx.fillStyle = '#c97b3e'; // Такса I
+    // Mini stacked figures (Кисточка, Пиво, Сильва)
+    ctx.fillStyle = '#0d9488';
     ctx.fillRect(x + 5, y + 23, 8, 2);
-    ctx.fillStyle = '#10996c'; // Вклад J
+    ctx.fillStyle = '#f59e0b';
     ctx.fillRect(x + 13, y + 23, 6, 2);
-    ctx.fillRect(x + 17, y + 21, 2, 2);
-    ctx.fillStyle = '#e8eef5'; // Свинокот O
+    ctx.fillRect(x + 13, y + 21, 2, 2);
+    ctx.fillStyle = '#f8fafc';
     ctx.fillRect(x + 6, y + 19, 4, 4);
-    ctx.fillStyle = '#f48fb1';
-    ctx.fillRect(x + 7, y + 21, 2, 1);
-    // Falling crimson T (SHU)
-    ctx.fillStyle = '#d94848';
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(x + 6, y + 19, 1, 2);
+    ctx.fillRect(x + 9, y + 19, 1, 2);
+    // Falling Paper Lion (T)
+    ctx.fillStyle = '#fbbf24';
     ctx.fillRect(x + 12, y + 12 + fallY, 6, 2);
     ctx.fillRect(x + 14, y + 10 + fallY, 2, 2);
   } else {
@@ -1270,7 +1336,6 @@ export function tetrisMark(ctx, t, lit) {
     ctx.fillRect(x + 6, y + 14, 16, 9);
   }
 
-  // Control deck & joystick
   ctx.fillStyle = '#475569';
   ctx.fillRect(x + 2, y + 27, 24, 4);
   ctx.fillStyle = '#ef4444';
@@ -1281,4 +1346,3 @@ export function tetrisMark(ctx, t, lit) {
   ctx.fillRect(x + 21, y + 28, 2, 1);
   ctx.restore();
 }
-
