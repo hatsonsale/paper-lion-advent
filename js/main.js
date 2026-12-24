@@ -1,5 +1,6 @@
 import {neptuneDay} from './flood.js?v=76';
 import {floodMark} from './floodArt.js?v=76';
+import {mountTetrisGame, tetrisMark} from './tetrisGame.js?v=77';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -44,7 +45,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=75';
+} from './days.js?v=77';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -772,6 +773,13 @@ function renderAlbum() {
         info.textContent='«'+state.flood23.art.title+'» · Картина дома у Ани, станция №19.';
         card.append(info);
       }
+    }
+    if(d.day===24&&unlocked&&!indoors()&&!fenceHop){
+      const enter=document.createElement('button');
+      enter.id='open-tetris24';enter.className='btn-primary';
+      enter.textContent=done?'Сыграть ещё в Тетрис':'Открыть Тетрис';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
     }
     albumGrid.appendChild(card);
   }
@@ -1927,6 +1935,20 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = 'Забрать приз тира и звезду ★';
     });
+  } else if (task.type === 'tetris24') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Тетрис 24 декабря';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountTetrisGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = '★ Забрать огонёк 24 декабря';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -2461,6 +2483,7 @@ function renderWorld(still=false) {
   uralStation(ctx,77,1543,tick/60);
   marker(ctx,411,1647);
   floodMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[22])&&!missing);
+  tetrisMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[23])&&!missing);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
   casinoDoor(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[20])&&!missing);
   if(!missing&&state.casino21?.done)casinoLights(ctx,ADVENT_DAYS,tick/60);
