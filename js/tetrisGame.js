@@ -112,25 +112,6 @@ const PIECES = {
 
 const PIECE_KEYS = Object.keys(PIECES);
 
-const CHAT_QUOTES = [
-  '[Апрель] Аня: «Я не хочу в офис, но хочу в бар»',
-  '[Май] Аня: «Усталый собачник, сотрудник редакции и мать двух ангелочков»',
-  '[Май] Аня: «Спасибо, что взял организацию досуга на себя — я не люблю думать»',
-  '[Июнь] Аня: «Мне не нравится название „Бумажный Лев“» (спойлер: пришлось смириться)',
-  '[Июль] Аня: «Схватить кофейный передоз и оценить тревожность на 100 из 10»',
-  '[Июль] Аня: «Я и шаурма из ВВ с печёным картофелем не понимаем, что вы пишете»',
-  '[Август] Аня: «Молодые родители авокадо» 🥑',
-  '[Август] Никита: «Даже если отвлекаешь — на тебя ВСЕГДА я могу и хочу отвлечься»',
-  '[Сентябрь] Никита: «Засеошим „Лаур“: так зовут великую русскую девушку»',
-  '[Сентябрь] Аня: «Это чёртов фильм, который ты посмотрел без меня!!»',
-  '[Октябрь] Аня: «Невероятная футболка!! Люблю Joy Division и Урал Лаурские горы ❤️»',
-  '[Октябрь] Аня: «Сильва собрала из диванных подушек диванчик себе отдельный»',
-  '[Ноябрь] Аня: «🪷 🪵🪶 🫤 ❤️ — ты спи, это эмодзи чтобы „Бригада“ не приснилась»',
-  '[Ноябрь] Аня: «На 100% лучший такса-пёс · Кофе без кофеина, мысленные объятья!»',
-  '[Декабрь] Аня: «Улыбалась, жуя сырники · Осталось 40 минут „Дюны“, но надо слепить кота»',
-  '[Декабрь] Прохожий про Сильву: «Это таксик?» — Аня: «Нет, это корги!»',
-];
-
 // ---- Minimal Retro Synth SFX ----
 let sfxCtx = null;
 function playTone(freq, dur = 0.06, type = 'square', vol = 0.06, slideTo = null) {
@@ -509,11 +490,6 @@ export function mountTetrisGame(container, onComplete) {
   root.className = 'tetris24-wrap';
 
   root.innerHTML = `
-    <div class="tetris24-chatbar" id="t24-chatbar">
-      <span class="t24-chat-dot"></span>
-      <span id="t24-chat-text">Уложи 10 линий: каждая фигура — воспоминание с апреля по декабрь!</span>
-    </div>
-
     <div class="tetris24-main">
       <!-- Left column: Hold + Visual Legend -->
       <div class="tetris24-side tetris24-left">
@@ -602,8 +578,6 @@ export function mountTetrisGame(container, onComplete) {
   const scoreEl = root.querySelector('#t24-score');
   const levelEl = root.querySelector('#t24-level');
   const bestEl = root.querySelector('#t24-best');
-  const chatTextEl = root.querySelector('#t24-chat-text');
-  const chatBarEl = root.querySelector('#t24-chatbar');
   const overlayEl = root.querySelector('#t24-overlay');
   const overlayCardEl = root.querySelector('#t24-overlay-card');
   const legendListEl = root.querySelector('#t24-legend-list');
@@ -653,7 +627,6 @@ export function mountTetrisGame(container, onComplete) {
   let shakeTimer = 0;
   let particles = [];
   let floatingTexts = [];
-  let quoteIdx = 0;
 
   // DAS / ARR for smooth left/right holding
   const keysHeld = { left: false, right: false, down: false };
@@ -925,14 +898,6 @@ export function mountTetrisGame(container, onComplete) {
     if (combo > 0) {
       addFloatingText(`КОМБО ×${combo + 1}!`, (COLS * CELL) / 2, (ROWS * CELL) * 0.45 + 20, '#38bdf8');
     }
-
-    // Pop a real chat quote!
-    const quote = CHAT_QUOTES[quoteIdx % CHAT_QUOTES.length];
-    quoteIdx++;
-    chatTextEl.textContent = quote;
-    chatBarEl.classList.remove('pop');
-    void chatBarEl.offsetWidth;
-    chatBarEl.classList.add('pop');
 
     updateUI();
 
