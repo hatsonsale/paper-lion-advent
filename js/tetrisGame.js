@@ -113,6 +113,73 @@ const PIECES = {
 
 const PIECE_KEYS = ['O', 'I', 'T', 'L', 'J', 'S', 'Z'];
 
+// Playful mid-game distraction events (funny, lively, non-punishing!)
+const DISTRACTION_EVENTS = [
+  {
+    id: 'silva_pet',
+    icon: '🐾',
+    title: 'Сильва лезет на ручки!',
+    text: '«Гав! Бросай фигуры, почеши за ушком!»',
+    btn: 'Погладить 🐾',
+    reply: 'Сильва довольна и виляет белым хвостиком! +75',
+    effect: 'hearts',
+  },
+  {
+    id: 'shu_sale',
+    icon: '🛍️',
+    title: 'Пуш из SHU',
+    text: '«СРОЧНО: Архивная распродажа -50%!!»',
+    btn: 'Ничего не слышу 🙈',
+    reply: 'Сила воли 100/10! Бюджет спасён! +75',
+    effect: 'sparkles',
+  },
+  {
+    id: 'nikita_movie',
+    icon: '🎬',
+    title: 'Сообщение от Никиты',
+    text: '«Кстати, я вчера посмотрел тот фильм без тебя 👀»',
+    btn: 'Возмутиться 😤',
+    reply: '«Ладно-ладно, пересмотрим вместе!!» +75',
+    effect: 'shake',
+  },
+  {
+    id: 'already_told',
+    icon: '💬',
+    title: 'Никита пишет…',
+    text: '«А я тебе уже рассказывал историю про…»',
+    btn: 'Уже рассказывал! 🙄',
+    reply: '«Да в смысле?! Ну ладно, молчу!» +75',
+    effect: 'sparkles',
+  },
+  {
+    id: 'coffee_boil',
+    icon: '☕',
+    title: 'Турка на плите!',
+    text: '«Кажется, кофе сейчас убежит!»',
+    btn: 'Убавить огонь ☕',
+    reply: 'Успела! Идеальная пенка спасена! +75',
+    effect: 'sparkles',
+  },
+  {
+    id: 'snow_gust',
+    icon: '❄️',
+    title: 'Снежный порыв!',
+    text: 'В сундук залетел декабрьский снежок…',
+    btn: null,
+    reply: null,
+    effect: 'snow',
+  },
+  {
+    id: 'lion_paws',
+    icon: '🦁',
+    title: 'Бумажный лев',
+    text: '«Давай я покручу фигуру! Ой, у меня же лапки…»',
+    btn: 'Сама справлюсь!',
+    reply: '«Ладно, я тогда просто болею за тебя!» +75',
+    effect: 'hearts',
+  },
+];
+
 // ---- Minimal Retro Synth SFX ----
 let sfxCtx = null;
 function playTone(freq, dur = 0.06, type = 'square', vol = 0.06, slideTo = null) {
@@ -470,6 +537,7 @@ export function mountTetrisGame(container, onComplete) {
       <div class="tetris24-board-frame" id="t24-board-frame">
         <canvas id="t24-board" width="${COLS * CELL}" height="${ROWS * CELL}"></canvas>
         <div class="t24-slow-pill hidden" id="t24-slow-pill">🍺 Замедление: <span id="t24-slow-sec">6</span>с</div>
+        <div class="t24-distract hidden" id="t24-distract"></div>
         <div class="t24-overlay hidden" id="t24-overlay">
           <div class="t24-overlay-card" id="t24-overlay-card"></div>
         </div>
@@ -541,6 +609,7 @@ export function mountTetrisGame(container, onComplete) {
   const powerToastEl = root.querySelector('#t24-power-toast');
   const slowPillEl = root.querySelector('#t24-slow-pill');
   const slowSecEl = root.querySelector('#t24-slow-sec');
+  const distractEl = root.querySelector('#t24-distract');
   const scoreEl = root.querySelector('#t24-score');
   const levelEl = root.querySelector('#t24-level');
   const bestEl = root.querySelector('#t24-best');
@@ -593,6 +662,11 @@ export function mountTetrisGame(container, onComplete) {
   let shakeTimer = 0;
   let slowTimer = 0;         // Beer power: 6s slow-motion!
   let garlandWaveTimer = 0;  // Garland power: colorful light wave!
+  let snowGustTimer = 0;     // Snow distraction visual flurry
+  let snowFlakes = [];
+  let nextEventTimer = 11.5; // First distraction after ~11.5s
+  let activeEventTimer = 0;
+  let eventPool = [];
   let particles = [];
   let floatingTexts = [];
 
@@ -608,6 +682,66 @@ export function mountTetrisGame(container, onComplete) {
     powerToastEl.classList.remove('pop');
     void powerToastEl.offsetWidth;
     powerToastEl.classList.add('pop');
+  }
+
+  function hideDistraction() {
+    activeEventTimer = 0;
+    distractEl.classList.add('hidden');
+    distractEl.innerHTML = '';
+  }
+
+  function triggerDistraction() {
+    if (eventPool.length === 0) {
+      eventPool = [...DISTRACTION_EVENTS];
+      for (let i = eventPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [eventPool[i], eventPool[j]] = [eventPool[j], eventPool[i]];
+      }
+    }
+    const ev = eventPool.shift();
+    activeEventTimer = 5.4;
+
+    if (ev.effect === 'shake') {
+      shakeTimer = 0.14;
+      playTone(220, 0.08, 'sawtooth', 0.04, 180);
+    } else if (ev.effect === 'snow') {
+      snowGustTimer = 4.2;
+      snowFlakes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * boardCv.width,
+        y: Math.random() * boardCv.height * 0.4 - 40,
+        vx: 14 + Math.random() * 26,
+        vy: 42 + Math.random() * 48,
+        size: 2 + Math.floor(Math.random() * 3),
+      }));
+      playTone(740, 0.07, 'triangle', 0.035, 880);
+    } else {
+      playTone(580, 0.05, 'triangle', 0.04, 760);
+    }
+
+    distractEl.innerHTML = `
+      <div class="t24-dist-head"><span>${ev.icon}</span><strong>${ev.title}</strong></div>
+      <div class="t24-dist-body">${ev.text}</div>
+      ${ev.btn ? `<button type="button" class="t24-dist-btn">${ev.btn}</button>` : ''}
+    `;
+    const btn = distractEl.querySelector('.t24-dist-btn');
+    if (btn) {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        score += 75;
+        if (score > bestScore) {
+          bestScore = score;
+          try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (_) {}
+        }
+        sfxPower();
+        addParticles(boardCv.width / 2, 72, ev.effect === 'hearts' ? '#fb7185' : '#fde047', 12);
+        addFloatingText('+75!', boardCv.width / 2, 85, '#34d399');
+        if (ev.reply) showPowerToast(ev.reply);
+        hideDistraction();
+        updateUI();
+      });
+    }
+    distractEl.classList.remove('hidden');
   }
 
   function refillBag() {
@@ -640,6 +774,11 @@ export function mountTetrisGame(container, onComplete) {
     clearFlashTimer = 0;
     slowTimer = 0;
     garlandWaveTimer = 0;
+    snowGustTimer = 0;
+    snowFlakes = [];
+    nextEventTimer = 11.5;
+    eventPool = [];
+    hideDistraction();
     particles = [];
     floatingTexts = [];
     dropAcc = 0;
@@ -1112,6 +1251,14 @@ export function mountTetrisGame(container, onComplete) {
       }
     }
 
+    // Snow gust flurry overlay (when snow distraction triggers!)
+    if (snowGustTimer > 0) {
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+      for (const fl of snowFlakes) {
+        ctx.fillRect(fl.x, fl.y, fl.size, fl.size);
+      }
+    }
+
     // Particles
     for (const pt of particles) {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -1147,6 +1294,26 @@ export function mountTetrisGame(container, onComplete) {
     if (!paused && !gameOver) {
       if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
       if (garlandWaveTimer > 0) garlandWaveTimer = Math.max(0, garlandWaveTimer - dt);
+
+      if (snowGustTimer > 0) {
+        snowGustTimer = Math.max(0, snowGustTimer - dt);
+        for (const fl of snowFlakes) {
+          fl.x = (fl.x + fl.vx * dt) % boardCv.width;
+          fl.y += fl.vy * dt;
+          if (fl.y > boardCv.height) fl.y = -6;
+        }
+      }
+
+      if (activeEventTimer > 0) {
+        activeEventTimer -= dt;
+        if (activeEventTimer <= 0) hideDistraction();
+      } else {
+        nextEventTimer -= dt;
+        if (nextEventTimer <= 0 && !clearingRows.length) {
+          triggerDistraction();
+          nextEventTimer = 13 + Math.random() * 6;
+        }
+      }
 
       if (slowTimer > 0) {
         slowTimer = Math.max(0, slowTimer - dt);
