@@ -1,6 +1,6 @@
 // ============================================================================
-// Day 24 Mini-game: «Тетрис: Семья Лаур на бизике»
-// Full Guideline-style 8-bit Tetris with custom pixel-art pieces from Anya's life
+// Day 24 Mini-game: «Тетрис · Весь ваш 2026-й (Апрель — Декабрь)»
+// Full Guideline-style 8-bit Tetris with custom pixel-art pieces from the whole year
 // ============================================================================
 
 const COLS = 10;
@@ -12,13 +12,12 @@ const BEST_KEY = 'paper_lion_tetris24_best';
 const PIECES = {
   I: {
     id: 'I',
-    name: 'Такса-Добби',
-    short: 'Такса',
-    desc: '3D-такса, похожая на Добби',
+    name: 'Лорд Гася',
+    short: 'Гася',
+    desc: 'На 100% лучший такса-пёс · 3D-такса Добби',
     color: '#c97b3e',
     accent: '#ffd9b3',
     glow: 'rgba(201,123,62,0.45)',
-    // 4x4 matrix
     matrix: [
       [0, 0, 0, 0],
       [1, 1, 1, 1],
@@ -28,12 +27,12 @@ const PIECES = {
   },
   O: {
     id: 'O',
-    name: 'Свинокот',
-    short: 'Свинокот',
-    desc: 'Хотели шар скатать, получился свинокот',
-    color: '#e8eef5',
-    accent: '#f48fb1',
-    glow: 'rgba(244,143,177,0.45)',
+    name: 'Корги Сильва',
+    short: 'Сильва',
+    desc: '«Это таксик? — Нет, это корги!» · Диванчик из подушек',
+    color: '#e69b45',
+    accent: '#fff7ed',
+    glow: 'rgba(230,155,69,0.45)',
     matrix: [
       [1, 1],
       [1, 1],
@@ -41,12 +40,12 @@ const PIECES = {
   },
   T: {
     id: 'T',
-    name: 'Пакет SHU',
-    short: 'SHU',
-    desc: 'Архивная распродажа · «Ничего не слышу!»',
-    color: '#d94848',
-    accent: '#f8d47a',
-    glow: 'rgba(217,72,72,0.45)',
+    name: 'Кофе 100/10',
+    short: 'Кофе',
+    desc: 'Капучинатор, кофейный передоз и мысленные объятья',
+    color: '#8b4513',
+    accent: '#fde68a',
+    glow: 'rgba(217,119,6,0.45)',
     matrix: [
       [0, 1, 0],
       [1, 1, 1],
@@ -55,12 +54,12 @@ const PIECES = {
   },
   L: {
     id: 'L',
-    name: 'Planta Rosa',
-    short: 'Planta',
-    desc: '«Это же для лохов из Монохрома!!»',
-    color: '#343642',
-    accent: '#fb7185',
-    glow: 'rgba(251,113,133,0.45)',
+    name: 'Лаурские горы',
+    short: 'Урал',
+    desc: 'Футболка Joy Division и Урал Лаурские горы ❤️',
+    color: '#222430',
+    accent: '#e2e8f0',
+    glow: 'rgba(226,232,240,0.45)',
     matrix: [
       [0, 0, 1],
       [1, 1, 1],
@@ -69,12 +68,12 @@ const PIECES = {
   },
   J: {
     id: 'J',
-    name: 'Вклад 300К',
-    short: 'Вклад',
-    desc: 'Супертайный 18+1% — чтобы не тратить',
-    color: '#10996c',
+    name: 'Кино без меня',
+    short: 'Кино',
+    desc: '«Это чёртов фильм, который ты посмотрел без меня!»',
+    color: '#2563eb',
     accent: '#fbbf24',
-    glow: 'rgba(16,153,108,0.45)',
+    glow: 'rgba(59,130,246,0.45)',
     matrix: [
       [1, 0, 0],
       [1, 1, 1],
@@ -83,12 +82,12 @@ const PIECES = {
   },
   S: {
     id: 'S',
-    name: 'Генотек',
-    short: 'ДНК',
-    desc: 'Восточная славянка с красивым носом',
-    color: '#0ea5e9',
-    accent: '#f43f5e',
-    glow: 'rgba(14,165,233,0.45)',
+    name: 'Авокадо',
+    short: 'Авокадо',
+    desc: '«Молодые родители авокадо» (Август)',
+    color: '#16a34a',
+    accent: '#bef264',
+    glow: 'rgba(34,197,94,0.45)',
     matrix: [
       [0, 1, 1],
       [1, 1, 0],
@@ -97,12 +96,12 @@ const PIECES = {
   },
   Z: {
     id: 'Z',
-    name: '«Дюна» (40 мин)',
-    short: 'Дюна',
-    desc: 'Осталось 40 минут, но надо долепить кота',
+    name: 'Сырники & ВВ',
+    short: 'Сырники',
+    desc: '«Улыбалась, жуя сырники» · Шаурма из ВВ',
     color: '#d97706',
-    accent: '#38bdf8',
-    glow: 'rgba(217,119,6,0.45)',
+    accent: '#fef3c7',
+    glow: 'rgba(245,158,11,0.45)',
     matrix: [
       [1, 1, 0],
       [0, 1, 1],
@@ -114,18 +113,22 @@ const PIECES = {
 const PIECE_KEYS = Object.keys(PIECES);
 
 const CHAT_QUOTES = [
-  'Аня: «Осталось 40 минут „Дюны“, но нам надо было слепить кота до сна»',
-  'Никита: «Какой-то свинокот!» — Аня: «Хотели шар скатать, а получился котик»',
-  'Никита: «В SHU распродажа на архив» — Аня: «Ничего не слышу, ничего не слышу!»',
-  'Аня: «Планта Роооса?! Ты же говорил, это для лохов из Монохрома!!»',
-  'Аня: «300 тыщ на супертайный вклад — не для заработка, а чтобы не тратить))»',
-  'Никита: «Ну я бы не смог нарисовать 3D-таксу, похожую на Добби! А ты лапками!»',
-  'Аня: «Восточная славянка я! С носом)» — Никита: «Красивым!»',
-  'Прохожий про Сильву: «Это таксик?» — Аня: «Нет, это корги!»',
-  'Бабулька про Гасю: «Какая красивая кошка!» — Никита: «…»',
-  'Аня: «Марта выбирает ушки мышки, Лев на театралке, Сильва объелась крылышек»',
-  'Никита: «На бизике семья Лаур!»',
-  'Аня: «Не хочу пока открывать Генотек — дождусь твоих результатов, посмотрим вместе!»',
+  '[Апрель] Аня: «Я не хочу в офис, но хочу в бар»',
+  '[Май] Аня: «Усталый собачник, сотрудник редакции и мать двух ангелочков»',
+  '[Май] Аня: «Спасибо, что взял организацию досуга на себя — я не люблю думать»',
+  '[Июнь] Аня: «Мне не нравится название „Бумажный Лев“» (спойлер: пришлось смириться)',
+  '[Июль] Аня: «Схватить кофейный передоз и оценить тревожность на 100 из 10»',
+  '[Июль] Аня: «Я и шаурма из ВВ с печёным картофелем не понимаем, что вы пишете»',
+  '[Август] Аня: «Молодые родители авокадо» 🥑',
+  '[Август] Никита: «Даже если отвлекаешь — на тебя ВСЕГДА я могу и хочу отвлечься»',
+  '[Сентябрь] Никита: «Засеошим „Лаур“: так зовут великую русскую девушку»',
+  '[Сентябрь] Аня: «Это чёртов фильм, который ты посмотрел без меня!!»',
+  '[Октябрь] Аня: «Невероятная футболка!! Люблю Joy Division и Урал Лаурские горы ❤️»',
+  '[Октябрь] Аня: «Сильва собрала из диванных подушек диванчик себе отдельный»',
+  '[Ноябрь] Аня: «🪷 🪵🪶 🫤 ❤️ — ты спи, это эмодзи чтобы „Бригада“ не приснилась»',
+  '[Ноябрь] Аня: «На 100% лучший такса-пёс · Кофе без кофеина, мысленные объятья!»',
+  '[Декабрь] Аня: «Улыбалась, жуя сырники · Осталось 40 минут „Дюны“, но надо слепить кота»',
+  '[Декабрь] Прохожий про Сильву: «Это таксик?» — Аня: «Нет, это корги!»',
 ];
 
 // ---- Minimal Retro Synth SFX ----
@@ -250,204 +253,171 @@ function drawCustomCell(ctx, px, py, s, cell, alpha = 1) {
       ctx.fillRect(u * 10, u * 1, u * 1.5, u * 1.5);
     }
   } else if (type === 'O') {
-    // Свинокот из снега (2x2 unified cute face)
+    // Корги Сильва (2x2 пушистая рыже-белая мордочка!)
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#edf2f7', '#ffffff', '#b8c7d9');
+    drawBevelBase(ctx, 0, 0, s, '#e69b45', '#fbbf24', '#b45309');
     if (role === 0) {
-      // Top-left: cat ear + left eye
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(u * 1, u * 1, u * 4, u * 4);
-      ctx.fillStyle = '#f48fb1';
-      ctx.fillRect(u * 2, u * 2, u * 2, u * 2);
+      // Top-left: big pointy corgi ear + white blaze + left eye
+      ctx.fillStyle = '#c26d1f';
+      ctx.fillRect(u * 0.8, u * 0.8, u * 4.5, u * 4.5);
+      ctx.fillStyle = '#fda4af';
+      ctx.fillRect(u * 2, u * 2, u * 2.2, u * 2.2);
+      // White snout blaze on right edge
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(u * 9, u * 5, u * 3, u * 7);
       // Eye
       ctx.fillStyle = '#1e293b';
-      ctx.fillRect(u * 6, u * 6.5, u * 2.6, u * 2.6);
+      ctx.fillRect(u * 5, u * 6.5, u * 2.6, u * 2.6);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(u * 6.4, u * 6.9, u * 1, u * 1);
-      // Whiskers
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(u * 1, u * 9.5, u * 3.5, u * 1);
+      ctx.fillRect(u * 5.4, u * 6.9, u * 1, u * 1);
     } else if (role === 1) {
-      // Top-right: cat ear + right eye
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(u * 7, u * 1, u * 4, u * 4);
-      ctx.fillStyle = '#f48fb1';
-      ctx.fillRect(u * 8, u * 2, u * 2, u * 2);
-      // Eye
+      // Top-right: pointy corgi ear + white blaze + right eye
+      ctx.fillStyle = '#c26d1f';
+      ctx.fillRect(u * 6.7, u * 0.8, u * 4.5, u * 4.5);
+      ctx.fillStyle = '#fda4af';
+      ctx.fillRect(u * 7.8, u * 2, u * 2.2, u * 2.2);
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(u * 0, u * 5, u * 3, u * 7);
       ctx.fillStyle = '#1e293b';
-      ctx.fillRect(u * 3.4, u * 6.5, u * 2.6, u * 2.6);
+      ctx.fillRect(u * 4.4, u * 6.5, u * 2.6, u * 2.6);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(u * 3.8, u * 6.9, u * 1, u * 1);
-      // Whiskers
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(u * 7.5, u * 9.5, u * 3.5, u * 1);
+      ctx.fillRect(u * 4.8, u * 6.9, u * 1, u * 1);
     } else if (role === 2) {
-      // Bottom-left: left half of pink pig snout + rosy cheek + paw
-      ctx.fillStyle = '#f48fb1';
-      ctx.fillRect(u * 7, u * 1, u * 5, u * 5);
-      ctx.fillStyle = '#be185d';
-      ctx.fillRect(u * 9, u * 2.5, u * 1.6, u * 2);
-      // Cheek
-      ctx.fillStyle = '#fbcfe8';
-      ctx.fillRect(u * 2, u * 3, u * 3, u * 2);
-      // Snow paw
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(u * 3, u * 8.5, u * 4, u * 2.5);
+      // Bottom-left: fluffy white chest + left half of nose & happy smile
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(u * 3, u * 0, u * 9, u * 10);
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(u * 9.5, u * 1.5, u * 2.5, u * 2.5);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(u * 9.5, u * 5, u * 2.5, u * 2);
+      // Little white paw
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(u * 2, u * 8.5, u * 4, u * 2.5);
     } else {
-      // Bottom-right: right half of pink pig snout + cheek + paw
-      ctx.fillStyle = '#f48fb1';
-      ctx.fillRect(u * 0, u * 1, u * 5, u * 5);
-      ctx.fillStyle = '#be185d';
-      ctx.fillRect(u * 1.4, u * 2.5, u * 1.6, u * 2);
-      // Cheek
-      ctx.fillStyle = '#fbcfe8';
-      ctx.fillRect(u * 7, u * 3, u * 3, u * 2);
-      // Snow paw
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(u * 5, u * 8.5, u * 4, u * 2.5);
+      // Bottom-right: fluffy white chest + right half of nose & happy tongue
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(u * 0, u * 0, u * 9, u * 10);
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(u * 0, u * 1.5, u * 2.5, u * 2.5);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(u * 0, u * 5, u * 2.5, u * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(u * 6, u * 8.5, u * 4, u * 2.5);
     }
   } else if (type === 'T') {
-    // Пакет SHU (архивная распродажа!)
+    // Кофе 100/10 (капучинатор + пенка + сердечко латте-арт)
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#d94848', '#f87171', '#991b1b');
+    drawBevelBase(ctx, 0, 0, s, '#854d27', '#b46936', '#4a2511');
     if (role === 0) {
-      // Shopping bag gold handles
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(u * 3, u * 2, u * 6, u * 1.5);
-      ctx.fillRect(u * 3, u * 2, u * 1.5, u * 7);
-      ctx.fillRect(u * 7.5, u * 2, u * 1.5, u * 7);
+      // Rising steam wisps above coffee cup
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(u * 3, u * 2, u * 1.5, u * 4);
+      ctx.fillRect(u * 4.5, u * 5, u * 1.5, u * 4);
+      ctx.fillRect(u * 7.5, u * 1.5, u * 1.5, u * 4);
+      ctx.fillRect(u * 6, u * 5, u * 1.5, u * 4);
     } else if (role === 2) {
-      // Minimalist SHU tag in center
-      ctx.fillStyle = '#fffbeb';
-      ctx.fillRect(u * 1.5, u * 3, u * 9, u * 6);
-      ctx.fillStyle = '#18181b';
-      ctx.font = `bold ${Math.max(7, Math.floor(s * 0.34))}px "Press Start 2P", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('SHU', s / 2, s / 2 + 1);
+      // Creamy froth & latte-art heart
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(u * 1.5, u * 1.5, u * 9, u * 9);
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(u * 3, u * 3.5, u * 2.4, u * 2.4);
+      ctx.fillRect(u * 6.6, u * 3.5, u * 2.4, u * 2.4);
+      ctx.fillRect(u * 3.8, u * 5.2, u * 4.4, u * 2.2);
+      ctx.fillRect(u * 5, u * 7, u * 2, u * 1.8);
     } else {
-      // Folded bag creases & gold sale star
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(u * 2, u * 2, u * 8, u * 1.2);
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(u * 4.5, u * 5, u * 3, u * 3);
-      ctx.fillStyle = '#d94848';
-      ctx.fillRect(u * 5.5, u * 6, u * 1, u * 1);
+      // Ceramic mug sides + handle detail
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(u * 2, u * 2, u * 8, u * 2.2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(u * 3.5, u * 6, u * 5, u * 2.5);
     }
   } else if (type === 'L') {
-    // Чёрная рубашка Planta Rosa
+    // Футболка Joy Division «Урал · Лаурские горы»
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#272935', '#4b4e63', '#12131a');
+    drawBevelBase(ctx, 0, 0, s, '#181a24', '#393d52', '#090a10');
+    // Iconic white pulsar / mountain ridges!
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(u * 1, u * 3.5, u * 10, u * 1);
+    ctx.fillRect(u * 4, u * 2, u * 4, u * 1.5);
+    ctx.fillRect(u * 5.2, u * 1, u * 1.6, u * 1);
+    ctx.fillRect(u * 1, u * 6.8, u * 10, u * 1);
+    ctx.fillRect(u * 3, u * 5.4, u * 3.5, u * 1.4);
+    ctx.fillRect(u * 1, u * 9.8, u * 10, u * 1);
     if (role === 0) {
-      // Pixel pink rose emblem!
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(u * 5.5, u * 7, u * 1.4, u * 3.5);
-      ctx.fillRect(u * 3.5, u * 8, u * 2, u * 1.4);
+      // Tiny red heart for ❤️❤️❤️❤️
       ctx.fillStyle = '#fb7185';
-      ctx.fillRect(u * 3.5, u * 2, u * 5, u * 5);
-      ctx.fillStyle = '#be123c';
-      ctx.fillRect(u * 5, u * 3.5, u * 2, u * 2);
-    } else if (role === 2) {
-      // Silver shirt buttons
-      ctx.fillStyle = '#52525b';
-      ctx.fillRect(u * 5, u * 1, u * 2, u * 10);
-      ctx.fillStyle = '#e4e4e7';
-      ctx.fillRect(u * 5.2, u * 2.5, u * 1.6, u * 1.6);
-      ctx.fillRect(u * 5.2, u * 7.5, u * 1.6, u * 1.6);
-    } else {
-      // Oversized stitch & pocket
-      ctx.fillStyle = '#3f3f46';
-      ctx.fillRect(u * 2.5, u * 3, u * 7, u * 6);
-      ctx.fillStyle = '#a1a1aa';
-      ctx.fillRect(u * 3.5, u * 4, u * 5, u * 1);
+      ctx.fillRect(u * 7.5, u * 2, u * 3, u * 3);
     }
   } else if (type === 'J') {
-    // Супертайный вклад 300К (18+1%)
+    // Кино без меня! (киноплёнка + звёздочка киносноба)
     ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#0f8c62', '#34d399', '#065f46');
-    // Gold vault border
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = Math.max(1, u * 0.9);
-    ctx.strokeRect(u * 1.5, u * 1.5, u * 9, u * 9);
-    if (role === 0) {
-      // Golden padlock
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(u * 4, u * 3, u * 4, u * 1.2);
-      ctx.fillRect(u * 4, u * 3, u * 1.2, u * 3);
-      ctx.fillRect(u * 6.8, u * 3, u * 1.2, u * 3);
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(u * 3, u * 5.5, u * 6, u * 4);
-      ctx.fillStyle = '#065f46';
-      ctx.fillRect(u * 5.4, u * 6.8, u * 1.2, u * 1.8);
-    } else if (role === 1 || role === 2) {
-      // Ruble sign ₽
-      ctx.fillStyle = '#fef08a';
-      ctx.font = `bold ${Math.max(9, Math.floor(s * 0.52))}px monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('₽', s / 2, s / 2 + 1);
-    } else {
-      // 18% sparkle
-      ctx.fillStyle = '#fef08a';
-      ctx.font = `bold ${Math.max(7, Math.floor(s * 0.34))}px monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('18%', s / 2, s / 2 + 1);
-    }
-  } else if (type === 'S') {
-    // Конверт Генотека (ДНК + сургучная печать)
-    ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#0284c7', '#38bdf8', '#0369a1');
-    if (role === 1) {
-      // Red wax seal "не открывай!"
-      ctx.fillStyle = '#e0f2fe';
-      ctx.fillRect(u * 1.5, u * 2.5, u * 9, u * 7);
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(u * 4, u * 4, u * 4, u * 4);
-      ctx.fillStyle = '#fda4af';
-      ctx.fillRect(u * 5, u * 5, u * 1.5, u * 1.5);
-    } else {
-      // Glowing DNA double helix
-      ctx.fillStyle = '#e0f2fe';
-      ctx.fillRect(u * 2, u * 2, u * 2.2, u * 2.2);
-      ctx.fillRect(u * 7.8, u * 2, u * 2.2, u * 2.2);
-      ctx.fillRect(u * 4.8, u * 5, u * 2.4, u * 2.2);
-      ctx.fillRect(u * 2, u * 7.8, u * 2.2, u * 2.2);
-      ctx.fillRect(u * 7.8, u * 7.8, u * 2.2, u * 2.2);
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(u * 4.2, u * 2.6, u * 3.6, u * 1);
-      ctx.fillRect(u * 4.2, u * 8.4, u * 3.6, u * 1);
-    }
-  } else if (type === 'Z') {
-    // «Дюна» (40 минут осталось!) — киноплёнка + голубые глаза фрименов
-    ctx.translate(px, py);
-    drawBevelBase(ctx, 0, 0, s, '#d97706', '#fbbf24', '#92400e');
-    // Film-strip top/bottom perforations
-    ctx.fillStyle = '#451a03';
+    drawBevelBase(ctx, 0, 0, s, '#1d4ed8', '#60a5fa', '#1e3a8a');
+    // Film perforations
+    ctx.fillStyle = '#0f172a';
     ctx.fillRect(u * 1.5, u * 1, u * 2, u * 1.4);
     ctx.fillRect(u * 5, u * 1, u * 2, u * 1.4);
     ctx.fillRect(u * 8.5, u * 1, u * 2, u * 1.4);
     ctx.fillRect(u * 1.5, u * 9.6, u * 2, u * 1.4);
     ctx.fillRect(u * 5, u * 9.6, u * 2, u * 1.4);
     ctx.fillRect(u * 8.5, u * 9.6, u * 2, u * 1.4);
-    if (role === 0 || role === 2) {
-      // Glowing blue Fremen eyes!
-      ctx.fillStyle = '#78350f';
-      ctx.fillRect(u * 1.5, u * 3.5, u * 9, u * 5);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(u * 2.6, u * 5, u * 2.6, u * 2);
-      ctx.fillRect(u * 6.8, u * 5, u * 2.6, u * 2);
-      ctx.fillStyle = '#e0f2fe';
-      ctx.fillRect(u * 3.4, u * 5.4, u * 1, u * 1);
-      ctx.fillRect(u * 7.6, u * 5.4, u * 1, u * 1);
+    if (role === 0) {
+      // Clapperboard stripes
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(u * 2, u * 3.5, u * 2.5, u * 2);
+      ctx.fillRect(u * 6.5, u * 3.5, u * 2.5, u * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(u * 2, u * 6.5, u * 8, u * 1.8);
     } else {
-      // Sand dune waves & spice sparkle
+      // Glowing cinema frame & golden star
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(u * 2, u * 3.5, u * 8, u * 5);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(u * 5, u * 4.5, u * 2, u * 3);
+      ctx.fillRect(u * 4, u * 5.5, u * 4, u * 1.2);
+    }
+  } else if (type === 'S') {
+    // Молодые родители Авокадо 🥑
+    ctx.translate(px, py);
+    drawBevelBase(ctx, 0, 0, s, '#15803d', '#4ade80', '#14532d');
+    // Creamy lime-green flesh
+    ctx.fillStyle = '#bef264';
+    ctx.fillRect(u * 2, u * 2, u * 8, u * 8);
+    if (role === 1 || role === 2) {
+      // Cute brown avocado pit with tiny smile!
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(u * 3.5, u * 3.5, u * 5, u * 5);
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(u * 4.2, u * 4.2, u * 2, u * 1.5);
+      // Tiny eyes
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(u * 4.4, u * 6, u * 1, u * 1);
+      ctx.fillRect(u * 6.6, u * 6, u * 1, u * 1);
+    } else {
+      // Fresh leaf highlight
+      ctx.fillStyle = '#ecfccb';
+      ctx.fillRect(u * 3.5, u * 3.5, u * 4, u * 4);
+    }
+  } else if (type === 'Z') {
+    // Сырники со сметанкой & Шаурма из ВВ
+    ctx.translate(px, py);
+    drawBevelBase(ctx, 0, 0, s, '#d97706', '#fbbf24', '#92400e');
+    // Golden-brown syrnik crust
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(u * 2, u * 2, u * 8, u * 8);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(u * 3, u * 3, u * 6, u * 6);
+    if (role === 0 || role === 2) {
+      // Dollop of sour cream + red berry!
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(u * 3.5, u * 3.5, u * 5, u * 5);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(u * 5, u * 4.5, u * 2.4, u * 2.4);
+    } else {
+      // Warm melted butter / powdered sugar dots
       ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(u * 2, u * 6.5, u * 8, u * 2);
-      ctx.fillStyle = '#fde68a';
-      ctx.fillRect(u * 4, u * 4.5, u * 4, u * 2);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(u * 8.5, u * 4, u * 1.4, u * 1.4);
+      ctx.fillRect(u * 3.5, u * 4, u * 1.5, u * 1.5);
+      ctx.fillRect(u * 7, u * 5.5, u * 1.5, u * 1.5);
+      ctx.fillRect(u * 4.5, u * 7, u * 1.5, u * 1.5);
     }
   }
   ctx.restore();
@@ -541,7 +511,7 @@ export function mountTetrisGame(container, onComplete) {
   root.innerHTML = `
     <div class="tetris24-chatbar" id="t24-chatbar">
       <span class="t24-chat-dot"></span>
-      <span id="t24-chat-text">Уложи 10 линий декабря: каждая фигура — из вашей переписки!</span>
+      <span id="t24-chat-text">Уложи 10 линий: каждая фигура — воспоминание с апреля по декабрь!</span>
     </div>
 
     <div class="tetris24-main">
@@ -973,8 +943,8 @@ export function mountTetrisGame(container, onComplete) {
       if (typeof onComplete === 'function') onComplete();
       paused = true;
       showOverlay(
-        '★ Декабрь уложен идеально!',
-        `Собрано <strong>${lines}</strong> линий · Счёт: <strong>${score}</strong><br/>Теперь точно можно досматривать последние 40 минут «Дюны»!`,
+        '★ Весь 2026-й уложен идеально!',
+        `Собрано <strong>${lines}</strong> линий · Счёт: <strong>${score}</strong><br/>От апрельских споров про бар до декабрьских сырников — всё на своих местах!`,
         [
           {
             label: '▶ Играть дальше на рекорд',
