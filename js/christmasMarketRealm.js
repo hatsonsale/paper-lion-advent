@@ -27,14 +27,21 @@ export function saveMarketStamps(set) {
 }
 
 export function createChristmasMarketScene() {
-  const visitors = [
-    { x: 112, y: 176, minX: 78, maxX: 205, vx: 0.28, coat: '#b91c1c', hat: '#fef3c7', scarf: '#fbbf24', phase: 0.4 },
-    { x: 356, y: 184, minX: 265, maxX: 410, vx: -0.24, coat: '#1d4ed8', hat: '#ef4444', scarf: '#f8fafc', phase: 1.7 },
-    { x: 200, y: 222, minX: 95, maxX: 385, vx: 0.22, coat: '#15803d', hat: '#fde047', scarf: '#ef4444', phase: 2.9 },
-    { x: 300, y: 158, minX: 255, maxX: 392, vx: -0.2, coat: '#7c3aed', hat: '#fbcfe8', scarf: '#fde047', phase: 4.1 },
-    { x: 158, y: 204, minX: 84, maxX: 230, vx: -0.25, coat: '#9a3412', hat: '#38bdf8', scarf: '#fef3c7', phase: 5.2 },
-    { x: 404, y: 214, minX: 290, maxX: 432, vx: 0.21, coat: '#0f766e', hat: '#fb7185', scarf: '#fef08a', phase: 0.9 },
-  ];
+  const visitors = Array.from({ length: 34 }, (_, i) => {
+    const rowY = 148 + ((i * 23) % 104);
+    const startX = 48 + ((i * 67) % 384);
+    return {
+      x: startX,
+      y: rowY,
+      minX: 44 + (i % 5) * 18,
+      maxX: 436 - (i % 4) * 18,
+      vx: (i % 2 === 0 ? 1 : -1) * (0.22 + (i % 5) * 0.06),
+      coat: ['#b91c1c', '#1d4ed8', '#15803d', '#7c3aed', '#9a3412', '#0f766e', '#be123c', '#a16207'][i % 8],
+      hat: ['#fef3c7', '#ef4444', '#fde047', '#fbcfe8', '#38bdf8', '#fb7185', '#f8fafc'][i % 7],
+      scarf: ['#fbbf24', '#f8fafc', '#ef4444', '#fde047', '#fef3c7', '#38bdf8'][i % 6],
+      phase: i * 0.73,
+    };
+  });
 
   const snow = Array.from({ length: 42 }, () => ({
     x: Math.random() * 480,
@@ -780,33 +787,35 @@ const CROWD_SCARVES = ['#fbbf24', '#f8fafc', '#ef4444', '#fde047', '#fef3c7', '#
 const CROWD_LINES = [
   'С Рождеством!',
   'Ой, глинтвейн!',
+  'Не протолкнуться!',
+  'Толпище!!',
   'Проходите!',
   'Merry Xmas!',
+  'Куда без очереди?!',
   'С наступающим!',
+  'Осторожно, пряник!',
   'Ой-ой!',
-  'Пряник?',
   'Какая ёлка!',
-  'Толпа-то какая!',
 ];
 
-// Generate ~65 bustling pedestrians clustered along the festive avenue (y = 195..2590)
-const ROAD_CROWD = Array.from({ length: 68 }, (_, i) => {
-  const rowY = 195 + Math.floor(i * 35.2) + ((i * 19) % 24) - 12;
-  const center = 110 + ((i * 97) % 260);
+// Generate a MASSIVE bustling European Christmas crowd (260 pedestrians!) packed along the avenue
+const ROAD_CROWD = Array.from({ length: 260 }, (_, i) => {
+  const rowY = 175 + Math.floor(i * 9.6) + ((i * 17) % 14) - 7;
+  const center = 56 + ((i * 113) % 368);
   return {
     x: center,
     y: rowY,
     homeX: center,
     homeY: rowY,
-    span: 32 + (i % 4) * 18,
-    vx: (i % 2 === 0 ? 1 : -1) * (0.24 + (i % 5) * 0.06),
+    span: 28 + (i % 5) * 18,
+    vx: (i % 2 === 0 ? 1 : -1) * (0.24 + (i % 6) * 0.06),
     pushX: 0,
     pushY: 0,
     coat: CROWD_COATS[i % CROWD_COATS.length],
     hat: CROWD_HATS[(i * 3) % CROWD_HATS.length],
     scarf: CROWD_SCARVES[(i * 5) % CROWD_SCARVES.length],
-    bag: i % 3 === 0 ? ['#ef4444', '#22c55e', '#fde047'][i % 3] : null,
-    phase: i * 1.13,
+    bag: i % 2 === 0 ? ['#ef4444', '#22c55e', '#fde047', '#38bdf8'][i % 4] : null,
+    phase: i * 0.91,
     bubble: '',
     bubbleTimer: 0,
   };
