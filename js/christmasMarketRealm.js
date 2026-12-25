@@ -713,17 +713,79 @@ function drawRoadBrazier(ctx, x, y, tick) {
   ctx.fillStyle = '#fde047'; ctx.fillRect(x - 1, y - 7 + fl * 0.5, 3, 4);
 }
 
+function drawFestiveSnowman(ctx, x, y, tick) {
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x - 8, y + 2, 16, 3);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x - 7, y - 8, 14, 10);
+  ctx.fillRect(x - 5, y - 16, 10, 9);
+  ctx.fillRect(x - 4, y - 22, 8, 7);
+  // Red scarf + fluttering tail
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(x - 5, y - 16, 10, 2);
+  ctx.fillRect(x + 4, y - 15 + Math.sin(tick * 0.1 + x) * 1, 3, 5);
+  // Carrot nose & eyes
+  ctx.fillStyle = '#18181b'; ctx.fillRect(x - 2, y - 20, 1, 1); ctx.fillRect(x + 1, y - 20, 1, 1);
+  ctx.fillStyle = '#f97316'; ctx.fillRect(x, y - 19, 4, 1);
+  // Top hat with gold band
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(x - 5, y - 24, 10, 2); ctx.fillRect(x - 3, y - 29, 6, 5);
+  ctx.fillStyle = '#fde047'; ctx.fillRect(x - 3, y - 25, 6, 1);
+}
+
+function drawGiftPile(ctx, x, y) {
+  ctx.fillStyle = '#dc2626'; ctx.fillRect(x - 8, y - 7, 10, 8);
+  ctx.fillStyle = '#fde047'; ctx.fillRect(x - 4, y - 7, 2, 8); ctx.fillRect(x - 8, y - 4, 10, 2);
+  ctx.fillStyle = '#2563eb'; ctx.fillRect(x + 3, y - 6, 8, 7);
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 6, y - 6, 2, 7);
+  ctx.fillStyle = '#16a34a'; ctx.fillRect(x - 3, y - 13, 8, 6);
+  ctx.fillStyle = '#fb7185'; ctx.fillRect(x, y - 13, 2, 6);
+}
+
+function drawCandyCanePost(ctx, x, y, tick) {
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.2)';
+  ctx.beginPath(); ctx.arc(x, y - 16, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(x - 1, y - 16, 3, 18);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(x - 1, y - 14, 3, 3);
+  ctx.fillRect(x - 1, y - 8, 3, 3);
+  ctx.fillRect(x - 1, y - 2, 3, 3);
+  ctx.fillRect(x + 1, y - 18, 4, 3);
+  ctx.fillStyle = Math.sin(tick * 0.1 + x + y) > -0.3 ? '#fde047' : '#f59e0b';
+  ctx.fillRect(x + 3, y - 15, 2, 2);
+}
+
+function drawGlowingReindeer(ctx, x, y, tick) {
+  // Warm golden illuminated wireframe-style European Christmas reindeer!
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.16)';
+  ctx.beginPath(); ctx.arc(x, y - 10, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(x - 8, y - 12, 16, 6);  // body
+  ctx.fillRect(x - 7, y - 6, 2, 7);    // back leg
+  ctx.fillRect(x + 5, y - 6, 2, 7);    // front leg
+  ctx.fillRect(x + 6, y - 19, 3, 9);   // neck
+  ctx.fillRect(x + 6, y - 21, 7, 4);   // head
+  // Antlers
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(x + 6, y - 26, 2, 5);
+  ctx.fillRect(x + 4, y - 25, 2, 2);
+  ctx.fillRect(x + 9, y - 25, 2, 2);
+  // Glowing red Rudolph nose!
+  ctx.fillStyle = Math.sin(tick * 0.15 + y) > -0.4 ? '#ef4444' : '#fb7185';
+  ctx.fillRect(x + 13, y - 20, 2, 2);
+}
+
 export function drawRoadMarketAtmosphere(ctx, tick) {
-  // 1. Twinkling European pine-and-star festoon arches ALL THE WAY along the winter street!
-  const festoonYs = [
-    225, 375, 535, 710, 910, 1110, 1295, 1465, 1635,
-    1810, 1938, 2028, 2118, 2208, 2298, 2388, 2480, 2580,
-  ];
-  for (const fy of festoonYs) {
+  // 1. Dense twinkling European pine-and-star festoon arches EVERY ~125px from top to bottom!
+  for (let fy = 185; fy <= 2640; fy += 125) {
     drawRoadFestoon(ctx, fy, tick);
   }
 
-  // 2. Cozy wooden European market chalets & mulled-wine kiosks along the ENTIRE walk!
+  // 2. Candy-cane glow posts lining the center-left and center-right along the path!
+  for (let cy = 200; cy <= 2620; cy += 150) {
+    drawCandyCanePost(ctx, 132 + Math.sin(cy * 0.01) * 18, cy, tick);
+    drawCandyCanePost(ctx, 348 + Math.cos(cy * 0.01) * 18, cy + 75, tick);
+  }
+
+  // 3. Cozy wooden European market chalets & mulled-wine kiosks along the ENTIRE walk!
   const kiosks = [
     { x: 420, y: 270, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
     { x: 64,  y: 430, a: '#15803d', b: '#fde047', kind: 'ginger' },
@@ -746,7 +808,15 @@ export function drawRoadMarketAtmosphere(ctx, tick) {
     drawRoadKiosk(ctx, k.x, k.y, k.a, k.b, k.kind, tick);
   }
 
-  // 3. Glowing decorated Christmas trees & warm street fire-braziers!
+  // 4. Festive Snowmen, Gift Piles & Illuminated Golden Reindeer RIGHT BETWEEN STATIONS!
+  for (let sy = 250; sy <= 2580; sy += 210) {
+    const leftSide = Math.floor(sy / 210) % 2 === 0;
+    drawFestiveSnowman(ctx, leftSide ? 114 : 366, sy, tick);
+    drawGiftPile(ctx, leftSide ? 360 : 122, sy + 64);
+    drawGlowingReindeer(ctx, leftSide ? 352 : 126, sy + 128, tick);
+  }
+
+  // 5. Glowing decorated Christmas trees & warm street fire-braziers!
   const roadTrees = [
     [382, 290], [104, 452], [382, 646], [106, 830], [382, 1038], [108, 1222],
     [382, 1430], [106, 1700], [102, 1872], [382, 1962], [104, 2054], [382, 2142],
@@ -763,7 +833,7 @@ export function drawRoadMarketAtmosphere(ctx, tick) {
     drawRoadBrazier(ctx, bx, by, tick);
   }
 
-  // 4. Lively strolling market-goers in winter hats & scarves holding mulled wine!
+  // 6. Lively strolling market-goers in winter hats & scarves holding mulled wine!
   const walkers = [
     { baseX: 355, span: 44, y: 284,  spd: 0.008, coat: '#b91c1c', hat: '#fef3c7', scarf: '#fbbf24', ph: 0.3 },
     { baseX: 120, span: 46, y: 448,  spd: 0.007, coat: '#1d4ed8', hat: '#ef4444', scarf: '#f8fafc', ph: 1.5 },

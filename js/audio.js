@@ -9,6 +9,54 @@ class SoundEngine {
     this.timer = null;
     this.step = 0;
     this.activeRiffNodes = [];
+    this.track = 'feliz'; // Joyful 8-bit Feliz Navidad (J. Feliciano) for Christmas!
+
+    // 8-bit Feliz Navidad (Key of D Major, 8th-note steps at ~150 BPM = 200ms/step)
+    const R = 0;
+    const D4 = 293.66, E4 = 329.63, Fs4 = 369.99, G4 = 392.00, A4 = 440.00, B4 = 493.88;
+    const Cs5 = 554.37, D5 = 587.33, E5 = 659.25, Fs5 = 739.99;
+    const D2 = 73.42, G2 = 98.00, A2 = 110.00, D3 = 146.83, E3 = 164.81, G3 = 196.00;
+
+    // 128 eighth-note steps (16 bars: Chorus "Feliz Navidad" x2 + "I wanna wish you a Merry Christmas"!)
+    this.felizLead = [
+      // Bar 1-2: "Fe-liz Na-vi-dad" (G -> A)
+      A4, D5, Cs5, D5, B4, R, R, R,
+      R, R, R, R, R, R, R, R,
+      // Bar 3-4: "Fe-liz Na-vi-dad" (A -> D)
+      A4, B4, A4, G4, Fs4, R, R, R,
+      R, R, R, R, R, R, R, R,
+      // Bar 5-6: "Fe-liz Na-vi-dad, prós-pe-ro a-ño y" (G -> A)
+      A4, D5, Cs5, D5, B4, R, B4, B4,
+      B4, A4, A4, G4, Fs4, E4, D4, R,
+      // Bar 7-8: "fe-li-ci-dad!" (D)
+      R, R, D4, E4, Fs4, A4, D5, R,
+      R, R, R, R, R, R, R, R,
+      // Bar 9-10: "I wan-na wish you a Mer-ry Christ-mas" (G)
+      D5, D5, D5, Fs5, Fs5, E5, D5, B4,
+      B4, R, R, R, R, R, R, R,
+      // Bar 11-12: "I wan-na wish you a Mer-ry Christ-mas" (A -> D)
+      Cs5, Cs5, Cs5, E5, E5, D5, Cs5, A4,
+      A4, R, R, R, R, R, R, R,
+      // Bar 13-14: "I wan-na wish you a Mer-ry Christ-mas" (G)
+      D5, D5, D5, Fs5, Fs5, E5, D5, B4,
+      B4, R, B4, B4, A4, A4, G4, Fs4,
+      // Bar 15-16: "from the bot-tom of my heart!" (A -> D)
+      E4, R, D4, R, R, R, D5, R,
+      R, R, R, R, R, R, R, R,
+    ];
+
+    // Bouncy Latin bass pattern per bar (G -> A -> D -> D)
+    const barChords = [
+      G2, A2, D2, D2,
+      G2, A2, D2, D2,
+      G2, G2, A2, D2,
+      G2, A2, D2, D2,
+    ];
+    this.felizBass = [];
+    for (const root of barChords) {
+      const fifth = root === G2 ? D3 : root === A2 ? E3 : A2;
+      this.felizBass.push(root, R, R, fifth, R, R, root, fifth);
+    }
 
     // Melancholic, cozy arpeggio in D major / B minor (reminiscent of To the Moon's For River vibe)
     this.melody = [
@@ -97,8 +145,62 @@ class SoundEngine {
     this.scheduleNext();
   }
 
+  playChipNote(freq, duration = 0.16, type = 'square', volume = 0.045) {
+    if (!this.ctx || !freq) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(type === 'square' ? 2100 : 900, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  playMaraca(accent = false) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const bufferSize = Math.floor(this.ctx.sampleRate * 0.03);
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(5200, now);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(accent ? 0.028 : 0.014, now);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.03);
+    src.connect(hp);
+    hp.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start(now);
+  }
+
   scheduleNext() {
     if (!this.isPlaying) return;
+
+    if (this.track === 'feliz') {
+      const idx = this.step % this.felizLead.length;
+      const lead = this.felizLead[idx];
+      const bass = this.felizBass[idx];
+      if (lead) this.playChipNote(lead, 0.21, 'square', 0.036);
+      if (bass) this.playChipNote(bass, 0.24, 'triangle', 0.065);
+      if (idx % 2 === 1) this.playMaraca(idx % 4 === 3);
+      this.step++;
+      this.timer = window.setTimeout(() => this.scheduleNext(), 195);
+      return;
+    }
+
     const note = this.melody[this.step % this.melody.length];
     this.playPianoNote(note.freq, note.dur * 1.4, 0.065);
 

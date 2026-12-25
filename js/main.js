@@ -10,7 +10,7 @@ import {
   handleChristmasMarketClick,
   saveMarketStamps,
   drawRoadMarketAtmosphere,
-} from './christmasMarketRealm.js?v=87';
+} from './christmasMarketRealm.js?v=88';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -56,7 +56,7 @@ import {
   SNOW_ACTIVITIES,
   TINY_FENCE,
 } from './days.js?v=84';
-import { sound } from './audio.js';
+import { sound } from './audio.js?v=88';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
 import { mountMahjongGame } from './mahjongGame.js';
