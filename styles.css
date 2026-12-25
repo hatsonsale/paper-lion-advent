@@ -4500,3 +4500,102 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   color: #6ee7b7;
   font-weight: 600;
 }
+
+/* Day 25 Pre-Entrance Queue Mini-game («Отстой очередь и никому не нахами!») */
+.xmas25-queue-card {
+  width: 100%;
+  max-width: 540px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.x25-q-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.x25-q-meters {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.x25-q-meters strong {
+  color: #fde047;
+}
+.x25-q-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.x25-q-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+#x25-q-cv {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 460 / 146;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.x25-q-who {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fde047;
+  margin-bottom: 3px;
+}
+.x25-q-line {
+  font-size: 13.5px;
+  color: #f8fafc;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.x25-q-feedback {
+  font-size: 12.5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.x25-q-feedback.hidden { display: none; }
+.x25-q-feedback.good {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid #34d399;
+  color: #a7f3d0;
+}
+.x25-q-feedback.bad {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid #f87171;
+  color: #fecaca;
+}
+.x25-q-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.x25-q-choice-btn {
+  text-align: left;
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #f1f5f9;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.x25-q-choice-btn:hover {
+  border-color: #fde047;
+  background: rgba(51, 65, 85, 0.95);
+}

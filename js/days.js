@@ -872,7 +872,7 @@ export const ADVENT_DAYS = [
     dateLabel: '25 декабря',
     locationName: 'Европейская ярмарка · Почта Рождества',
     x: 342,
-    y: 2660,
+    y: 2980,
     starX: 224,
     starY: 18,
     intro: [],
@@ -901,11 +901,11 @@ export const ADVENT_DAYS = [
 
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [26, 154, 2750, 267, 41],
-    [27, 316, 2840, 315, 15],
-    [28, 132, 2930, 362, 35],
-    [29, 326, 3020, 400, 16],
-    [30, 160, 3110, 462, 39],
+    [26, 154, 3070, 267, 41],
+    [27, 316, 3160, 315, 15],
+    [28, 132, 3250, 362, 35],
+    [29, 326, 3340, 400, 16],
+    [30, 160, 3430, 462, 39],
   ].map(([day, x, y, starX, starY]) => ({
     day, x, y, starX, starY, dateLabel: day + ' декабря',
     locationName: 'Станция №' + day, pending: true,
@@ -916,7 +916,7 @@ export const ADVENT_DAYS = [
     dateLabel: '31 декабря',
     locationName: 'Маяк Бумажного льва',
     x: 344,
-    y: 3200,
+    y: 3520,
     starX: 458,
     starY: 70,
     isFinale: true,

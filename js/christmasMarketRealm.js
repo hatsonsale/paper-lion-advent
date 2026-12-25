@@ -810,12 +810,12 @@ const ANYA_CALM_LINES = [
 let anyaCalmText = '';
 let anyaCalmTimer = 0;
 
-// MASSIVE 320-person bustling Christmas crowd along the entire street + 90-person snaking QUEUE from Day 24 to Day 25!
+// MASSIVE 640-person wall-to-wall Christmas crowd!
+// 320 across the whole street + 320 packed WALL-TO-WALL across the 730px gauntlet (y = 2255..2975)!
 const ROAD_CROWD = [
-  // 320 festive pedestrians packed across the whole winter avenue (y = 175..2960)
   ...Array.from({ length: 320 }, (_, i) => {
-    const rowY = 175 + Math.floor(i * 8.6) + ((i * 17) % 12) - 6;
-    const center = 48 + ((i * 113) % 384);
+    const rowY = 175 + Math.floor(i * 10.2) + ((i * 17) % 12) - 6;
+    const center = 44 + ((i * 113) % 392);
     return {
       x: center,
       y: rowY,
@@ -835,33 +835,48 @@ const ROAD_CROWD = [
       isQueue: false,
     };
   }),
-  // 90-person DENSE SNAKING QUEUE directly along the 410px approach from Day 24 (y=2265) to Day 25 (y=2650)!
-  ...Array.from({ length: 90 }, (_, i) => {
-    const frac = i / 89;
-    const qY = 2265 + frac * 385;
-    // Snaking queue tightly hugging the path from x=164 to x=342 with festive zigzags
-    const baseX = 164 + (342 - 164) * frac + Math.sin(frac * Math.PI * 5) * 34;
-    const jitterX = ((i % 3) - 1) * 14;
+  // 320-person WALL-TO-WALL packed Christmas crowd & snaking queue from Day 24 (y=2255) to Day 25 (y=2970)!
+  ...Array.from({ length: 320 }, (_, i) => {
+    const frac = i / 319;
+    const qY = 2255 + frac * 715;
+    // Half packed densely across the ENTIRE street width, half forming a tight snaking queue on the path!
+    const onQueue = i % 2 === 0;
+    const baseX = onQueue
+      ? 164 + (342 - 164) * frac + Math.sin(frac * Math.PI * 8) * 42 + ((i % 3) - 1) * 14
+      : 44 + ((i * 97) % 392);
     return {
-      x: baseX + jitterX,
+      x: Math.max(36, Math.min(444, baseX)),
       y: qY,
-      homeX: baseX + jitterX,
+      homeX: Math.max(36, Math.min(444, baseX)),
       homeY: qY,
-      span: 6,
-      vx: (i % 2 === 0 ? 1 : -1) * 0.08,
+      span: onQueue ? 8 : 26,
+      vx: (i % 2 === 0 ? 1 : -1) * (onQueue ? 0.09 : 0.24),
       pushX: 0,
       pushY: 0,
       coat: CROWD_COATS[(i + 2) % CROWD_COATS.length],
       hat: CROWD_HATS[(i * 5) % CROWD_HATS.length],
       scarf: CROWD_SCARVES[(i * 3) % CROWD_SCARVES.length],
-      bag: i % 2 === 1 ? ['#ef4444', '#fde047', '#22c55e'][i % 3] : null,
-      phase: i * 0.63,
+      bag: i % 2 === 1 ? ['#ef4444', '#fde047', '#22c55e', '#38bdf8'][i % 4] : null,
+      phase: i * 0.57,
       bubble: '',
       bubbleTimer: 0,
-      isQueue: true,
+      isQueue: onQueue,
     };
   }),
 ];
+
+// Returns a gentle speed multiplier (0.55..1.0) so Anya feels herself squeezing through the dense crowd!
+export function getRoadCrowdSpeedFactor(px, py) {
+  let nearby = 0;
+  for (const p of ROAD_CROWD) {
+    if (Math.abs(p.y - py) > 22) continue;
+    if (Math.hypot((p.x + p.pushX) - px, (p.y + p.pushY) - py) < 20) nearby++;
+  }
+  if (nearby >= 4) return 0.55;
+  if (nearby >= 2) return 0.72;
+  if (nearby >= 1) return 0.86;
+  return 1.0;
+}
 
 function drawCrowdPerson(ctx, p, tick) {
   const x = Math.round(p.x + p.pushX);
@@ -920,13 +935,13 @@ function drawCrowdPerson(ctx, p, tick) {
 
 export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null) {
   // 1. Dense twinkling European pine-and-star festoon arches EVERY ~120px from top to bottom!
-  for (let fy = 185; fy <= 2960; fy += 120) {
+  for (let fy = 185; fy <= 3380; fy += 120) {
     if (fy < camY - 60 || fy > camY + 360) continue;
     drawRoadFestoon(ctx, fy, tick);
   }
 
   // 2. Candy-cane glow posts lining the center-left and center-right along the path!
-  for (let cy = 200; cy <= 2940; cy += 140) {
+  for (let cy = 200; cy <= 3360; cy += 140) {
     if (cy < camY - 100 || cy > camY + 360) continue;
     drawCandyCanePost(ctx, 132 + Math.sin(cy * 0.01) * 18, cy, tick);
     drawCandyCanePost(ctx, 348 + Math.cos(cy * 0.01) * 18, cy + 70, tick);

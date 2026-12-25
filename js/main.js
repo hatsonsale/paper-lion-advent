@@ -1,7 +1,7 @@
 import {neptuneDay} from './flood.js?v=76';
 import {floodMark} from './floodArt.js?v=76';
 import {mountTetrisGame, tetrisMark} from './tetrisGame.js?v=81';
-import {mountCountryMiniGame, christmasPostMark, COUNTRIES} from './christmasPostGame.js?v=92';
+import {mountCountryMiniGame, mountQueueMiniGame, christmasPostMark, COUNTRIES} from './christmasPostGame.js?v=93';
 import {
   createChristmasMarketScene,
   enterChristmasMarket,
@@ -10,7 +10,8 @@ import {
   handleChristmasMarketClick,
   saveMarketStamps,
   drawRoadMarketAtmosphere,
-} from './christmasMarketRealm.js?v=92';
+  getRoadCrowdSpeedFactor,
+} from './christmasMarketRealm.js?v=93';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -55,7 +56,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=92';
+} from './days.js?v=93';
 import { sound } from './audio.js?v=88';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -1060,17 +1061,39 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
-  // Station 25 (25 декабря) enters the walkable European Christmas Market & Post Square!
+  // Station 25 (25 декабря): first survive the Christmas queue without snapping, then enter the European Market!
   if (dayObj.day === 25 && !xmasMarketScene.active) {
+    const openMarketNow = () => {
+      enterChristmasMarket(xmasMarketScene);
+      openSimpleMessage(
+        null,
+        'colleague',
+        'Никита',
+        'С католическим Рождеством, Аня! Ты выстояла очередь и никому не нахамила — добро пожаловать на Европейскую рождественскую ярмарку и Почту мира! Загляни в каждый из 5 павильонов стран (Исландия, Германия, Каталония, Норвегия и Япония), а когда соберёшь все 5 марок, возвращайся к Главной Почте слева внизу!',
+        'ЕВРОПЕЙСКАЯ РОЖДЕСТВЕНСКАЯ ЯРМАРКА · 25 ДЕКАБРЯ 🎄'
+      );
+    };
+    const queueDone = localStorage.getItem('paper_lion_xmas25_queuedone') === '1' || isDayCompleted(25);
     sound.playChime();
-    enterChristmasMarket(xmasMarketScene);
-    openSimpleMessage(
-      null,
-      'colleague',
-      'Никита',
-      'С католическим Рождеством, Аня! Добро пожаловать на нашу европейскую рождественскую ярмарку и Почту мира! Прогуляйся среди огоньков и загляни в каждый из 5 павильонов стран (Исландия, Германия, Каталония, Норвегия и Япония) — в каждом своя история и отдельная игра. Когда соберёшь все 5 марок, возвращайся к Главной Почте слева внизу!',
-      'ЕВРОПЕЙСКАЯ РОЖДЕСТВЕНСКАЯ ЯРМАРКА · 25 ДЕКАБРЯ 🎄'
-    );
+    if (queueDone) {
+      openMarketNow();
+      return;
+    }
+    if (activeMiniGameCleanup) { activeMiniGameCleanup(); activeMiniGameCleanup = null; }
+    activeDialogue = { dayObj, phase: 'simple', step: 0, taskDone: false };
+    dialogueLayer.classList.remove('hidden');
+    dialogueLayer.classList.add('fullscreen-mode');
+    dialogueDayTagEl.textContent = 'СТАНЦИЯ 25 · ВХОД НА ЯРМАРКУ';
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Очередь на ярмарку';
+    dialogueTextEl.textContent = 'Перед входом огромная рождественская очередь! Отстой 5 ситуаций и никому не нахами!';
+    btnNextDialogue.classList.add('hidden');
+    dialogueInteractiveEl.innerHTML = '';
+    activeMiniGameCleanup = mountQueueMiniGame(dialogueInteractiveEl, () => {
+      try { localStorage.setItem('paper_lion_xmas25_queuedone', '1'); } catch (_) {}
+      closeDialogue();
+      openMarketNow();
+    });
     return;
   }
 
@@ -2998,7 +3021,7 @@ function update() {
   }
 
   if (canMove) {
-    const walkingSpeed=care.stories.resting?0:player.speed*care.speed;
+    const walkingSpeed=care.stories.resting?0:player.speed*care.speed*getRoadCrowdSpeedFactor(player.x, player.y);
     let dx = 0;
     let dy = 0;
 

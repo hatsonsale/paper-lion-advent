@@ -1385,7 +1385,7 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
 // Glowing 8-bit European Christmas Market Gate & Postbox on the main winter map (Station 25)
 export function christmasPostMark(ctx, t, lit) {
   const x = 368;
-  const y = 2634;
+  const y = 2954;
   ctx.save();
   ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
   ctx.fillRect(x - 6, y + 32, 42, 4);
@@ -1401,4 +1401,219 @@ export function christmasPostMark(ctx, t, lit) {
   ctx.fillStyle = '#fde047'; ctx.fillRect(x + 11, y + 20, 4, 4);
   ctx.fillStyle = '#d97706'; ctx.fillRect(x + 19, y + 23, 7, 9);
   ctx.restore();
+}
+
+// ============================================================================
+// Pre-entrance Mini-game for Station 25: «Отстой очередь и никому не нахами!»
+// Survive 5 hilarious European Christmas Market queue provocations without
+// letting Anya's patience drop to 0% — then the velvet rope opens!
+// ============================================================================
+const QUEUE_SCENARIOS = [
+  {
+    who: 'Наглый дядька сбоку',
+    line: '«Девушка, пустите, мне буквально только спросить, я на секундочку!»',
+    choices: [
+      { text: '«Я тоже только спросить, так что стоим вместе 😏»', delta: +5, ok: true, reply: 'Дядька растерялся и встал в конец. Идеальный снобский отпор!' },
+      { text: '«Конечно, проходите… (глубокий вдох 😇)»', delta: -10, ok: true, reply: 'Выдержка чуть дрогнула, но зато максимально интеллигентно!' },
+      { text: '«Сейчас спросишь у травматолога! 😤»', delta: -40, ok: false, reply: 'Ой! Толпа ахнула! Выдержка -40% — держим себя в руках!' },
+    ],
+  },
+  {
+    who: 'Прохожий с глинтвейном',
+    line: '«Ой, извините, чуть плеснул рядом с вашим пальто — но он почти не горячий!»',
+    choices: [
+      { text: '«Ничего, это 100% шерсть, мой защитный слой от зла 🧥»', delta: +10, ok: true, reply: 'Бойс бы гордился! Прохожий восхищённо извинился и отошёл.' },
+      { text: '«Всё в порядке, с Рождеством!»', delta: 0, ok: true, reply: 'Спокойствие 10 из 10 — очередь продвинулась ещё ближе к арке!' },
+      { text: '«А я сейчас почти не сильно на вас наору! 🤬»', delta: -40, ok: false, reply: 'Выдержка -40%! Помни: никому не хамим!' },
+    ],
+  },
+  {
+    who: 'Парень с колонкой JBL',
+    line: 'Включает на полной громкости «Last Christmas» прямо тебе в левое ухо!',
+    choices: [
+      { text: '«А можно хотя бы 8-битную Feliz Navidad? 🎵»', delta: +10, ok: true, reply: 'Парень засмеялся и сделал потише! Очередь аплодирует!' },
+      { text: 'Надеть мысленные наушники и улыбаться 😌', delta: -5, ok: true, reply: 'Дзен-режим активирован. Осталось совсем чуть-чуть!' },
+      { text: 'Выкинуть колонку в ближайший сугроб! 💥', delta: -40, ok: false, reply: 'Эпично, но это считается хамством! Выдержка -40%!' },
+    ],
+  },
+  {
+    who: 'Бабушка с 4 пакетами',
+    line: 'Наступила на ботинок и бодро спрашивает: «А вы за пряниками или на почту?»',
+    choices: [
+      { text: '«И туда, и туда — с наступающим вас! 🎄»', delta: +10, ok: true, reply: 'Бабушка расцвела и даже пропустила тебя на шаг вперёд!' },
+      { text: 'Вежливо выдернуть ботинок и кивнуть 🙂', delta: 0, ok: true, reply: 'Ноль конфликтов, +100 к карме!' },
+      { text: '«Я в очереди к неврологу после этой ярмарки! 😤»', delta: -35, ok: false, reply: 'Смешно, но грубовато! Выдержка -35%!' },
+    ],
+  },
+  {
+    who: 'Охранник у золотой арки',
+    line: '«Стоп! Вход только для тех, кто не сорвался в очереди. Как настроение?»',
+    choices: [
+      { text: '«Я абсолютно не токсичная, открывайте ярмарку! ✨»', delta: +10, ok: true, reply: 'Бархатный канат открыт! Добро пожаловать на Рождественскую ярмарку!' },
+      { text: '«Спокойнее меня только сопящий корги 🐾»', delta: +10, ok: true, reply: 'Охранник растрогался и выдал VIP-пропуск на ярмарку!' },
+      { text: '«Пусти меня немедленно, я замёрзла!! 🥶»', delta: -35, ok: false, reply: 'Чуть не сорвалась на самом финише! Выдержка -35%!' },
+    ],
+  },
+];
+
+export function mountQueueMiniGame(container, onPassed) {
+  container.innerHTML = '';
+  const root = document.createElement('div');
+  root.className = 'xmas25-single-wrap';
+  root.innerHTML = `
+    <div class="xmas25-queue-card">
+      <div class="x25-q-top">
+        <span class="xmas25-stamp-badge">🚧 ВХОД НА ЯРМАРКУ · ОЧЕРЕДЬ</span>
+        <div class="x25-q-meters">
+          <span>Место: <strong id="x25-q-pos">5 / 5</strong></span>
+          <span>Выдержка: <strong id="x25-q-calm">100%</strong></span>
+        </div>
+      </div>
+      <div class="x25-q-bar"><div class="x25-q-bar-fill" id="x25-q-bar-fill" style="width:100%"></div></div>
+      <canvas id="x25-q-cv" width="460" height="146"></canvas>
+      <div class="x25-q-dialog">
+        <div class="x25-q-who" id="x25-q-who"></div>
+        <div class="x25-q-line" id="x25-q-line"></div>
+        <div class="x25-q-feedback hidden" id="x25-q-fb"></div>
+        <div class="x25-q-choices" id="x25-q-choices"></div>
+      </div>
+    </div>
+  `;
+  container.appendChild(root);
+
+  const cv = root.querySelector('#x25-q-cv');
+  const ctx = cv.getContext('2d');
+  const posEl = root.querySelector('#x25-q-pos');
+  const calmEl = root.querySelector('#x25-q-calm');
+  const barFill = root.querySelector('#x25-q-bar-fill');
+  const whoEl = root.querySelector('#x25-q-who');
+  const lineEl = root.querySelector('#x25-q-line');
+  const fbEl = root.querySelector('#x25-q-fb');
+  const choicesEl = root.querySelector('#x25-q-choices');
+
+  let step = 0;
+  let calm = 100;
+  let destroyed = false;
+  let rafId = 0;
+  let locked = false;
+
+  function renderStep() {
+    posEl.textContent = `${Math.max(1, 5 - step)} впереди`;
+    calmEl.textContent = `${calm}%`;
+    barFill.style.width = `${calm}%`;
+    barFill.style.background = calm > 50 ? 'linear-gradient(90deg,#22c55e,#fde047)' : 'linear-gradient(90deg,#ef4444,#f97316)';
+
+    if (calm <= 0) {
+      whoEl.textContent = '💥 Выдержка лопнула!';
+      lineEl.textContent = 'Ты всё-таки нахамила в рождественской очереди, и тебя отправили в самый хвост! Попробуем ещё раз с глубоким вдохом?';
+      fbEl.classList.add('hidden');
+      choicesEl.innerHTML = '';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn-primary';
+      retry.textContent = '↻ Встать в очередь снова (вдох-выдох)';
+      retry.onclick = () => { step = 0; calm = 100; locked = false; sfxClick(); renderStep(); };
+      choicesEl.appendChild(retry);
+      return;
+    }
+
+    if (step >= QUEUE_SCENARIOS.length) {
+      whoEl.textContent = '★ Очередь пройдена!';
+      lineEl.textContent = 'Никому не нахамила! Бархатный канат открыт — добро пожаловать на Европейскую рождественскую ярмарку!';
+      fbEl.classList.add('hidden');
+      choicesEl.innerHTML = '';
+      const enterBtn = document.createElement('button');
+      enterBtn.type = 'button';
+      enterBtn.className = 'btn-primary';
+      enterBtn.textContent = '🎄 Войти на Европейскую ярмарку!';
+      enterBtn.onclick = () => { sfxStamp(); if (typeof onPassed === 'function') onPassed(); };
+      choicesEl.appendChild(enterBtn);
+      return;
+    }
+
+    const sc = QUEUE_SCENARIOS[step];
+    whoEl.textContent = `Ситуация ${step + 1}/5 · ${sc.who}`;
+    lineEl.textContent = sc.line;
+    fbEl.classList.add('hidden');
+    choicesEl.innerHTML = '';
+    locked = false;
+
+    sc.choices.forEach((ch) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'x25-q-choice-btn';
+      btn.textContent = ch.text;
+      btn.onclick = () => {
+        if (locked) return;
+        locked = true;
+        calm = Math.max(0, Math.min(100, calm + ch.delta));
+        if (ch.ok) sfxGood(); else sfxBad();
+        fbEl.textContent = ch.reply;
+        fbEl.className = 'x25-q-feedback ' + (ch.ok ? 'good' : 'bad');
+        fbEl.classList.remove('hidden');
+        calmEl.textContent = `${calm}%`;
+        barFill.style.width = `${calm}%`;
+        setTimeout(() => {
+          if (destroyed) return;
+          if (calm > 0) step++;
+          renderStep();
+        }, 1150);
+      };
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function drawQueue(now) {
+    if (destroyed) return;
+    const t = now / 1000;
+    ctx.fillStyle = '#0e172c'; ctx.fillRect(0, 0, 460, 146);
+    ctx.fillStyle = '#334155'; ctx.fillRect(0, 96, 460, 50);
+    const cols = ['#fde047', '#fb7185', '#34d399', '#38bdf8'];
+    for (let i = 0; i < 16; i++) {
+      ctx.fillStyle = Math.sin(t * 4 + i) > -0.3 ? cols[i % 4] : '#475569';
+      ctx.fillRect(14 + i * 28, 12 + Math.sin(i * 0.6) * 4, 4, 4);
+    }
+    ctx.fillStyle = '#78350f'; ctx.fillRect(382, 34, 10, 74); ctx.fillRect(438, 34, 10, 74);
+    ctx.fillStyle = '#15803d'; ctx.fillRect(374, 24, 82, 14);
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 8px monospace'; ctx.fillText('ЯРМАРКА', 392, 34);
+    if (step < 5) {
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(392, 82, 46, 4);
+    }
+
+    const remaining = Math.max(0, 5 - step);
+    const anyaX = 110 + step * 52;
+    for (let i = 0; i < 4; i++) {
+      const px = anyaX - 30 - i * 24;
+      if (px < 10) continue;
+      const bob = Math.abs(Math.sin(t * 3 + i)) * 2;
+      ctx.fillStyle = ['#1d4ed8', '#7c3aed', '#15803d', '#9a3412'][i % 4];
+      ctx.fillRect(px - 6, 76 - bob, 12, 24);
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(px - 5, 64 - bob, 10, 12);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(px - 6, 58 - bob, 12, 6);
+    }
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+    ctx.beginPath(); ctx.arc(anyaX, 82, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7f1d1d'; ctx.fillRect(anyaX - 7, 74, 14, 26);
+    ctx.fillStyle = '#fde68a'; ctx.fillRect(anyaX - 5, 62, 10, 12);
+    ctx.fillStyle = '#78350f'; ctx.fillRect(anyaX - 6, 58, 12, 7);
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 8px monospace'; ctx.fillText('АНЯ', anyaX - 10, 50);
+
+    for (let i = 0; i < remaining; i++) {
+      const px = anyaX + 34 + i * 32;
+      if (px > 372) continue;
+      const bob = Math.abs(Math.sin(t * 3.5 + i * 1.4)) * 2;
+      ctx.fillStyle = ['#b91c1c', '#0f766e', '#a16207', '#334155', '#be123c'][i % 5];
+      ctx.fillRect(px - 6, 76 - bob, 12, 24);
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(px - 5, 64 - bob, 10, 12);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(px - 6, 58 - bob, 12, 6);
+    }
+    rafId = requestAnimationFrame(drawQueue);
+  }
+
+  renderStep();
+  rafId = requestAnimationFrame(drawQueue);
+  return function cleanup() {
+    destroyed = true;
+    cancelAnimationFrame(rafId);
+  };
 }
