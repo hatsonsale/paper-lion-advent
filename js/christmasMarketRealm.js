@@ -384,26 +384,46 @@ export function renderChristmasMarket(ctx, scene, tick, isDay25Done) {
   ctx.fillRect(0, 92, 480, 6);
   ctx.fillRect(0, 260, 480, 10);
 
-  // 4. Overhead Crisscrossing Festive String Lights!
+  // 4. Overhead Crisscrossing Festive String Lights with Warm Golden Halos!
   const drawStringLights = (x1, y1, x2, y2, count) => {
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.42)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
-    ctx.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + 14, x2, y2);
+    ctx.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + 16, x2, y2);
     ctx.stroke();
     const bulbCols = ['#fde047', '#fb7185', '#34d399', '#38bdf8', '#fbbf24'];
     for (let i = 1; i < count; i++) {
       const f = i / count;
-      const bx = x1 + (x2 - x1) * f;
-      const by = y1 + (y2 - y1) * f + Math.sin(f * Math.PI) * 10;
+      const bx = Math.round(x1 + (x2 - x1) * f);
+      const by = Math.round(y1 + (y2 - y1) * f + Math.sin(f * Math.PI) * 11);
       const lit = Math.sin(tick * 0.08 + i * 1.4) > -0.35;
-      ctx.fillStyle = lit ? bulbCols[i % bulbCols.length] : '#475569';
-      ctx.fillRect(Math.round(bx), Math.round(by), 2, 2);
+      if (lit) {
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+        ctx.fillRect(bx - 2, by - 2, 6, 6);
+        ctx.fillStyle = bulbCols[i % bulbCols.length];
+        ctx.fillRect(bx, by, 2, 2);
+      } else {
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(bx, by, 2, 2);
+      }
     }
   };
-  drawStringLights(10, 82, 240, 74, 14);
-  drawStringLights(240, 74, 470, 82, 14);
+  drawStringLights(8, 78, 240, 68, 16);
+  drawStringLights(240, 68, 472, 78, 16);
+  drawStringLights(14, 152, 240, 128, 12);
+  drawStringLights(240, 128, 466, 152, 12);
+
+  // Cozy crackling European street fire-braziers on the square!
+  for (const [fx, fy] of [[156, 198], [326, 198]]) {
+    ctx.fillStyle = 'rgba(251, 146, 60, 0.22)';
+    ctx.beginPath(); ctx.arc(fx, fy - 4, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#334155'; ctx.fillRect(fx - 5, fy - 4, 10, 7);
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(fx - 3, fy + 3, 6, 3);
+    const fl = Math.sin(tick * 0.2 + fx) * 2;
+    ctx.fillStyle = '#f97316'; ctx.fillRect(fx - 4, fy - 9 + fl * 0.5, 8, 6);
+    ctx.fillStyle = '#fde047'; ctx.fillRect(fx - 2, fy - 8 + fl * 0.3, 4, 4);
+  }
 
   // 5. Four Top Row Country Pavilions!
   // 🇮🇸 Iceland (left)
@@ -548,132 +568,210 @@ export function renderChristmasMarket(ctx, scene, tick, isDay25Done) {
 // glowing mini Christmas trees, and animated strolling festive visitors.
 // ============================================================================
 function drawRoadKiosk(ctx, x, y, awA, awB, kind, tick) {
+  // Warm golden spill on snow around the wooden chalet!
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+  ctx.beginPath(); ctx.ellipse(x, y + 6, 36, 14, 0, 0, Math.PI * 2); ctx.fill();
   // Shadow
-  ctx.fillStyle = 'rgba(9, 13, 24, 0.34)';
-  ctx.fillRect(x - 20, y + 8, 40, 5);
-  // Warm golden spill on snow
-  ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
-  ctx.fillRect(x - 24, y - 4, 48, 16);
-  // Wooden stall body
+  ctx.fillStyle = 'rgba(9, 13, 24, 0.36)';
+  ctx.fillRect(x - 24, y + 9, 48, 5);
+  // Wooden chalet body
   ctx.fillStyle = '#5c3317';
-  ctx.fillRect(x - 18, y - 16, 36, 25);
-  // Glowing lit window
+  ctx.fillRect(x - 22, y - 20, 44, 30);
+  // Timber beams
+  ctx.fillStyle = '#3b1f0d';
+  ctx.fillRect(x - 22, y - 20, 3, 30);
+  ctx.fillRect(x + 19, y - 20, 3, 30);
+  // Bright cozy lit counter window
   ctx.fillStyle = '#fef08a';
-  ctx.fillRect(x - 14, y - 11, 28, 11);
+  ctx.fillRect(x - 17, y - 14, 34, 13);
+  ctx.fillStyle = '#fde68a';
+  ctx.fillRect(x - 15, y - 12, 30, 9);
   // Inside goods
   if (kind === 'mulled') {
     ctx.fillStyle = '#991b1b';
-    ctx.fillRect(x - 10, y - 6, 7, 6);
-    ctx.fillRect(x + 2, y - 6, 7, 6);
-    // Rising steam
-    const sy = Math.sin(tick * 0.08 + x) * 2;
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    ctx.fillRect(x - 7, y - 15 + sy, 2, 4);
-    ctx.fillRect(x + 5, y - 16 - sy, 2, 4);
+    ctx.fillRect(x - 12, y - 7, 8, 7);
+    ctx.fillRect(x + 3, y - 7, 8, 7);
+    const sy = Math.sin(tick * 0.09 + x) * 2;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillRect(x - 9, y - 18 + sy, 2, 5);
+    ctx.fillRect(x + 6, y - 19 - sy, 2, 5);
   } else if (kind === 'ginger') {
     ctx.fillStyle = '#92400e';
-    ctx.fillRect(x - 11, y - 9, 5, 5);
-    ctx.fillRect(x - 3, y - 9, 5, 5);
-    ctx.fillRect(x + 5, y - 9, 5, 5);
+    ctx.fillRect(x - 13, y - 10, 6, 6);
+    ctx.fillRect(x - 3, y - 10, 6, 6);
+    ctx.fillRect(x + 7, y - 10, 6, 6);
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(x - 11, y - 8, 2, 2);
+    ctx.fillRect(x - 1, y - 8, 2, 2);
+    ctx.fillRect(x + 9, y - 8, 2, 2);
   } else {
-    // Toys & ornaments
-    ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 10, y - 8, 5, 5);
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(x - 2, y - 8, 5, 5);
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(x + 6, y - 8, 5, 5);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 12, y - 9, 6, 6);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(x - 3, y - 9, 6, 6);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(x + 6, y - 9, 6, 6);
   }
-  // Wooden counter
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x - 19, y, 38, 9);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(x - 19, y - 1, 38, 2);
-  // Striped European awning + snow cap
-  for (let i = 0; i < 6; i++) {
+  // Wooden counter + wrapped gifts beside stall
+  ctx.fillStyle = '#78350f'; ctx.fillRect(x - 23, y - 1, 46, 11);
+  ctx.fillStyle = '#b45309'; ctx.fillRect(x - 24, y - 2, 48, 3);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(x + 23, y + 3, 7, 7);
+  ctx.fillStyle = '#fde047'; ctx.fillRect(x + 26, y + 3, 2, 7);
+  // Striped European awning + thick snow cap
+  for (let i = 0; i < 8; i++) {
     ctx.fillStyle = i % 2 === 0 ? awA : awB;
-    ctx.fillRect(x - 21 + i * 7, y - 22, 7, 7);
+    ctx.fillRect(x - 26 + i * 6.5, y - 27, 7, 8);
   }
   ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(x - 21, y - 24, 42, 2);
-  // Fairy bulbs under roof
-  for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = Math.sin(tick * 0.09 + i + y) > -0.25 ? '#fde047' : '#78350f';
-    ctx.fillRect(x - 16 + i * 8, y - 14, 2, 2);
+  ctx.fillRect(x - 26, y - 29, 52, 3);
+  // Green Christmas wreath with red bow on roof gable!
+  ctx.fillStyle = '#15803d'; ctx.fillRect(x - 4, y - 34, 8, 7);
+  ctx.fillStyle = '#dc2626'; ctx.fillRect(x - 2, y - 32, 4, 3);
+  // Glowing fairy bulbs under awning
+  for (let i = 0; i < 7; i++) {
+    const lit = Math.sin(tick * 0.09 + i + y) > -0.3;
+    if (lit) {
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+      ctx.fillRect(x - 21 + i * 7 - 1, y - 18, 4, 4);
+      ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#fb7185';
+      ctx.fillRect(x - 21 + i * 7, y - 17, 2, 2);
+    }
   }
 }
 
 function drawRoadFestoon(ctx, y, tick) {
-  // Wooden lantern poles on left & right of path
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(46, y - 18, 3, 24);
-  ctx.fillRect(431, y - 18, 3, 24);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(45, y - 20, 5, 4);
-  ctx.fillRect(430, y - 20, 5, 4);
-  // Curved string across road
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(48, y - 16);
-  ctx.quadraticCurveTo(240, y + 2, 432, y - 16);
-  ctx.stroke();
-  const cols = ['#fde047', '#fb7185', '#34d399', '#38bdf8', '#fbbf24'];
-  for (let i = 1; i < 16; i++) {
-    const f = i / 16;
-    const bx = 48 + 384 * f;
-    const by = y - 16 + Math.sin(f * Math.PI) * 10;
-    const lit = Math.sin(tick * 0.08 + i * 1.3 + y) > -0.35;
-    ctx.fillStyle = lit ? cols[i % cols.length] : '#475569';
-    ctx.fillRect(Math.round(bx), Math.round(by), 2, 2);
+  // Festive red-and-white striped poles with pine garlands & glowing golden streetlamps!
+  for (const px of [34, 444]) {
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(px, y - 24, 3, 30);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(px, y - 20, 3, 4);
+    ctx.fillRect(px, y - 10, 3, 4);
+    // Pine wreath on pole
+    ctx.fillStyle = '#15803d'; ctx.fillRect(px - 2, y - 17, 7, 5);
+    // Warm glowing lantern globe + halo
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+    ctx.beginPath(); ctx.arc(px + 1.5, y - 26, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef08a'; ctx.fillRect(px - 2, y - 29, 7, 6);
   }
+  // Curved pine-and-lights festoon arch across the whole street!
+  ctx.strokeStyle = '#166534';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(36, y - 22);
+  ctx.quadraticCurveTo(240, y - 2, 445, y - 22);
+  ctx.stroke();
+
+  const cols = ['#fde047', '#fb7185', '#34d399', '#38bdf8', '#fbbf24'];
+  for (let i = 1; i < 20; i++) {
+    const f = i / 20;
+    const bx = Math.round(36 + 409 * f);
+    const by = Math.round(y - 22 + Math.sin(f * Math.PI) * 10);
+    const lit = Math.sin(tick * 0.09 + i * 1.1 + y) > -0.4;
+    if (lit) {
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.26)';
+      ctx.fillRect(bx - 2, by - 2, 6, 6);
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(bx, by, 2, 2);
+    } else {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(bx, by, 2, 2);
+    }
+  }
+  // Hanging golden star right in the center of the arch!
+  const sy = Math.round(y - 11);
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+  ctx.beginPath(); ctx.arc(240, sy + 2, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(239, sy - 2, 3, 9);
+  ctx.fillRect(236, sy + 1, 9, 3);
 }
 
 function drawRoadMiniTree(ctx, x, y, tick) {
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.14)';
+  ctx.beginPath(); ctx.arc(x, y - 12, 18, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(x - 9, y + 2, 18, 4);
+  ctx.fillRect(x - 11, y + 2, 22, 4);
   ctx.fillStyle = '#78350f';
-  ctx.fillRect(x - 2, y - 2, 4, 5);
-  ctx.fillStyle = '#14532d'; ctx.fillRect(x - 10, y - 9, 20, 8);
-  ctx.fillStyle = '#166534'; ctx.fillRect(x - 7, y - 16, 14, 8);
-  ctx.fillStyle = '#15803d'; ctx.fillRect(x - 4, y - 22, 8, 7);
-  ctx.fillStyle = '#fde047'; ctx.fillRect(x - 1, y - 25, 3, 3);
-  const bulbs = [[-5, -6, '#ef4444'], [4, -6, '#38bdf8'], [-2, -13, '#fde047'], [3, -12, '#fb7185']];
+  ctx.fillRect(x - 2, y - 2, 4, 6);
+  ctx.fillStyle = '#14532d'; ctx.fillRect(x - 12, y - 10, 24, 9);
+  ctx.fillStyle = '#166534'; ctx.fillRect(x - 9, y - 18, 18, 9);
+  ctx.fillStyle = '#15803d'; ctx.fillRect(x - 5, y - 25, 10, 8);
+  ctx.fillStyle = '#fde047'; ctx.fillRect(x - 2, y - 29, 4, 4);
+  const bulbs = [[-6, -7, '#ef4444'], [5, -7, '#38bdf8'], [-3, -15, '#fde047'], [4, -14, '#fb7185'], [0, -21, '#34d399']];
   bulbs.forEach(([ox, oy, col], i) => {
-    ctx.fillStyle = Math.sin(tick * 0.1 + i + x) > -0.3 ? col : '#1e293b';
+    ctx.fillStyle = Math.sin(tick * 0.11 + i + x) > -0.35 ? col : '#1e293b';
     ctx.fillRect(x + ox, y + oy, 2, 2);
   });
+  // Tiny gifts under tree
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 10, y - 2, 5, 4);
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(x + 5, y - 2, 5, 4);
+}
+
+function drawRoadBrazier(ctx, x, y, tick) {
+  ctx.fillStyle = 'rgba(251, 146, 60, 0.22)';
+  ctx.beginPath(); ctx.arc(x, y - 4, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#334155'; ctx.fillRect(x - 4, y - 3, 8, 6);
+  const fl = Math.sin(tick * 0.2 + x) * 1.5;
+  ctx.fillStyle = '#f97316'; ctx.fillRect(x - 3, y - 8 + fl, 6, 6);
+  ctx.fillStyle = '#fde047'; ctx.fillRect(x - 1, y - 7 + fl * 0.5, 3, 4);
 }
 
 export function drawRoadMarketAtmosphere(ctx, tick) {
-  // 1. Twinkling European festoon arches stretched between stations
-  const festoonYs = [1380, 1605, 1840, 1938, 2028, 2118, 2208, 2298, 2388];
+  // 1. Twinkling European pine-and-star festoon arches ALL THE WAY along the winter street!
+  const festoonYs = [
+    225, 375, 535, 710, 910, 1110, 1295, 1465, 1635,
+    1810, 1938, 2028, 2118, 2208, 2298, 2388, 2480, 2580,
+  ];
   for (const fy of festoonYs) {
     drawRoadFestoon(ctx, fy, tick);
   }
 
-  // 2. Cozy wooden European market kiosks tucked off the path between stations
+  // 2. Cozy wooden European market chalets & mulled-wine kiosks along the ENTIRE walk!
   const kiosks = [
-    { x: 64, y: 1852, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
+    { x: 420, y: 270, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
+    { x: 64,  y: 430, a: '#15803d', b: '#fde047', kind: 'ginger' },
+    { x: 422, y: 625, a: '#dc2626', b: '#f8fafc', kind: 'toys' },
+    { x: 62,  y: 810, a: '#1d4ed8', b: '#fef08a', kind: 'mulled' },
+    { x: 422, y: 1015, a: '#b91c1c', b: '#fbbf24', kind: 'ginger' },
+    { x: 66,  y: 1200, a: '#15803d', b: '#f8fafc', kind: 'toys' },
+    { x: 420, y: 1410, a: '#dc2626', b: '#fde047', kind: 'mulled' },
+    { x: 64,  y: 1680, a: '#b91c1c', b: '#fef3c7', kind: 'ginger' },
+    { x: 64,  y: 1852, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
     { x: 422, y: 1945, a: '#15803d', b: '#fde047', kind: 'ginger' },
-    { x: 66, y: 2036, a: '#dc2626', b: '#f8fafc', kind: 'toys' },
+    { x: 66,  y: 2036, a: '#dc2626', b: '#f8fafc', kind: 'toys' },
     { x: 424, y: 2124, a: '#1d4ed8', b: '#fef08a', kind: 'mulled' },
     { x: 420, y: 2216, a: '#b91c1c', b: '#fbbf24', kind: 'ginger' },
-    { x: 68, y: 2306, a: '#15803d', b: '#f8fafc', kind: 'mulled' },
+    { x: 68,  y: 2306, a: '#15803d', b: '#f8fafc', kind: 'mulled' },
     { x: 416, y: 2402, a: '#dc2626', b: '#fde047', kind: 'toys' },
+    { x: 68,  y: 2510, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
   ];
   for (const k of kiosks) {
     drawRoadKiosk(ctx, k.x, k.y, k.a, k.b, k.kind, tick);
   }
 
-  // 3. Extra glowing decorated Christmas trees along the lower festive road
+  // 3. Glowing decorated Christmas trees & warm street fire-braziers!
   const roadTrees = [
-    [98, 1872], [386, 1962], [104, 2054], [382, 2142],
-    [384, 2236], [106, 2324], [380, 2418], [104, 2468],
+    [382, 290], [104, 452], [382, 646], [106, 830], [382, 1038], [108, 1222],
+    [382, 1430], [106, 1700], [102, 1872], [382, 1962], [104, 2054], [382, 2142],
+    [382, 2236], [106, 2324], [380, 2418], [104, 2530],
   ];
   for (const [tx, ty] of roadTrees) {
     drawRoadMiniTree(ctx, tx, ty, tick);
   }
+  const braziers = [
+    [390, 280], [92, 444], [392, 636], [92, 822], [390, 1422],
+    [94, 1864], [390, 1956], [96, 2048], [390, 2226], [98, 2318], [388, 2410],
+  ];
+  for (const [bx, by] of braziers) {
+    drawRoadBrazier(ctx, bx, by, tick);
+  }
 
-  // 4. Strolling European market-goers walking between stations with warm mugs!
+  // 4. Lively strolling market-goers in winter hats & scarves holding mulled wine!
   const walkers = [
+    { baseX: 355, span: 44, y: 284,  spd: 0.008, coat: '#b91c1c', hat: '#fef3c7', scarf: '#fbbf24', ph: 0.3 },
+    { baseX: 120, span: 46, y: 448,  spd: 0.007, coat: '#1d4ed8', hat: '#ef4444', scarf: '#f8fafc', ph: 1.5 },
+    { baseX: 356, span: 44, y: 642,  spd: 0.009, coat: '#15803d', hat: '#fde047', scarf: '#ef4444', ph: 2.7 },
+    { baseX: 124, span: 46, y: 826,  spd: 0.008, coat: '#7c3aed', hat: '#fbcfe8', scarf: '#fde047', ph: 3.9 },
+    { baseX: 352, span: 44, y: 1032, spd: 0.007, coat: '#9a3412', hat: '#38bdf8', scarf: '#fef3c7', ph: 5.1 },
+    { baseX: 122, span: 48, y: 1218, spd: 0.008, coat: '#0f766e', hat: '#fb7185', scarf: '#fef08a', ph: 0.8 },
+    { baseX: 354, span: 44, y: 1428, spd: 0.007, coat: '#b91c1c', hat: '#fde047', scarf: '#f8fafc', ph: 2.0 },
     { baseX: 118, span: 48, y: 1864, spd: 0.008, coat: '#b91c1c', hat: '#fef3c7', scarf: '#fbbf24', ph: 0.2 },
     { baseX: 356, span: 44, y: 1956, spd: 0.007, coat: '#1d4ed8', hat: '#ef4444', scarf: '#f8fafc', ph: 1.8 },
     { baseX: 116, span: 46, y: 2048, spd: 0.009, coat: '#15803d', hat: '#fde047', scarf: '#ef4444', ph: 3.1 },

@@ -10,7 +10,7 @@ import {
   handleChristmasMarketClick,
   saveMarketStamps,
   drawRoadMarketAtmosphere,
-} from './christmasMarketRealm.js?v=85';
+} from './christmasMarketRealm.js?v=87';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
