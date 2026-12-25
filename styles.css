@@ -4310,3 +4310,127 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     align-items: center;
   }
 }
+
+/* Day 25 Deep Lore Letter / Playable Minigame / Atlas Styles */
+.xmas25-letter,
+.xmas25-atlas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+.xmas25-letter.hidden,
+.xmas25-play.hidden,
+.xmas25-atlas.hidden {
+  display: none;
+}
+.xmas25-letter h3,
+.xmas25-atlas h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 24px;
+  color: #fde047;
+  line-height: 1.15;
+}
+.xmas25-letter-from {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+.xmas25-letter-body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: #f1f5f9;
+  background: rgba(30, 41, 59, 0.72);
+  border-left: 3px solid #fbbf24;
+  padding: 10px 12px;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+}
+.xmas25-play {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  align-items: flex-start;
+}
+.xmas25-play-left {
+  flex: 0 0 324px;
+}
+.xmas25-play-left canvas {
+  width: 320px;
+  height: 190px;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  border: 2px solid rgba(251, 191, 36, 0.5);
+  cursor: pointer;
+}
+.xmas25-play-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.xmas25-play-right h4 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 20px;
+  color: #fde047;
+  line-height: 1.15;
+}
+.xmas25-task-status {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #e2e8f0;
+}
+.x25-subnote {
+  margin-top: 4px;
+  color: #fde68a;
+  font-weight: 500;
+}
+.x25-mini-tip {
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+.x25-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.x25-btn-row .t24-btn.done {
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #6ee7b7;
+  opacity: 0.8;
+}
+.x25-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+.x25-check-item.found {
+  color: #6ee7b7;
+  font-weight: 600;
+}
+.xmas25-atlas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+@media (max-width: 680px) {
+  .xmas25-play {
+    flex-direction: column;
+    align-items: center;
+  }
+  .xmas25-play-left {
+    flex: none;
+  }
+}
