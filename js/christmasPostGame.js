@@ -1,76 +1,68 @@
 // ============================================================================
-// Day 25 Mini-game: «Почта Рождества · 5 посылок мира» (Deep Lore + 5 Mini-games)
-// 1. Iceland: Jólabókaflóð book catalog + cocoa + shooing Candle-Stealer Yule Lad
-// 2. Germany: Nürnberg Christmas tree flashlight search (Lebkuchen, Strohstern, Gurke)
-// 3. Catalonia: Feed Caga Tió + 5-beat rhythm game («Caga tió, avellanes i torrons!»)
-// 4. Norway: 20s Julaften witch defense — hide 4 brooms & serve Risgrøt to Nisse
-// 5. Japan: 1974 KFC bucket catcher (5 pcs) + 4-layer Kurisumasu Kēki assembly
+// Day 25 Standalone Country Mini-Games (launched from European Christmas Market)
+// Each of the 5 country pavilions opens its own full-size (440×250) illustrated
+// interactive game + authentic cultural letter + Christmas Atlas stamp card!
 // ============================================================================
 
-const PARCELS = [
-  {
+export const COUNTRIES = {
+  iceland: {
     id: 'iceland',
     flag: '🇮🇸',
     country: 'Исландия',
     stamp: 'REYKJAVÍK · 25 DEC',
     title: 'Книжное наводнение (Jólabókaflóð)',
-    letterFrom: 'Письмо из Рейкьявика',
-    letter: '«У нас в ноябре в каждый почтовый ящик кладут толстый каталог всех новых книг страны — Bókatíðindi. А 24–25 декабря вся Исландия дарит друг другу книги и всю ночь читает их под пледом с горячим какао! Осторожно: по дому бродит Свечной воришка (один из 13 Йольских парней) — не дай ему стащить твою свечу!»',
-    atlasFact: 'Исландия — одна из самых читающих стран мира, а традиция Jólabókaflóð появилась во время Второй мировой войны: бумага была единственным товаром без жёстких ограничений, поэтому все начали дарить книги. А 13 Йольских парней (Jólasveinar) приходят по одному за 13 ночей до Рождества — от Ложколизца до Свечного воришки!',
-    souvenir: 'Исландские книги и какао',
+    letterFrom: 'Письмо из книжной лавки Рейкьявика',
+    letter: '«У нас в ноябре в каждый дом кладут толстый каталог всех новых книг страны — Bókatíðindi. А 24–25 декабря вся Исландия дарит друг другу книги и всю ночь читает их под пледом с горячим какао! Помоги собрать 4 книжных заказа и сварить какао — только следи за Йольским Свечным воришкой, он охотится за нашей свечой!»',
+    atlasFact: 'Традиция Jólabókaflóð («Рождественский книжный потоп») родилась во время Второй мировой войны: бумага была единственным товаром без строгих ограничений, поэтому исландцы начали дарить книги. А за 13 ночей до Рождества по домам бродят 13 Йольских парней (Jólasveinar) — среди них и озорной Kertasníkir, Свечной воришка!',
     color: '#38bdf8',
   },
-  {
+  germany: {
     id: 'germany',
     flag: '🇩🇪',
     country: 'Германия',
     stamp: 'NÜRNBERG · 25 DEC',
     title: 'Ночная ёлка Нюрнберга и Огурец',
     letterFrom: 'Письмо с ярмарки Christkindlesmarkt',
-    letter: '«Привет с самой старой рождественской ярмарки Европы в Нюрнберге! Здесь пахнет корицей, пряниками Lebkuchen и глинтвейном. По нашей старой легенде, на ёлку вешают стеклянный огурец Weihnachtsgurke — его почти не видно среди зелёных иголок. Возьми фонарик и найди в темноте 3 старинных украшения!»',
-    atlasFact: 'Стеклянные ёлочные игрушки в форме овощей и фруктов начали выдувать стеклодувы в немецкой Тюрингии ещё в XIX веке. По традиции, кто утром 25 декабря первым найдёт замаскированный огурец на ёлке — получает дополнительный подарок и удачу на год вперёд!',
-    souvenir: 'Ёлочка со стеклянным огурчиком',
+    letter: '«Привет с самой старой рождественской ярмарки Европы в Нюрнберге! Здесь пахнет пряниками Lebkuchen, жареным миндалём и глинтвейном. Возьми тёплый фонарь и обыщи в темноте ветки нашей огромной ёлки — среди шариков спрятаны 5 старинных немецких украшений, включая легендарный стеклянный огурец Weihnachtsgurke!»',
+    atlasFact: 'Стеклянные ёлочные игрушки в форме овощей и фруктов начали выдувать стеклодувы в Тюрингии ещё в XIX веке. По легенде, кто утром 25 декабря первым найдёт замаскированный зелёный огурец на ёлке — получает дополнительный подарок и удачу на весь следующий год!',
     color: '#22c55e',
   },
-  {
+  catalonia: {
     id: 'catalonia',
     flag: '🇪🇸',
     country: 'Каталония',
     stamp: 'BARCELONA · 25 DEC',
     title: 'Полено Caga Tió и ритм-песенка',
     letterFrom: 'Письмо из Барселоны',
-    letter: '«Знакомься, это Tió de Nadal — наше рождественское полено в красной шапочке-барретине! С 8 декабря мы укрываем его пледом, чтобы не мёрзло, и кормим мандаринами. А на Рождество поём ему смешную песенку „Caga tió, avellanes i torrons!“ и стучим палочкой в ритм, чтобы из-под пледа посыпались сладости!»',
-    atlasFact: 'У Tió de Nadal есть чёткий сигнал финала: когда все сладости и мелкие подарки уже «выпали» из-под пледа, последней появляется солёная селёдка, чеснок или луковица — это значит, что полено устало и вернётся только в следующем декабре!',
-    souvenir: 'Улыбающееся полено в берете',
+    letter: '«Знакомься, это Tió de Nadal — наше улыбающееся рождественское полено в красной шапочке-барретине! С 8 декабря мы укрываем его пледом и кормим мандаринами, а 25 декабря поём песенку „Caga tió, avellanes i torrons!“ и стучим палочками в ритм, чтобы из-под пледа посыпались турроны и подарки!»',
+    atlasFact: 'У каталонского Tió de Nadal есть смешной сигнал финала: когда все сладости и мелкие подарки уже «выпали» из-под клетчатого пледа, последней появляется луковица, чеснок или солёная селёдка — значит, полено устало и вернётся только в следующем декабре!',
     color: '#ef4444',
   },
-  {
+  norway: {
     id: 'norway',
     flag: '🇳🇴',
     country: 'Норвегия',
     stamp: 'OSLO · 25 DEC',
     title: 'Ночь ведьм и каша для Nisse',
-    letterFrom: 'Письмо из заснеженного Осло',
-    letter: '«В рождественскую ночь Julaften в Норвегии принято прятать все мётлы и швабры в доме — старинное поверье гласит, что пролетающие ведьмы могут угнать их на прогулку над фьордами! А ещё нельзя забыть выставить миску рисовой каши Risgrøt с маслом для доброго домового Nisse — тогда он сам защитит дом!»',
-    atlasFact: 'В миску с рождественской кашей Risgrøt в Норвегии прячут один-единственный очищенный миндаль: кому он попадётся в тарелке, тот получает приз — марципановую свинку (Julegris) на счастье!',
-    souvenir: 'Норвежская звезда и каша Nisse',
+    letterFrom: 'Письмо из избушки у фьорда',
+    letter: '«В рождественскую ночь Julaften в Норвегии принято прятать все мётлы и швабры в доме — старинное поверье гласит, что пролетающие ведьмы могут угнать их на прогулку! Успей за 28 секунд спрятать все 5 мётел в сундук и выставить миску горячей рисовой каши Risgrøt для доброго домового Nisse!»',
+    atlasFact: 'В миску с рождественской кашей Risgrøt в Норвегии прячут один-единственный очищенный миндаль: кому он попадётся в тарелке, тот выигрывает марципановую свинку (Julegris) на удачу! А сытый домовой Nisse в красном колпаке охраняет дом весь год.',
     color: '#a78bfa',
   },
-  {
+  japan: {
     id: 'japan',
     flag: '🇯🇵',
     country: 'Япония',
     stamp: 'TOKYO · 25 DEC',
     title: 'KFC 1974 года и Kurisumasu Kēki',
-    letterFrom: 'Письмо из Токио',
-    letter: '«В Японии 25 декабря — самый романтический вечер года с миллионами огоньков иллюминации! Главный ужин — праздничное ведёрко из KFC (очередь бронируют за два месяца!) и нежный белый бисквитный торт с клубникой Kurisumasu Kēki. Помоги собрать идеальный токийский заказ!»',
-    atlasFact: 'Традиция есть KFC на Рождество родилась в 1974 году благодаря гениальной рекламной кампании «Kurisumasu ni wa Kentakkī!» («К Рождеству — Кентукки!»). Сегодня в Японии 24–25 декабря продаётся до 3,6 миллионов рождественских ведёрок, а статую полковника Сандерса наряжают в костюм Санты!',
-    souvenir: 'Ведёрко KFC и торт с клубникой',
+    letterFrom: 'Письмо с неоновых улиц Токио',
+    letter: '«В Японии 25 декабря — романтический вечер с миллионами огоньков иллюминации, а главный рождественский ужин — праздничное ведёрко из KFC (очередь бронируют за два месяца!) и белый клубничный торт Kurisumasu Kēki. Поймай 8 хрустящих кусочков и собери идеальный 5-слойный торт!»',
+    atlasFact: 'Традиция есть KFC на Рождество родилась в 1974 году благодаря рекламной кампании «Kurisumasu ni wa Kentakkī!» («К Рождеству — Кентукки!»). Сегодня 24–25 декабря в Японии продаётся до 3,6 млн рождественских ведёрок, а полковника Сандерса у входа наряжают в костюм Санты!',
     color: '#fb7185',
   },
-];
+};
 
-// ---- Retro chime SFX ----
+// ---- Retro Synth SFX ----
 let sfxCtx = null;
 function playNote(freq, dur = 0.08, type = 'triangle', vol = 0.06, slideTo = null) {
   try {
@@ -93,477 +85,289 @@ function playNote(freq, dur = 0.08, type = 'triangle', vol = 0.06, slideTo = nul
   } catch (_) {}
 }
 function sfxClick() { playNote(520, 0.05, 'triangle', 0.05, 680); }
-function sfxGood() { playNote(620, 0.08, 'triangle', 0.06, 880); }
-function sfxBad() { playNote(220, 0.1, 'sawtooth', 0.045, 140); }
-function sfxBonk() { playNote(240, 0.07, 'square', 0.05, 360); }
+function sfxGood() { playNote(640, 0.08, 'triangle', 0.06, 920); }
+function sfxBad() { playNote(210, 0.1, 'sawtooth', 0.045, 130); }
+function sfxBonk() { playNote(250, 0.07, 'square', 0.05, 380); }
 function sfxStamp() {
-  [523, 659, 784].forEach((f, i) => setTimeout(() => playNote(f, 0.11, 'triangle', 0.065), i * 70));
-}
-function sfxVictory() {
-  [523, 659, 784, 1046, 880, 1046, 1318].forEach((f, i) => setTimeout(() => playNote(f, 0.14, 'triangle', 0.07), i * 90));
+  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playNote(f, 0.12, 'triangle', 0.07), i * 75));
 }
 
-export function mountChristmasPostGame(container, onComplete) {
+export function mountCountryMiniGame(container, countryId, onCountryDone) {
+  const info = COUNTRIES[countryId];
   container.innerHTML = '';
 
   const root = document.createElement('div');
-  root.className = 'xmas25-wrap';
+  root.className = 'xmas25-single-wrap';
   root.innerHTML = `
-    <div class="xmas25-shelf-card">
-      <div class="xmas25-shelf-head">
-        <span>🎄 РОЖДЕСТВЕНСКАЯ ПОЛКА МИРА</span>
-        <span id="x25-counter">0 / 5 стран</span>
-      </div>
-      <canvas id="x25-shelf" width="520" height="114"></canvas>
+    <!-- Phase 1: Atmospheric Country Letter -->
+    <div class="xmas25-letter" id="x25-letter">
+      <div class="xmas25-stamp-badge" style="border-color:${info.color}">${info.flag} ${info.stamp}</div>
+      <h3>${info.title}</h3>
+      <div class="xmas25-letter-from">${info.letterFrom}</div>
+      <p class="xmas25-letter-body">${info.letter}</p>
+      <button type="button" class="btn-primary" id="x25-start-btn">▶ Начать игру в павильоне</button>
     </div>
 
-    <div class="xmas25-parcels" id="x25-parcels"></div>
-
-    <div class="xmas25-stage" id="x25-stage">
-      <div class="xmas25-stage-empty" id="x25-empty">
-        Выбери любую посылку выше — внутри письмо из страны, настоящее мини-задание по местным традициям и страница в Рождественский атлас!
+    <!-- Phase 2: Full-size 440×250 Illustrated Minigame -->
+    <div class="xmas25-bigplay hidden" id="x25-play">
+      <div class="xmas25-bigplay-top">
+        <span class="xmas25-stamp-badge" style="border-color:${info.color}">${info.flag} ${info.country}</span>
+        <div class="xmas25-big-status" id="x25-status"></div>
       </div>
+      <canvas id="x25-cv" width="440" height="250"></canvas>
+      <div class="xmas25-big-controls" id="x25-controls"></div>
+    </div>
 
-      <!-- Phase A: Letter Intro -->
-      <div class="xmas25-letter hidden" id="x25-letter">
-        <div class="xmas25-stamp-badge" id="x25-l-stamp"></div>
-        <h3 id="x25-l-title"></h3>
-        <div class="xmas25-letter-from" id="x25-l-from"></div>
-        <p class="xmas25-letter-body" id="x25-l-body"></p>
-        <button type="button" class="btn-primary" id="x25-start-task">▶ Начать задание</button>
-      </div>
-
-      <!-- Phase B: Playable Mini-Game -->
-      <div class="xmas25-play hidden" id="x25-play">
-        <div class="xmas25-play-left">
-          <canvas id="x25-scene-cv" width="320" height="190"></canvas>
-        </div>
-        <div class="xmas25-play-right">
-          <div class="xmas25-stamp-badge" id="x25-p-stamp"></div>
-          <h4 id="x25-p-title"></h4>
-          <div class="xmas25-task-status" id="x25-p-status"></div>
-          <div class="xmas25-task-controls" id="x25-p-controls"></div>
-        </div>
-      </div>
-
-      <!-- Phase C: Atlas Card & Souvenir Collect -->
-      <div class="xmas25-atlas hidden" id="x25-atlas">
-        <div class="xmas25-stamp-badge" id="x25-a-stamp"></div>
-        <h3 id="x25-a-title"></h3>
-        <div class="xmas25-fact" id="x25-a-fact"></div>
-        <div class="xmas25-atlas-actions">
-          <button type="button" class="btn-primary" id="x25-collect-btn">★ Поставить сувенир на полку!</button>
-          <button type="button" class="btn-pixel" id="x25-replay-btn">↻ Сыграть ещё раз</button>
-        </div>
+    <!-- Phase 3: Atlas Stamp Card -->
+    <div class="xmas25-atlas hidden" id="x25-atlas">
+      <div class="xmas25-stamp-badge" style="border-color:${info.color}">${info.flag} ${info.stamp} · МАРКА ПОЛУЧЕНА!</div>
+      <h3>${info.title}</h3>
+      <div class="xmas25-fact">${info.atlasFact}</div>
+      <div class="xmas25-atlas-actions">
+        <button type="button" class="btn-primary" id="x25-claim-btn">★ Забрать марку и вернуться на ярмарку</button>
+        <button type="button" class="btn-pixel" id="x25-replay-btn">↻ Сыграть ещё раз</button>
       </div>
     </div>
   `;
   container.appendChild(root);
 
-  const shelfCv = root.querySelector('#x25-shelf');
-  const sCtx = shelfCv.getContext('2d');
-  const counterEl = root.querySelector('#x25-counter');
-  const parcelsEl = root.querySelector('#x25-parcels');
-  const emptyEl = root.querySelector('#x25-empty');
-
   const letterBox = root.querySelector('#x25-letter');
-  const lStampEl = root.querySelector('#x25-l-stamp');
-  const lTitleEl = root.querySelector('#x25-l-title');
-  const lFromEl = root.querySelector('#x25-l-from');
-  const lBodyEl = root.querySelector('#x25-l-body');
-  const startTaskBtn = root.querySelector('#x25-start-task');
-
   const playBox = root.querySelector('#x25-play');
-  const sceneCv = root.querySelector('#x25-scene-cv');
-  const cCtx = sceneCv.getContext('2d');
-  const pStampEl = root.querySelector('#x25-p-stamp');
-  const pTitleEl = root.querySelector('#x25-p-title');
-  const pStatusEl = root.querySelector('#x25-p-status');
-  const pControlsEl = root.querySelector('#x25-p-controls');
-
   const atlasBox = root.querySelector('#x25-atlas');
-  const aStampEl = root.querySelector('#x25-a-stamp');
-  const aTitleEl = root.querySelector('#x25-a-title');
-  const aFactEl = root.querySelector('#x25-a-fact');
-  const collectBtn = root.querySelector('#x25-collect-btn');
-  const replayBtn = root.querySelector('#x25-replay-btn');
+  const cv = root.querySelector('#x25-cv');
+  const ctx = cv.getContext('2d');
+  const statusEl = root.querySelector('#x25-status');
+  const controlsEl = root.querySelector('#x25-controls');
 
-  const completed = new Set();
-  let activeId = null;
-  let phase = 'empty'; // 'empty' | 'letter' | 'play' | 'atlas'
-  let won = false;
+  let phase = 'letter';
   let destroyed = false;
   let rafId = 0;
-
-  // Pointer position on canvas (for Germany flashlight & Japan bucket)
-  const pointer = { x: 160, y: 95, inside: false };
+  let st = null;
+  const pointer = { x: 220, y: 125 };
   const keys = { left: false, right: false };
+  const particles = [];
 
-  // Fireworks for shelf when 5/5 completed
-  const fireworks = [];
-  const snow = Array.from({ length: 24 }, () => ({
-    x: Math.random() * 140,
-    y: Math.random() * 64,
-    vy: 12 + Math.random() * 14,
-  }));
-
-  // ---- Per-country minigame state ----
-  const mg = {
-    iceland: null,
-    germany: null,
-    catalonia: null,
-    norway: null,
-    japan: null,
-  };
-
-  function initIceland() {
-    mg.iceland = {
-      step: 'books', // 'books' -> 'cocoa'
-      targetIdx: 0,
-      targets: [
-        { bookIdx: 2, clue: 'Найди в каталоге Bókatíðindi: «Книга про Бумажного льва»' },
-        { bookIdx: 0, clue: 'Теперь найди: «Северные сказки под сиянием»' },
-        { bookIdx: 3, clue: 'И последнюю: «Атлас вулканов и снега»' },
-      ],
-      pickedBooks: new Set(),
-      cocoaStep: 0, // 0=need milk, 1=need choco, 2=need marshmallow
-      ladActive: false,
-      ladX: 28,
-      ladTimer: 4.0,
-      ladStealProg: 0,
-      shooCount: 0,
-      flashMsg: '',
-    };
-  }
-
-  function initGermany() {
-    mg.germany = {
-      targets: [
-        { id: 'heart', name: 'Пряничное сердце', x: 124, y: 124, r: 16, found: false },
-        { id: 'star', name: 'Соломенная звезда', x: 164, y: 66, r: 16, found: false },
-        { id: 'pickle', name: 'Стеклянный огурец', x: 194, y: 112, r: 16, found: false },
-      ],
-      wrongFlash: 0,
-      msg: 'Води фонариком по тёмной ёлке и кликай по найденным игрушкам!',
-    };
-  }
-
-  function initCatalonia() {
-    mg.catalonia = {
-      stage: 'feed', // 'feed' -> 'rhythm'
-      fed: new Set(), // need 'orange', 'blanket', 'nuts'
-      garlicFace: 0,
-      // Rhythm state
-      hits: 0,
-      cursor: 0.1,
-      dir: 1,
-      speed: 0.92,
-      bounce: 0,
-      candies: [],
-      onionOut: false,
-      msg: 'Сначала подготовь полено Tió к Рождеству: выбери 3 правильных угощения!',
-    };
-  }
-
-  function initNorway() {
-    mg.norway = {
-      timeLeft: 22.0,
-      failed: false,
-      brooms: [
-        { x: 54, y: 128, baseY: 128, hidden: false, tug: 0 },
-        { x: 122, y: 136, baseY: 136, hidden: false, tug: 0 },
-        { x: 204, y: 132, baseY: 132, hidden: false, tug: 0 },
-        { x: 268, y: 126, baseY: 126, hidden: false, tug: 0 },
-      ],
-      porridgePlaced: false,
-      nisseHappy: false,
-      tugIdx: 0,
-      tugSwitch: 2.2,
-      msg: 'Кликай по 4 мётлам, чтобы спрятать их, и поставь кашу Risgrøt у двери!',
-    };
-  }
-
-  function initJapan() {
-    mg.japan = {
-      stage: 'catch', // 'catch' -> 'cake'
-      bucketX: 160,
-      caught: 0,
-      needCatch: 5,
-      items: [],
-      spawnTimer: 0.6,
-      cakeLayer: 0, // 0..4
-      msg: 'Лови ведёрком 5 хрустящих кусочков (двигай мышкой или ← →), избегай брокколи!',
-    };
-  }
-
-  // ---- Build 5 parcel selector buttons ----
-  const parcelBtns = {};
-  for (const p of PARCELS) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'xmas25-parcel-btn';
-    btn.innerHTML = `
-      <span class="x25-p-flag">${p.flag}</span>
-      <span class="x25-p-name">${p.country}</span>
-      <span class="x25-p-status">📦 Открыть</span>
-    `;
-    btn.onclick = () => openParcel(p.id);
-    parcelsEl.appendChild(btn);
-    parcelBtns[p.id] = btn;
-  }
-
-  function updateParcelButtons() {
-    for (const p of PARCELS) {
-      const btn = parcelBtns[p.id];
-      const isDone = completed.has(p.id);
-      btn.classList.toggle('active', activeId === p.id);
-      btn.classList.toggle('done', isDone);
-      btn.querySelector('.x25-p-status').textContent = isDone ? '✓ В атласе' : '📦 Открыть';
+  function spawnSparks(x, y, color = '#fde047', n = 10) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 30 + Math.random() * 80;
+      particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 30, color, life: 0.65 });
     }
-    counterEl.textContent = `${completed.size} / 5 стран`;
   }
 
-  function showPhase(nextPhase) {
-    phase = nextPhase;
-    emptyEl.classList.toggle('hidden', phase !== 'empty');
-    letterBox.classList.toggle('hidden', phase !== 'letter');
-    playBox.classList.toggle('hidden', phase !== 'play');
-    atlasBox.classList.toggle('hidden', phase !== 'atlas');
+  function setPhase(p) {
+    phase = p;
+    letterBox.classList.toggle('hidden', p !== 'letter');
+    playBox.classList.toggle('hidden', p !== 'play');
+    atlasBox.classList.toggle('hidden', p !== 'atlas');
   }
 
-  function openParcel(id) {
-    activeId = id;
-    sfxClick();
-    const p = PARCELS.find((x) => x.id === id);
-    if (completed.has(id)) {
-      openAtlas(id);
-    } else {
-      lStampEl.textContent = `${p.flag} ${p.stamp}`;
-      lStampEl.style.borderColor = p.color;
-      lTitleEl.textContent = p.title;
-      lFromEl.textContent = p.letterFrom;
-      lBodyEl.textContent = p.letter;
-      showPhase('letter');
-    }
-    updateParcelButtons();
-  }
-
-  function startMiniGame(id) {
-    activeId = id;
-    const p = PARCELS.find((x) => x.id === id);
-    pStampEl.textContent = `${p.flag} ${p.stamp}`;
-    pStampEl.style.borderColor = p.color;
-    pTitleEl.textContent = p.title;
-    pControlsEl.innerHTML = '';
-
-    if (id === 'iceland') initIceland();
-    else if (id === 'germany') initGermany();
-    else if (id === 'catalonia') initCatalonia();
-    else if (id === 'norway') initNorway();
-    else if (id === 'japan') initJapan();
-
-    renderTaskControls();
-    showPhase('play');
-  }
-
-  function openAtlas(id) {
-    const p = PARCELS.find((x) => x.id === id);
-    aStampEl.textContent = `${p.flag} ${p.stamp} · ЗАДАНИЕ ПРОЙДЕНО`;
-    aStampEl.style.borderColor = p.color;
-    aTitleEl.textContent = p.title;
-    aFactEl.textContent = p.atlasFact;
-    collectBtn.classList.toggle('hidden', completed.has(id));
-    showPhase('atlas');
-    updateParcelButtons();
-  }
-
-  function finishMiniGame(id) {
+  function winCountry() {
     sfxStamp();
-    openAtlas(id);
+    setPhase('atlas');
   }
 
-  startTaskBtn.onclick = () => {
-    if (!activeId) return;
-    sfxClick();
-    startMiniGame(activeId);
-  };
-
-  replayBtn.onclick = () => {
-    if (!activeId) return;
-    sfxClick();
-    startMiniGame(activeId);
-  };
-
-  collectBtn.onclick = () => {
-    if (!activeId || completed.has(activeId)) return;
-    completed.add(activeId);
-    sfxStamp();
-    collectBtn.classList.add('hidden');
-    updateParcelButtons();
-
-    if (completed.size === PARCELS.length && !won) {
-      won = true;
-      sfxVictory();
-      // Spawn shelf fireworks!
-      const colors = ['#fde047', '#fb7185', '#34d399', '#38bdf8', '#f59e0b'];
-      for (let i = 0; i < 6; i++) {
-        const fx = 60 + i * 80;
-        const fy = 26 + (i % 2) * 20;
-        for (let k = 0; k < 12; k++) {
-          const a = (Math.PI * 2 * k) / 12;
-          fireworks.push({ x: fx, y: fy, vx: Math.cos(a) * 35, vy: Math.sin(a) * 35, color: colors[i % 5], life: 1.4 });
-        }
-      }
-      if (typeof onComplete === 'function') onComplete();
+  // ---- Initialize country-specific rich state ----
+  function initGame() {
+    particles.length = 0;
+    if (countryId === 'iceland') {
+      st = {
+        step: 'books', // 'books' -> 'cocoa'
+        orderIdx: 0,
+        orders: [
+          { idx: 2, clue: 'Заказ 1/4: «Книга про Бумажного льва»' },
+          { idx: 0, clue: 'Заказ 2/4: «Северные сказки под сиянием»' },
+          { idx: 4, clue: 'Заказ 3/4: «Атлас вулканов и снега»' },
+          { idx: 1, clue: 'Заказ 4/4: «Альбом зимних гравюр»' },
+        ],
+        picked: new Set(),
+        cocoaStep: 0,
+        ladActive: false,
+        ladX: 16,
+        ladTimer: 3.5,
+        shooed: 0,
+        note: 'Кликай по книгам на полке! Прогоняй Свечного воришку слева!',
+      };
+    } else if (countryId === 'germany') {
+      st = {
+        targets: [
+          { id: 'heart', name: 'Пряничное сердце', x: 165, y: 170, r: 18, found: false },
+          { id: 'star', name: 'Соломенная звезда', x: 222, y: 82, r: 17, found: false },
+          { id: 'nutcracker', name: 'Щелкунчик', x: 274, y: 178, r: 18, found: false },
+          { id: 'bell', name: 'Золотой колокольчик', x: 182, y: 122, r: 17, found: false },
+          { id: 'pickle', name: 'Стеклянный огурец', x: 256, y: 134, r: 17, found: false },
+        ],
+        wrongFlash: 0,
+        note: 'Води фонариком по ночной ёлке и найди все 5 старинных игрушек!',
+      };
+    } else if (countryId === 'catalonia') {
+      st = {
+        stage: 'feed', // 'feed' -> 'rhythm'
+        fed: new Set(),
+        garlicFace: 0,
+        hits: 0,
+        needHits: 8,
+        notes: [], // scrolling rhythm notes x from 420 -> 70
+        spawnTimer: 0.4,
+        bounce: 0,
+        candies: [],
+        onionOut: false,
+        note: 'Угости Tió тремя правильными вещами (осторожно с чесноком!)',
+      };
+    } else if (countryId === 'norway') {
+      st = {
+        timeLeft: 28.0,
+        failed: false,
+        brooms: [
+          { x: 64, y: 174, baseY: 174, hidden: false },
+          { x: 142, y: 184, baseY: 184, hidden: false },
+          { x: 224, y: 176, baseY: 176, hidden: false },
+          { x: 304, y: 182, baseY: 182, hidden: false },
+          { x: 378, y: 172, baseY: 172, hidden: false },
+        ],
+        porridgePlaced: false,
+        nisseHappy: false,
+        tugIdx: 0,
+        tugTimer: 1.7,
+        note: 'Кликай по всем 5 мётлам, чтобы спрятать в сундук, и поставь кашу Risgrøt!',
+      };
+    } else if (countryId === 'japan') {
+      st = {
+        stage: 'catch', // 'catch' -> 'cake'
+        bucketX: 220,
+        caught: 0,
+        needCatch: 8,
+        items: [],
+        spawnTimer: 0.5,
+        cakeLayer: 0, // 0..5
+        note: 'Поймай 8 хрустящих кусочков (двигай мышкой или ← →), избегай брокколи и снежков!',
+      };
     }
-  };
+    renderControls();
+    setPhase('play');
+  }
 
-  // ---- Render Dynamic Controls Panel for the Active Minigame ----
-  function renderTaskControls() {
-    pControlsEl.innerHTML = '';
-    if (!activeId || phase !== 'play') return;
+  function renderControls() {
+    controlsEl.innerHTML = '';
+    if (phase !== 'play' || !st) return;
 
-    if (activeId === 'iceland') {
-      const st = mg.iceland;
+    if (countryId === 'iceland') {
       if (st.step === 'books') {
-        const cur = st.targets[st.targetIdx];
-        pStatusEl.innerHTML = `<strong>Шаг 1/2 · Каталог (${st.targetIdx}/3):</strong><br/>${cur.clue}${st.flashMsg ? `<div class="x25-subnote">${st.flashMsg}</div>` : ''}`;
-        const hint = document.createElement('div');
-        hint.className = 'x25-mini-tip';
-        hint.textContent = 'Кликай по книгам на полке! Если вылезет Свечной воришка слева — кликни по нему!';
-        pControlsEl.appendChild(hint);
+        const cur = st.orders[st.orderIdx];
+        statusEl.innerHTML = `<strong>${cur.clue}</strong> · ${st.note}`;
       } else {
-        const steps = ['🥛 Молоко', '🍫 Шоколад', '☁️ Маршмеллоу'];
-        pStatusEl.innerHTML = `<strong>Шаг 2/2 · Свари какао (${st.cocoaStep}/3):</strong><br/>Добавляй по порядку: Молоко → Шоколад → Маршмеллоу!${st.flashMsg ? `<div class="x25-subnote">${st.flashMsg}</div>` : ''}`;
-        const row = document.createElement('div');
-        row.className = 'x25-btn-row';
-        steps.forEach((label, idx) => {
+        const steps = ['🥛 Молоко', '🍫 Горький шоколад', '☁️ Маршмеллоу'];
+        statusEl.innerHTML = `<strong>Свари какао (${st.cocoaStep}/3):</strong> ${st.note}`;
+        steps.forEach((lbl, idx) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 't24-btn' + (idx < st.cocoaStep ? ' done' : '');
           b.disabled = idx < st.cocoaStep;
-          b.textContent = idx < st.cocoaStep ? `✓ ${label}` : label;
+          b.textContent = idx < st.cocoaStep ? `✓ ${lbl}` : lbl;
           b.onclick = () => {
             if (idx === st.cocoaStep) {
               st.cocoaStep++;
-              st.flashMsg = 'Отлично!';
+              st.note = 'Аромат на весь Рейкьявик!';
               sfxGood();
-              if (st.cocoaStep >= 3) {
-                finishMiniGame('iceland');
-              } else {
-                renderTaskControls();
-              }
+              spawnSparks(350, 185, '#fef08a', 10);
+              if (st.cocoaStep >= 3) setTimeout(() => { if (!destroyed) winCountry(); }, 500);
+              else renderControls();
             } else {
-              st.flashMsg = 'Сначала нужен предыдущий ингредиент!';
+              st.note = 'Сначала нужен предыдущий ингредиент!';
               sfxBad();
-              renderTaskControls();
+              renderControls();
             }
           };
-          row.appendChild(b);
+          controlsEl.appendChild(b);
         });
-        pControlsEl.appendChild(row);
       }
-    } else if (activeId === 'germany') {
-      const st = mg.germany;
-      const foundCount = st.targets.filter((t) => t.found).length;
-      pStatusEl.innerHTML = `<strong>Найдено: ${foundCount} / 3</strong><br/>${st.msg}`;
-      const list = document.createElement('div');
-      list.className = 'x25-checklist';
+    } else if (countryId === 'germany') {
+      const done = st.targets.filter((t) => t.found).length;
+      statusEl.innerHTML = `<strong>Найдено ${done} / 5</strong> · ${st.note}`;
       for (const t of st.targets) {
-        const item = document.createElement('div');
-        item.className = 'x25-check-item' + (t.found ? ' found' : '');
-        item.textContent = `${t.found ? '✓' : '○'} ${t.name}`;
-        list.appendChild(item);
+        const chip = document.createElement('span');
+        chip.className = 'x25-chip' + (t.found ? ' found' : '');
+        chip.textContent = `${t.found ? '✓' : '○'} ${t.name}`;
+        controlsEl.appendChild(chip);
       }
-      pControlsEl.appendChild(list);
-    } else if (activeId === 'catalonia') {
-      const st = mg.catalonia;
+    } else if (countryId === 'catalonia') {
       if (st.stage === 'feed') {
-        pStatusEl.innerHTML = `<strong>Шаг 1/2 · Угости Tió (${st.fed.size}/3):</strong><br/>${st.msg}`;
-        const items = [
-          { id: 'orange', label: '🍊 Мандарин', good: true },
-          { id: 'blanket', label: '🧣 Плед', good: true },
-          { id: 'nuts', label: '🥜 Орехи', good: true },
-          { id: 'garlic', label: '🧄 Чеснок', good: false },
+        statusEl.innerHTML = `<strong>Шаг 1/2 · Угощение (${st.fed.size}/3):</strong> ${st.note}`;
+        const treats = [
+          { id: 'orange', lbl: '🍊 Мандарин', ok: true },
+          { id: 'blanket', lbl: '🧣 Клетчатый плед', ok: true },
+          { id: 'turron', lbl: '🍯 Туррон и орехи', ok: true },
+          { id: 'garlic', lbl: '🧄 Чеснок', ok: false },
         ];
-        const row = document.createElement('div');
-        row.className = 'x25-btn-row';
-        for (const it of items) {
+        for (const tr of treats) {
           const b = document.createElement('button');
           b.type = 'button';
-          const used = st.fed.has(it.id);
+          const used = st.fed.has(tr.id);
           b.className = 't24-btn' + (used ? ' done' : '');
           b.disabled = used;
-          b.textContent = used ? `✓ ${it.label}` : it.label;
+          b.textContent = used ? `✓ ${tr.lbl}` : tr.lbl;
           b.onclick = () => {
-            if (it.good) {
-              st.fed.add(it.id);
+            if (tr.ok) {
+              st.fed.add(tr.id);
               st.bounce = 1;
               sfxGood();
+              spawnSparks(170, 130, '#fde047', 10);
               if (st.fed.size >= 3) {
                 st.stage = 'rhythm';
-                st.msg = 'Отлично! Теперь отстучи 5 ударов в зелёную зону ритма (Space или кнопка ниже)!';
+                st.note = 'Отстучи 8 нот песенки, когда нота входит в золотой круг (Space или кнопка)!';
               } else {
-                st.msg = 'Tió счастливо улыбается! Что ещё?';
+                st.note = 'Tió довольно улыбается!';
               }
             } else {
               st.garlicFace = 1.2;
-              st.msg = 'Фу! Чеснок — это только знак конца подарков, не корми им сейчас!';
+              st.note = 'Чеснок — только в самом конце праздника!';
               sfxBad();
             }
-            renderTaskControls();
+            renderControls();
           };
-          row.appendChild(b);
+          controlsEl.appendChild(b);
         }
-        pControlsEl.appendChild(row);
       } else {
-        pStatusEl.innerHTML = `<strong>Шаг 2/2 · Ритм-песенка (${st.hits}/5):</strong><br/>${st.msg}`;
+        statusEl.innerHTML = `<strong>Шаг 2/2 · Ритм (${st.hits}/${st.needHits}):</strong> ${st.note}`;
         const hitBtn = document.createElement('button');
         hitBtn.type = 'button';
         hitBtn.className = 'btn-primary';
-        hitBtn.textContent = '🥢 Стукнуть в ритм! (Space)';
-        hitBtn.onpointerdown = (e) => { e.preventDefault(); handleCataloniaHit(); };
-        pControlsEl.appendChild(hitBtn);
+        hitBtn.textContent = '🥢 Стукнуть в ритм! (Space / Клик)';
+        hitBtn.onpointerdown = (e) => { e.preventDefault(); triggerCataloniaBeat(); };
+        controlsEl.appendChild(hitBtn);
       }
-    } else if (activeId === 'norway') {
-      const st = mg.norway;
+    } else if (countryId === 'norway') {
       const hidden = st.brooms.filter((b) => b.hidden).length;
       if (st.failed) {
-        pStatusEl.innerHTML = `<strong>Время вышло!</strong><br/>Ведьмы успели утянуть метлу! Попробуем ещё раз?`;
+        statusEl.innerHTML = `<strong>Время вышло!</strong> Ведьмы подлетели слишком близко!`;
         const retry = document.createElement('button');
         retry.type = 'button';
         retry.className = 'btn-primary';
         retry.textContent = '↻ Попробовать снова';
-        retry.onclick = () => startMiniGame('norway');
-        pControlsEl.appendChild(retry);
+        retry.onclick = () => initGame();
+        controlsEl.appendChild(retry);
       } else {
-        pStatusEl.innerHTML = `<strong>Осталось: <span id="x25-nor-time">${Math.ceil(st.timeLeft)}</span>с</strong> · Мётлы: ${hidden}/4 · Каша: ${st.porridgePlaced ? '✓' : '○'}<br/>${st.msg}`;
-        const porBtn = document.createElement('button');
-        porBtn.type = 'button';
-        porBtn.className = 't24-btn' + (st.porridgePlaced ? ' done' : ' t24-btn-accent');
-        porBtn.disabled = st.porridgePlaced;
-        porBtn.textContent = st.porridgePlaced ? '✓ Каша Risgrøt выставлена!' : '🥣 Поставить кашу Risgrøt для Nisse';
-        porBtn.onclick = () => {
+        statusEl.innerHTML = `<strong>⏱ <span id="x25-nor-t">${Math.ceil(st.timeLeft)}</span>с</strong> · Мётлы: ${hidden}/5 · Каша: ${st.porridgePlaced ? '✓' : '○'} · ${st.note}`;
+        const pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 't24-btn' + (st.porridgePlaced ? ' done' : ' t24-btn-accent');
+        pBtn.disabled = st.porridgePlaced;
+        pBtn.textContent = st.porridgePlaced ? '✓ Каша Risgrøt у двери!' : '🥣 Выставить кашу Risgrøt для Nisse';
+        pBtn.onclick = () => {
           st.porridgePlaced = true;
           sfxGood();
-          checkNorwayWin();
-          renderTaskControls();
+          spawnSparks(220, 200, '#fde047', 12);
+          checkNorwayDone();
+          renderControls();
         };
-        pControlsEl.appendChild(porBtn);
+        controlsEl.appendChild(pBtn);
       }
-    } else if (activeId === 'japan') {
-      const st = mg.japan;
+    } else if (countryId === 'japan') {
       if (st.stage === 'catch') {
-        pStatusEl.innerHTML = `<strong>Шаг 1/2 · Заказ KFC (${st.caught}/${st.needCatch}):</strong><br/>${st.msg}`;
-        const tip = document.createElement('div');
-        tip.className = 'x25-mini-tip';
-        tip.textContent = 'Води мышкой по картинке слева (или стрелками ← →), чтобы двигать ведёрко!';
-        pControlsEl.appendChild(tip);
+        statusEl.innerHTML = `<strong>Шаг 1/2 · Заказ KFC (${st.caught}/${st.needCatch}):</strong> ${st.note}`;
       } else {
-        const layers = ['1. Бисквит', '2. Взбитые сливки', '3. Клубника', '4. Табличка Xmas'];
-        pStatusEl.innerHTML = `<strong>Шаг 2/2 · Собери Kurisumasu Kēki (${st.cakeLayer}/4):</strong><br/>Выкладывай слои по порядку!`;
-        const row = document.createElement('div');
-        row.className = 'x25-btn-row';
+        const layers = ['1. Бисквит', '2. Сливки', '3. Клубника', '4. Крем-узор', '5. Табличка & Свеча'];
+        statusEl.innerHTML = `<strong>Шаг 2/2 · Собери Kurisumasu Kēki (${st.cakeLayer}/5):</strong> выкладывай слои по порядку!`;
         layers.forEach((lbl, idx) => {
           const b = document.createElement('button');
           b.type = 'button';
@@ -574,164 +378,159 @@ export function mountChristmasPostGame(container, onComplete) {
             if (idx === st.cakeLayer) {
               st.cakeLayer++;
               sfxGood();
-              if (st.cakeLayer >= 4) {
-                finishMiniGame('japan');
-              } else {
-                renderTaskControls();
-              }
+              spawnSparks(220, 140 - st.cakeLayer * 14, '#fb7185', 10);
+              if (st.cakeLayer >= 5) setTimeout(() => { if (!destroyed) winCountry(); }, 650);
+              else renderControls();
             } else {
               sfxBad();
             }
           };
-          row.appendChild(b);
+          controlsEl.appendChild(b);
         });
-        pControlsEl.appendChild(row);
       }
     }
   }
 
-  function handleCataloniaHit() {
-    const st = mg.catalonia;
-    if (!st || st.stage !== 'rhythm' || phase !== 'play' || activeId !== 'catalonia') return;
-    // Hit zone is 0.36 .. 0.64
-    if (st.cursor >= 0.34 && st.cursor <= 0.66) {
+  function triggerCataloniaBeat() {
+    if (countryId !== 'catalonia' || !st || st.stage !== 'rhythm' || st.onionOut) return;
+    // Target zone x = 96, tolerance +-32
+    let bestIdx = -1;
+    let bestD = 999;
+    st.notes.forEach((n, i) => {
+      const d = Math.abs(n.x - 96);
+      if (d < bestD) { bestD = d; bestIdx = i; }
+    });
+    if (bestIdx >= 0 && bestD <= 34) {
+      st.notes.splice(bestIdx, 1);
       st.hits++;
       st.bounce = 1;
-      st.speed = Math.min(1.5, st.speed + 0.1);
       sfxBonk();
-      for (let i = 0; i < 7; i++) {
+      spawnSparks(96, 214, '#34d399', 10);
+      for (let i = 0; i < 6; i++) {
         st.candies.push({
-          x: 215 + Math.random() * 20,
-          y: 108,
-          vx: 25 + Math.random() * 55,
-          vy: -55 - Math.random() * 45,
+          x: 270 + Math.random() * 26,
+          y: 138,
+          vx: 30 + Math.random() * 65,
+          vy: -60 - Math.random() * 50,
           color: ['#fde047', '#fb7185', '#38bdf8', '#34d399'][Math.floor(Math.random() * 4)],
         });
       }
-      const lyrics = [
+      const lines = [
         '«Caga tió!» — посыпались орешки!',
         '«Avellanes i torrons!» — вылетел туррон!',
-        '«No caguis arengades!» — ещё сладости!',
-        '«Que són massa salades!» — почти всё!',
-        'Выпала смешная луковица — подарки собраны!',
+        '«No caguis arengades!» — летят конфеты!',
+        '«Que són massa salades!» — ещё подарки!',
+        '«Caga torrons!» — полный мешок сладостей!',
+        '«Que són més bons!» — Tió в ударе!',
+        '«Caga tió!» — последний аккорд!',
+        'Выпала смешная луковица — праздник удался!',
       ];
-      st.msg = lyrics[Math.min(st.hits - 1, lyrics.length - 1)];
-      if (st.hits >= 5) {
+      st.note = lines[Math.min(st.hits - 1, lines.length - 1)];
+      if (st.hits >= st.needHits) {
         st.onionOut = true;
-        renderTaskControls();
-        setTimeout(() => {
-          if (!destroyed && activeId === 'catalonia' && phase === 'play') finishMiniGame('catalonia');
-        }, 700);
+        renderControls();
+        setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 800);
       } else {
-        renderTaskControls();
+        renderControls();
       }
     } else {
       sfxBad();
-      st.msg = 'Чуть мимо! Жми, когда бегунок в зелёной зоне посередине!';
-      renderTaskControls();
+      st.note = 'Чуть мимо — лови ноту прямо в золотом круге слева!';
+      renderControls();
     }
   }
 
-  function checkNorwayWin() {
-    const st = mg.norway;
-    if (!st || st.failed) return;
-    const allHidden = st.brooms.every((b) => b.hidden);
-    if (allHidden && st.porridgePlaced && !st.nisseHappy) {
+  function checkNorwayDone() {
+    if (!st || st.failed || st.nisseHappy) return;
+    if (st.brooms.every((b) => b.hidden) && st.porridgePlaced) {
       st.nisseHappy = true;
-      st.msg = 'Домовой Nisse доволен кашей и прогнал всех ведьм!';
-      renderTaskControls();
-      setTimeout(() => {
-        if (!destroyed && activeId === 'norway' && phase === 'play') finishMiniGame('norway');
-      }, 850);
+      st.note = 'Домовой Nisse попробовал кашу и прогнал всех ведьм!';
+      spawnSparks(220, 150, '#fde047', 16);
+      renderControls();
+      setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 950);
     }
   }
 
-  // ---- Canvas Pointer & Keyboard Events ----
-  function updatePointer(e) {
-    const rect = sceneCv.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * sceneCv.width;
-    pointer.y = ((e.clientY - rect.top) / rect.height) * sceneCv.height;
-    pointer.inside = true;
-    if (activeId === 'japan' && phase === 'play' && mg.japan?.stage === 'catch') {
-      mg.japan.bucketX = Math.max(32, Math.min(288, pointer.x));
+  // ---- Pointer & Keyboard Input ----
+  function updatePtr(e) {
+    const r = cv.getBoundingClientRect();
+    pointer.x = ((e.clientX - r.left) / r.width) * cv.width;
+    pointer.y = ((e.clientY - r.top) / r.height) * cv.height;
+    if (countryId === 'japan' && phase === 'play' && st?.stage === 'catch') {
+      st.bucketX = Math.max(36, Math.min(404, pointer.x));
     }
   }
-  sceneCv.addEventListener('pointermove', updatePointer);
-  sceneCv.addEventListener('pointerdown', (e) => {
-    updatePointer(e);
-    if (phase !== 'play' || !activeId) return;
+  cv.addEventListener('pointermove', updatePtr);
+  cv.addEventListener('pointerdown', (e) => {
+    updatePtr(e);
+    if (phase !== 'play' || !st) return;
     const { x, y } = pointer;
 
-    if (activeId === 'iceland') {
-      const st = mg.iceland;
-      // Check Yule Lad click (left side around x=10..74, y=92..165)
-      if (st.ladActive && x >= 6 && x <= 82 && y >= 82 && y <= 172) {
+    if (countryId === 'iceland') {
+      // Check Yule Lad click (left area x: 10..96, y: 120..235)
+      if (st.ladActive && x >= 6 && x <= 104 && y >= 115 && y <= 240) {
         st.ladActive = false;
-        st.ladTimer = 5.0;
-        st.ladStealProg = 0;
-        st.shooCount++;
-        st.flashMsg = 'Ха! Прогнала Свечного воришку!';
+        st.ladTimer = 4.2;
+        st.shooed++;
+        st.note = 'Ха! Прогнала Свечного воришку!';
         sfxGood();
-        renderTaskControls();
+        spawnSparks(48, 168, '#fb7185', 12);
+        renderControls();
         return;
       }
       if (st.step === 'books') {
-        // 5 books at x = 86 + i*44, width 38, y = 44..122
-        for (let i = 0; i < 5; i++) {
-          const bx = 84 + i * 44;
-          if (x >= bx && x <= bx + 38 && y >= 40 && y <= 126) {
-            const need = st.targets[st.targetIdx].bookIdx;
+        // 6 books at x = 112 + i*52, w = 44, y = 66..162
+        for (let i = 0; i < 6; i++) {
+          const bx = 112 + i * 52;
+          if (x >= bx && x <= bx + 44 && y >= 60 && y <= 168) {
+            const need = st.orders[st.orderIdx].idx;
             if (i === need) {
-              st.pickedBooks.add(i);
-              st.targetIdx++;
-              st.flashMsg = 'Точное попадание!';
+              st.picked.add(i);
+              st.orderIdx++;
+              st.note = 'Отличный выбор!';
               sfxGood();
-              if (st.targetIdx >= st.targets.length) {
+              spawnSparks(bx + 22, 100, '#fde047', 10);
+              if (st.orderIdx >= st.orders.length) {
                 st.step = 'cocoa';
-                st.flashMsg = 'Книги собраны! Теперь варим какао!';
+                st.note = 'Все 4 книги собраны! Теперь свари какао по порядку!';
               }
             } else {
-              st.flashMsg = 'Не та книга — посмотри подсказку в каталоге!';
+              st.note = 'Не та книга — посмотри заказ в каталоге выше!';
               sfxBad();
             }
-            renderTaskControls();
+            renderControls();
             break;
           }
         }
       }
-    } else if (activeId === 'germany') {
-      const st = mg.germany;
-      let hitAny = false;
-      for (const t of st.targets) {
-        if (!t.found && Math.hypot(x - t.x, y - t.y) <= t.r + 6) {
-          t.found = true;
-          hitAny = true;
-          st.msg = `Нашлась игрушка: ${t.name}!`;
+    } else if (countryId === 'germany') {
+      let hit = false;
+      for (const trg of st.targets) {
+        if (!trg.found && Math.hypot(x - trg.x, y - trg.y) <= trg.r + 7) {
+          trg.found = true;
+          hit = true;
+          st.note = `Найдено: ${trg.name}!`;
           sfxGood();
-          renderTaskControls();
+          spawnSparks(trg.x, trg.y, '#fde047', 14);
+          renderControls();
           if (st.targets.every((z) => z.found)) {
-            setTimeout(() => {
-              if (!destroyed && activeId === 'germany' && phase === 'play') finishMiniGame('germany');
-            }, 600);
+            setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 650);
           }
           break;
         }
       }
-      if (!hitAny) {
-        st.wrongFlash = 0.2;
-        sfxBad();
-      }
-    } else if (activeId === 'catalonia') {
-      if (mg.catalonia.stage === 'rhythm') handleCataloniaHit();
-    } else if (activeId === 'norway') {
-      const st = mg.norway;
+      if (!hit) { st.wrongFlash = 0.2; sfxBad(); }
+    } else if (countryId === 'catalonia') {
+      if (st.stage === 'rhythm') triggerCataloniaBeat();
+    } else if (countryId === 'norway') {
       if (st.failed || st.nisseHappy) return;
       for (const b of st.brooms) {
-        if (!b.hidden && Math.hypot(x - b.x, y - b.y) <= 28) {
+        if (!b.hidden && Math.hypot(x - b.x, y - b.y) <= 32) {
           b.hidden = true;
           sfxGood();
-          checkNorwayWin();
-          renderTaskControls();
+          spawnSparks(b.x, b.y, '#34d399', 10);
+          checkNorwayDone();
+          renderControls();
           break;
         }
       }
@@ -740,12 +539,11 @@ export function mountChristmasPostGame(container, onComplete) {
 
   function onKeyDown(e) {
     if (destroyed || phase !== 'play') return;
-    if (activeId === 'catalonia' && mg.catalonia?.stage === 'rhythm' && e.code === 'Space') {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!e.repeat) handleCataloniaHit();
+    if (countryId === 'catalonia' && st?.stage === 'rhythm' && e.code === 'Space') {
+      e.preventDefault(); e.stopPropagation();
+      if (!e.repeat) triggerCataloniaBeat();
     }
-    if (activeId === 'japan' && mg.japan?.stage === 'catch') {
+    if (countryId === 'japan' && st?.stage === 'catch') {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); keys.left = true; }
       if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); keys.right = true; }
     }
@@ -757,402 +555,308 @@ export function mountChristmasPostGame(container, onComplete) {
   window.addEventListener('keydown', onKeyDown, true);
   window.addEventListener('keyup', onKeyUp, true);
 
-  // ---- Draw Shared Top Holiday Shelf (520×114) ----
-  function drawShelf(t) {
-    sCtx.fillStyle = '#1b1d33';
-    sCtx.fillRect(0, 0, 520, 114);
-    sCtx.fillStyle = 'rgba(255,255,255,0.025)';
-    for (let x = 0; x < 520; x += 20) sCtx.fillRect(x, 0, 8, 86);
+  root.querySelector('#x25-start-btn').onclick = () => { sfxClick(); initGame(); };
+  root.querySelector('#x25-replay-btn').onclick = () => { sfxClick(); initGame(); };
+  root.querySelector('#x25-claim-btn').onclick = () => {
+    sfxStamp();
+    if (typeof onCountryDone === 'function') onCountryDone(countryId);
+  };
 
-    // Night snowy window
-    sCtx.fillStyle = '#0f172a';
-    sCtx.fillRect(190, 8, 140, 64);
-    sCtx.fillStyle = '#fef08a';
-    sCtx.fillRect(212, 18, 8, 8);
-    sCtx.fillStyle = '#0f172a';
-    sCtx.fillRect(215, 17, 6, 6);
-    sCtx.fillStyle = '#e2e8f0';
-    for (const fl of snow) sCtx.fillRect(190 + fl.x, 8 + fl.y, 2, 2);
-    sCtx.strokeStyle = '#64748b';
-    sCtx.lineWidth = 3;
-    sCtx.strokeRect(190, 8, 140, 64);
-    sCtx.fillStyle = '#64748b';
-    sCtx.fillRect(259, 8, 2, 64);
-    sCtx.fillRect(190, 39, 140, 2);
+  // ---- Rich 440×250 Canvas Rendering ----
+  function drawScene(t) {
+    ctx.clearRect(0, 0, 440, 250);
+    if (phase !== 'play' || !st) return;
 
-    // Garland
-    const gColors = ['#fde047', '#fb7185', '#34d399', '#38bdf8'];
-    for (let i = 0; i < 18; i++) {
-      const gx = 16 + i * 28;
-      const gy = 8 + Math.sin(gx * 0.05) * 3;
-      sCtx.fillStyle = Math.sin(t * 3 + i) > -0.3 ? gColors[i % 4] : '#334155';
-      sCtx.fillRect(gx - 2, gy, 4, 4);
-    }
+    if (countryId === 'iceland') {
+      // Cozy Reykjavik library + Northern Lights panoramic window!
+      ctx.fillStyle = '#0e1b2e'; ctx.fillRect(0, 0, 440, 250);
+      // Aurora waves
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.24)'; ctx.fillRect(0, 8 + Math.sin(t * 2) * 4, 440, 18);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)'; ctx.fillRect(0, 22 + Math.cos(t * 1.5) * 4, 440, 14);
+      // Timber bookshelf frame & desk
+      ctx.fillStyle = '#5c3317'; ctx.fillRect(102, 54, 326, 122);
+      ctx.fillStyle = '#2b180b'; ctx.fillRect(108, 60, 314, 108);
+      ctx.fillStyle = '#78350f'; ctx.fillRect(0, 174, 440, 76);
+      ctx.fillStyle = '#b45309'; ctx.fillRect(0, 174, 440, 5);
 
-    // Wooden shelf
-    sCtx.fillStyle = '#78350f'; sCtx.fillRect(12, 84, 496, 12);
-    sCtx.fillStyle = '#b45309'; sCtx.fillRect(12, 84, 496, 3);
-    sCtx.fillStyle = '#451a03'; sCtx.fillRect(12, 94, 496, 3);
+      // Glowing candle on left
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(42, 134, 18, 42);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(47, 118 + Math.sin(t * 12) * 2, 8, 14);
+      ctx.fillStyle = 'rgba(253,224,71,0.22)'; ctx.beginPath(); ctx.arc(51, 125, 32, 0, Math.PI * 2); ctx.fill();
 
-    const slots = [
-      { id: 'iceland', x: 56 },
-      { id: 'germany', x: 146 },
-      { id: 'catalonia', x: 256 },
-      { id: 'norway', x: 364 },
-      { id: 'japan', x: 452 },
-    ];
-    for (const sl of slots) {
-      if (!completed.has(sl.id)) {
-        sCtx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
-        sCtx.setLineDash([3, 3]);
-        sCtx.strokeRect(sl.x - 20, 52, 40, 30);
-        sCtx.setLineDash([]);
-        continue;
-      }
-      if (sl.id === 'iceland') {
-        sCtx.fillStyle = '#2563eb'; sCtx.fillRect(sl.x - 22, 74, 24, 10);
-        sCtx.fillStyle = '#fde047'; sCtx.fillRect(sl.x - 18, 78, 14, 2);
-        sCtx.fillStyle = '#dc2626'; sCtx.fillRect(sl.x - 20, 64, 22, 10);
-        sCtx.fillStyle = '#f8fafc'; sCtx.fillRect(sl.x + 6, 68, 14, 16);
-        sCtx.fillStyle = '#7c2d12'; sCtx.fillRect(sl.x + 8, 70, 10, 4);
-      } else if (sl.id === 'germany') {
-        sCtx.fillStyle = '#78350f'; sCtx.fillRect(sl.x - 3, 76, 6, 8);
-        sCtx.fillStyle = '#15803d';
-        sCtx.fillRect(sl.x - 16, 66, 32, 10);
-        sCtx.fillRect(sl.x - 12, 56, 24, 10);
-        sCtx.fillRect(sl.x - 7, 46, 14, 10);
-        sCtx.fillStyle = '#fde047'; sCtx.fillRect(sl.x - 3, 40, 6, 6);
-        sCtx.fillStyle = '#4ade80'; sCtx.fillRect(sl.x + 4, 61, 4, 8);
-      } else if (sl.id === 'catalonia') {
-        sCtx.fillStyle = '#92400e'; sCtx.fillRect(sl.x - 20, 66, 38, 16);
-        sCtx.fillStyle = '#fde68a'; sCtx.fillRect(sl.x - 22, 66, 10, 16);
-        sCtx.fillStyle = '#18181b'; sCtx.fillRect(sl.x - 20, 71, 2, 2); sCtx.fillRect(sl.x - 15, 71, 2, 2);
-        sCtx.fillStyle = '#dc2626'; sCtx.fillRect(sl.x - 21, 60, 12, 6);
-        sCtx.fillStyle = '#b91c1c'; sCtx.fillRect(sl.x - 6, 66, 22, 12);
-      } else if (sl.id === 'norway') {
-        sCtx.fillStyle = '#fbbf24'; sCtx.fillRect(sl.x - 3, 48, 6, 24); sCtx.fillRect(sl.x - 12, 57, 24, 6);
-        sCtx.fillStyle = '#f8fafc'; sCtx.fillRect(sl.x - 10, 74, 20, 10);
-        sCtx.fillStyle = '#fde047'; sCtx.fillRect(sl.x - 3, 74, 6, 3);
-      } else if (sl.id === 'japan') {
-        sCtx.fillStyle = '#f8fafc'; sCtx.fillRect(sl.x - 22, 64, 16, 20);
-        sCtx.fillStyle = '#dc2626'; sCtx.fillRect(sl.x - 22, 64, 4, 20); sCtx.fillRect(sl.x - 14, 64, 4, 20);
-        sCtx.fillStyle = '#fffbeb'; sCtx.fillRect(sl.x + 2, 68, 22, 16);
-        sCtx.fillStyle = '#fb7185'; sCtx.fillRect(sl.x + 2, 75, 22, 3);
-        sCtx.fillStyle = '#ef4444'; sCtx.fillRect(sl.x + 10, 61, 6, 7);
-      }
-    }
-
-    for (const fw of fireworks) {
-      sCtx.globalAlpha = Math.max(0, fw.life);
-      sCtx.fillStyle = fw.color;
-      sCtx.fillRect(fw.x, fw.y, 3, 3);
-    }
-    sCtx.globalAlpha = 1;
-  }
-
-  // ---- Draw Active Minigame Canvas (320×190) ----
-  function drawPlayScene(t) {
-    cCtx.clearRect(0, 0, 320, 190);
-    if (phase !== 'play' || !activeId) return;
-
-    if (activeId === 'iceland') {
-      const st = mg.iceland;
-      cCtx.fillStyle = '#0f1c2e';
-      cCtx.fillRect(0, 0, 320, 190);
-      // Northern lights
-      cCtx.fillStyle = 'rgba(52, 211, 153, 0.22)';
-      cCtx.fillRect(0, 8 + Math.sin(t * 2) * 3, 320, 14);
-      cCtx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-      cCtx.fillRect(0, 18 + Math.cos(t * 1.6) * 3, 320, 10);
-
-      // Wooden desk
-      cCtx.fillStyle = '#78350f'; cCtx.fillRect(0, 134, 320, 56);
-      cCtx.fillStyle = '#b45309'; cCtx.fillRect(0, 134, 320, 4);
-
-      // Candle on left (target of Candle-Stealer Yule Lad!)
-      cCtx.fillStyle = '#fef3c7'; cCtx.fillRect(32, 102, 14, 32);
-      cCtx.fillStyle = '#fbbf24'; cCtx.fillRect(36, 90 + Math.sin(t * 12) * 1.5, 6, 10);
-      cCtx.fillStyle = 'rgba(253,224,71,0.22)'; cCtx.beginPath(); cCtx.arc(39, 95, 22, 0, Math.PI * 2); cCtx.fill();
-
-      // 5 Books on shelf
+      // 6 Illustrated Icelandic books!
       const books = [
         { bg: '#2563eb', icon: '❄️', title: 'СЕВЕР' },
         { bg: '#7c3aed', icon: '🎨', title: 'ГРАВЮР' },
         { bg: '#d97706', icon: '🦁', title: 'ЛЕВ' },
+        { bg: '#0f766e', icon: '🐋', title: 'ФЬОРД' },
         { bg: '#b91c1c', icon: '🌋', title: 'ВУЛКАН' },
-        { bg: '#0f766e', icon: '🌊', title: 'ФЬОРД' },
+        { bg: '#334155', icon: '🌙', title: 'НОЧЬ' },
       ];
       books.forEach((b, i) => {
-        const bx = 84 + i * 44;
-        const picked = st.pickedBooks.has(i);
-        const by = picked ? 40 : 52;
-        cCtx.fillStyle = b.bg;
-        cCtx.fillRect(bx, by, 38, 76);
-        cCtx.fillStyle = '#fef3c7';
-        cCtx.fillRect(bx + 34, by + 3, 4, 70);
-        cCtx.font = '16px sans-serif';
-        cCtx.fillText(b.icon, bx + 8, by + 34);
-        cCtx.fillStyle = '#fef3c7';
-        cCtx.font = 'bold 8px monospace';
-        cCtx.fillText(b.title, bx + 3, by + 62);
+        const bx = 112 + i * 52;
+        const picked = st.picked.has(i);
+        const by = picked ? 62 : 76;
+        ctx.fillStyle = b.bg; ctx.fillRect(bx, by, 44, 88);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(bx + 39, by + 3, 5, 82);
+        ctx.font = '18px sans-serif'; ctx.fillText(b.icon, bx + 10, by + 40);
+        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 8px monospace'; ctx.fillText(b.title, bx + 4, by + 72);
         if (picked) {
-          cCtx.strokeStyle = '#fde047';
-          cCtx.lineWidth = 2;
-          cCtx.strokeRect(bx - 1, by - 1, 40, 78);
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(bx - 1, by - 1, 46, 90);
         }
       });
 
-      // Cocoa mug preview at bottom-right
-      if (st.step === 'cocoa') {
-        cCtx.fillStyle = '#f8fafc'; cCtx.fillRect(236, 142, 46, 38);
-        cCtx.fillStyle = st.cocoaStep >= 2 ? '#7c2d12' : st.cocoaStep >= 1 ? '#fef3c7' : '#334155';
-        cCtx.fillRect(240, 146, 38, 10);
-        if (st.cocoaStep >= 3) {
-          cCtx.fillStyle = '#ffffff';
-          cCtx.fillRect(244, 145, 7, 5); cCtx.fillRect(256, 146, 7, 5); cCtx.fillRect(267, 145, 7, 5);
-        }
+      // Cocoa mug on desk
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(326, 188, 56, 46);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 5; ctx.strokeRect(380, 198, 12, 24);
+      ctx.fillStyle = st.cocoaStep >= 2 ? '#7c2d12' : st.cocoaStep >= 1 ? '#fef3c7' : '#334155';
+      ctx.fillRect(331, 192, 46, 12);
+      if (st.cocoaStep >= 3) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(336, 190, 8, 6); ctx.fillRect(350, 191, 8, 6); ctx.fillRect(364, 190, 8, 6);
       }
 
-      // Mischievous Candle-Stealer Yule Lad popping up on left!
+      // Candle-Stealer Yule Lad sneaking on left!
       if (st.ladActive) {
-        const ly = 114 - Math.sin(t * 8) * 3;
-        cCtx.fillStyle = '#dc2626'; cCtx.fillRect(14, ly, 24, 12); // red knit cap
-        cCtx.fillStyle = '#fef3c7'; cCtx.fillRect(16, ly + 12, 20, 16); // face
-        cCtx.fillStyle = '#18181b'; cCtx.fillRect(20, ly + 16, 3, 3); cCtx.fillRect(29, ly + 16, 3, 3);
-        cCtx.fillStyle = '#e2e8f0'; cCtx.fillRect(16, ly + 24, 20, 10); // beard
-        cCtx.fillStyle = '#fde047';
-        cCtx.font = 'bold 9px monospace';
-        cCtx.fillText('КЛИКНИ!', 8, ly - 5);
+        const ly = 148 - Math.sin(t * 9) * 4;
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(16, ly, 30, 14);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(18, ly + 14, 26, 18);
+        ctx.fillStyle = '#18181b'; ctx.fillRect(23, ly + 19, 3, 3); ctx.fillRect(35, ly + 19, 3, 3);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(18, ly + 28, 26, 12);
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px monospace'; ctx.fillText('КЛИКНИ!', 8, ly - 6);
       }
-    } else if (activeId === 'germany') {
-      const st = mg.germany;
-      cCtx.fillStyle = st.wrongFlash > 0 ? '#2b1218' : '#0b1220';
-      cCtx.fillRect(0, 0, 320, 190);
-
-      // Draw full rich Nürnberg Christmas tree
-      cCtx.fillStyle = '#78350f'; cCtx.fillRect(148, 162, 24, 24);
-      cCtx.fillStyle = '#14532d'; cCtx.fillRect(70, 130, 180, 34);
-      cCtx.fillStyle = '#166534'; cCtx.fillRect(88, 96, 144, 36);
-      cCtx.fillStyle = '#15803d'; cCtx.fillRect(108, 64, 104, 34);
-      cCtx.fillRect(128, 34, 64, 32);
-      // Star
-      cCtx.fillStyle = '#fde047'; cCtx.fillRect(154, 14, 12, 18); cCtx.fillRect(148, 20, 24, 6);
+    } else if (countryId === 'germany') {
+      // Giant dark Nürnberg Christmas tree with warm lantern beam!
+      ctx.fillStyle = st.wrongFlash > 0 ? '#2b1218' : '#090f1d'; ctx.fillRect(0, 0, 440, 250);
+      // Warm market stalls silhouette in background
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(14, 154, 70, 96); ctx.fillRect(356, 154, 70, 96);
+      ctx.fillStyle = '#7f1d1d'; ctx.fillRect(10, 144, 78, 12); ctx.fillRect(352, 144, 78, 12);
+      // Giant layered spruce
+      ctx.fillStyle = '#78350f'; ctx.fillRect(204, 214, 32, 32);
+      ctx.fillStyle = '#14532d'; ctx.fillRect(96, 168, 248, 48);
+      ctx.fillStyle = '#166534'; ctx.fillRect(122, 122, 196, 48);
+      ctx.fillStyle = '#15803d'; ctx.fillRect(150, 78, 140, 46);
+      ctx.fillRect(178, 38, 84, 42);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(212, 14, 16, 22); ctx.fillRect(204, 22, 32, 8);
 
       // Decoy baubles
       const baubles = [
-        [140, 52, '#ef4444'], [178, 56, '#fbbf24'], [120, 84, '#38bdf8'],
-        [152, 86, '#f472b6'], [196, 84, '#ef4444'], [102, 118, '#fbbf24'],
-        [156, 118, '#ef4444'], [220, 122, '#38bdf8'], [96, 148, '#f472b6'],
-        [142, 148, '#fbbf24'], [184, 148, '#ef4444'], [226, 148, '#fbbf24'],
+        [192, 60, '#ef4444'], [246, 66, '#fbbf24'], [166, 100, '#38bdf8'], [216, 106, '#f472b6'],
+        [272, 102, '#ef4444'], [138, 148, '#fbbf24'], [218, 150, '#ef4444'], [304, 152, '#38bdf8'],
+        [124, 196, '#f472b6'], [208, 198, '#fbbf24'], [244, 196, '#ef4444'], [316, 194, '#fbbf24'],
       ];
       for (const [bx, by, col] of baubles) {
-        cCtx.fillStyle = col; cCtx.fillRect(bx - 5, by - 5, 10, 10);
-        cCtx.fillStyle = '#ffffff'; cCtx.fillRect(bx - 3, by - 3, 2, 2);
+        ctx.fillStyle = col; ctx.fillRect(bx - 6, by - 6, 12, 12);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 4, by - 4, 2, 2);
       }
 
-      // 3 Hidden targets: Lebkuchen Heart, Straw Star, Glass Pickle
+      // 5 Hidden Historic Ornaments
       for (const trg of st.targets) {
         if (trg.id === 'heart') {
-          cCtx.fillStyle = '#92400e';
-          cCtx.fillRect(trg.x - 8, trg.y - 6, 7, 7); cCtx.fillRect(trg.x + 1, trg.y - 6, 7, 7);
-          cCtx.fillRect(trg.x - 6, trg.y, 12, 6); cCtx.fillRect(trg.x - 3, trg.y + 5, 6, 4);
-          cCtx.fillStyle = '#fef3c7'; cCtx.fillRect(trg.x - 4, trg.y - 2, 8, 2);
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(trg.x - 10, trg.y - 7, 9, 9); ctx.fillRect(trg.x + 1, trg.y - 7, 9, 9);
+          ctx.fillRect(trg.x - 8, trg.y + 1, 16, 7); ctx.fillRect(trg.x - 4, trg.y + 7, 8, 5);
+          ctx.fillStyle = '#fef3c7'; ctx.fillRect(trg.x - 5, trg.y - 2, 10, 2);
         } else if (trg.id === 'star') {
-          cCtx.fillStyle = '#fde047';
-          cCtx.fillRect(trg.x - 2, trg.y - 9, 4, 18);
-          cCtx.fillRect(trg.x - 9, trg.y - 2, 18, 4);
-          cCtx.fillStyle = '#f59e0b';
-          cCtx.fillRect(trg.x - 5, trg.y - 5, 10, 10);
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(trg.x - 3, trg.y - 11, 6, 22); ctx.fillRect(trg.x - 11, trg.y - 3, 22, 6);
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(trg.x - 6, trg.y - 6, 12, 12);
+        } else if (trg.id === 'nutcracker') {
+          ctx.fillStyle = '#18181b'; ctx.fillRect(trg.x - 6, trg.y - 12, 12, 7); // tall hat
+          ctx.fillStyle = '#fde68a'; ctx.fillRect(trg.x - 5, trg.y - 5, 10, 7);  // face
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(trg.x - 6, trg.y + 2, 12, 10); // red coat
+          ctx.fillStyle = '#fde047'; ctx.fillRect(trg.x - 4, trg.y + 5, 8, 2);
+        } else if (trg.id === 'bell') {
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(trg.x - 5, trg.y - 8, 10, 8); ctx.fillRect(trg.x - 8, trg.y, 16, 7);
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(trg.x - 2, trg.y + 7, 4, 4);
         } else if (trg.id === 'pickle') {
-          cCtx.fillStyle = '#22c55e'; cCtx.fillRect(trg.x - 5, trg.y - 9, 10, 18);
-          cCtx.fillStyle = '#14532d'; cCtx.fillRect(trg.x - 3, trg.y - 4, 2, 2); cCtx.fillRect(trg.x + 1, trg.y + 2, 2, 2);
-          cCtx.fillStyle = '#fef08a'; cCtx.fillRect(trg.x - 2, trg.y - 12, 4, 3);
-        }
-        if (trg.found) {
-          cCtx.strokeStyle = '#fde047'; cCtx.lineWidth = 2;
-          cCtx.strokeRect(trg.x - 12, trg.y - 12, 24, 24);
+          ctx.fillStyle = '#22c55e'; ctx.fillRect(trg.x - 5, trg.y - 11, 10, 22);
+          ctx.fillStyle = '#14532d'; ctx.fillRect(trg.x - 3, trg.y - 5, 2, 2); ctx.fillRect(trg.x + 1, trg.y + 3, 2, 2);
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(trg.x - 2, trg.y - 14, 4, 3);
         }
       }
 
-      // Dark night mask with warm radial flashlight hole following pointer!
-      cCtx.save();
-      const grad = cCtx.createRadialGradient(pointer.x, pointer.y, 18, pointer.x, pointer.y, 68);
-      grad.addColorStop(0, 'rgba(254, 240, 138, 0.06)');
-      grad.addColorStop(0.55, 'rgba(9, 13, 24, 0.45)');
-      grad.addColorStop(1, 'rgba(7, 10, 18, 0.94)');
-      cCtx.fillStyle = grad;
-      cCtx.fillRect(0, 0, 320, 190);
-      cCtx.restore();
+      // Darkness mask with warm golden lantern beam following pointer!
+      ctx.save();
+      const grad = ctx.createRadialGradient(pointer.x, pointer.y, 24, pointer.x, pointer.y, 88);
+      grad.addColorStop(0, 'rgba(254, 240, 138, 0.08)');
+      grad.addColorStop(0.55, 'rgba(9, 13, 24, 0.5)');
+      grad.addColorStop(1, 'rgba(6, 9, 18, 0.95)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 440, 250);
+      ctx.restore();
 
-      // Re-draw golden rings for already-found items so they glow through darkness
       for (const trg of st.targets) {
         if (trg.found) {
-          cCtx.strokeStyle = '#fde047'; cCtx.lineWidth = 2;
-          cCtx.strokeRect(trg.x - 12, trg.y - 12, 24, 24);
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+          ctx.strokeRect(trg.x - 14, trg.y - 14, 28, 28);
         }
       }
-    } else if (activeId === 'catalonia') {
-      const st = mg.catalonia;
-      cCtx.fillStyle = '#1f1629'; cCtx.fillRect(0, 0, 320, 190);
-      cCtx.fillStyle = '#451a03'; cCtx.fillRect(0, 136, 320, 54);
+    } else if (countryId === 'catalonia') {
+      // Cozy Catalan hearth + smiling Caga Tió + scrolling rhythm staff!
+      ctx.fillStyle = '#1f1428'; ctx.fillRect(0, 0, 440, 250);
+      // Warm fireplace glow on left
+      ctx.fillStyle = '#3b180e'; ctx.fillRect(14, 42, 74, 128);
+      ctx.fillStyle = '#f97316'; ctx.fillRect(30, 114 + Math.sin(t * 10) * 3, 40, 42);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(38, 126 + Math.cos(t * 12) * 3, 24, 28);
+      // Floor
+      ctx.fillStyle = '#451a03'; ctx.fillRect(0, 168, 440, 82);
 
-      const by = -Math.sin(st.bounce * Math.PI) * 12;
-      // Legs & Log
-      cCtx.fillStyle = '#78350f'; cCtx.fillRect(92, 122 + by, 9, 18); cCtx.fillRect(126, 122 + by, 9, 18);
-      cCtx.fillStyle = '#92400e'; cCtx.fillRect(80, 74 + by, 150, 52);
-      // Blanket if fed
+      const by = -Math.sin(st.bounce * Math.PI) * 14;
+      // Smiling Caga Tió log
+      ctx.fillStyle = '#78350f'; ctx.fillRect(138, 152 + by, 10, 20); ctx.fillRect(184, 152 + by, 10, 20);
+      ctx.fillStyle = '#92400e'; ctx.fillRect(122, 92 + by, 188, 62);
       if (st.fed.has('blanket') || st.stage === 'rhythm') {
-        cCtx.fillStyle = '#dc2626'; cCtx.fillRect(138, 72 + by, 94, 52);
-        cCtx.fillStyle = '#fde047'; cCtx.fillRect(138, 86 + by, 94, 4); cCtx.fillRect(138, 106 + by, 94, 4);
-        cCtx.fillStyle = '#15803d'; cCtx.fillRect(164, 72 + by, 7, 52); cCtx.fillRect(198, 72 + by, 7, 52);
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(192, 90 + by, 120, 62);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(192, 108 + by, 120, 5); ctx.fillRect(192, 130 + by, 120, 5);
+        ctx.fillStyle = '#15803d'; ctx.fillRect(224, 90 + by, 8, 62); ctx.fillRect(268, 90 + by, 8, 62);
       }
-      // Face
-      cCtx.fillStyle = '#fde68a'; cCtx.fillRect(72, 74 + by, 40, 52);
-      cCtx.fillStyle = '#18181b'; cCtx.fillRect(80, 88 + by, 5, 5); cCtx.fillRect(96, 88 + by, 5, 5);
-      cCtx.fillStyle = '#fb7185'; cCtx.fillRect(75, 96 + by, 5, 4); cCtx.fillRect(102, 96 + by, 5, 4);
-      if (st.garlicFace > 0) {
-        cCtx.fillStyle = '#18181b'; cCtx.fillRect(85, 106 + by, 12, 4);
-      } else {
-        cCtx.fillStyle = '#dc2626'; cCtx.fillRect(84, 104 + by, 14, 5);
-      }
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(112, 92 + by, 48, 62);
+      ctx.fillStyle = '#18181b'; ctx.fillRect(122, 108 + by, 6, 6); ctx.fillRect(142, 108 + by, 6, 6);
+      ctx.fillStyle = '#fb7185'; ctx.fillRect(116, 118 + by, 6, 5); ctx.fillRect(148, 118 + by, 6, 5);
+      ctx.fillStyle = st.garlicFace > 0 ? '#18181b' : '#dc2626';
+      ctx.fillRect(126, 128 + by, 18, 6);
       // Red Barretina cap
-      cCtx.fillStyle = '#dc2626'; cCtx.fillRect(72, 56 + by, 40, 18); cCtx.fillRect(62, 62 + by, 14, 10);
-      cCtx.fillStyle = '#18181b'; cCtx.fillRect(72, 70 + by, 40, 4);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(112, 70 + by, 48, 22); ctx.fillRect(98, 76 + by, 18, 14);
+      ctx.fillStyle = '#18181b'; ctx.fillRect(112, 88 + by, 48, 4);
 
-      if (st.fed.has('orange')) {
-        cCtx.fillStyle = '#f97316'; cCtx.fillRect(30, 120, 18, 16);
-        cCtx.fillStyle = '#22c55e'; cCtx.fillRect(37, 116, 4, 4);
-      }
       if (st.onionOut) {
-        cCtx.fillStyle = '#fef3c7'; cCtx.fillRect(246, 118, 18, 16);
-        cCtx.fillStyle = '#22c55e'; cCtx.fillRect(253, 108, 4, 10);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(334, 148, 24, 20);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(343, 134, 6, 14);
       }
       for (const cd of st.candies) {
-        cCtx.fillStyle = cd.color; cCtx.fillRect(cd.x, cd.y, 7, 7);
+        ctx.fillStyle = cd.color; ctx.fillRect(cd.x, cd.y, 8, 8);
       }
 
-      // Rhythm bar at bottom during rhythm stage!
+      // Scrolling Guitar-Hero / Taiko Rhythm Track at bottom!
       if (st.stage === 'rhythm') {
-        const rx = 30, ry = 156, rw = 260, rh = 18;
-        cCtx.fillStyle = '#0f172a'; cCtx.fillRect(rx, ry, rw, rh);
-        // Green sweet spot in center (0.34..0.66)
-        cCtx.fillStyle = 'rgba(34, 197, 94, 0.45)';
-        cCtx.fillRect(rx + rw * 0.34, ry + 1, rw * 0.32, rh - 2);
-        cCtx.strokeStyle = '#fbbf24'; cCtx.lineWidth = 2;
-        cCtx.strokeRect(rx, ry, rw, rh);
-        // Moving cursor
-        const cx = rx + st.cursor * rw;
-        cCtx.fillStyle = '#fde047';
-        cCtx.fillRect(cx - 4, ry - 3, 8, rh + 6);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fillRect(24, 194, 392, 40);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(24, 194, 392, 40);
+        // Target circle at x=96
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.32)';
+        ctx.beginPath(); ctx.arc(96, 214, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(96, 214, 16, 0, Math.PI * 2); ctx.stroke();
+        // Incoming musical notes
+        for (const n of st.notes) {
+          ctx.fillStyle = n.color;
+          ctx.beginPath(); ctx.arc(n.x, 214, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px monospace'; ctx.fillText('♪', n.x - 4, 218);
+        }
       }
-    } else if (activeId === 'norway') {
-      const st = mg.norway;
-      cCtx.fillStyle = '#162038'; cCtx.fillRect(0, 0, 320, 190);
-      // Starry window with witches!
-      cCtx.fillStyle = '#090d16'; cCtx.fillRect(102, 12, 116, 56);
-      cCtx.fillStyle = '#fef08a'; cCtx.fillRect(190, 20, 14, 14);
-      if (!st.nisseHappy) {
-        const wx = 108 + ((t * 42) % 92);
-        cCtx.fillStyle = '#c084fc';
-        cCtx.fillRect(wx, 40 + Math.sin(t * 6) * 4, 16, 4);
-        cCtx.fillRect(wx + 5, 32 + Math.sin(t * 6) * 4, 6, 8);
+    } else if (countryId === 'norway') {
+      // Moonlit Norwegian fjord cabin with 2 windows & flying witches!
+      ctx.fillStyle = '#17213a'; ctx.fillRect(0, 0, 440, 250);
+      // Timber wall planks
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      for (let y = 0; y < 200; y += 22) ctx.fillRect(0, y, 440, 2);
+      // Two starry fjord windows
+      for (const wx0 of [58, 256]) {
+        ctx.fillStyle = '#090e1c'; ctx.fillRect(wx0, 18, 126, 68);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(wx0 + 96, 28, 14, 14);
+        if (!st.nisseHappy) {
+          const wx = wx0 + 8 + ((t * 54 + wx0) % 98);
+          ctx.fillStyle = '#c084fc';
+          ctx.fillRect(wx, 50 + Math.sin(t * 6) * 5, 18, 4);
+          ctx.fillRect(wx + 6, 40 + Math.sin(t * 6) * 5, 6, 10);
+        }
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.strokeRect(wx0, 18, 126, 68);
       }
-      cCtx.strokeStyle = '#64748b'; cCtx.lineWidth = 3; cCtx.strokeRect(102, 12, 116, 56);
+      ctx.fillStyle = '#475569'; ctx.fillRect(0, 206, 440, 44);
 
-      // Floor
-      cCtx.fillStyle = '#475569'; cCtx.fillRect(0, 156, 320, 34);
-
-      // 4 Brooms
+      // 5 Brooms
       st.brooms.forEach((b, i) => {
         if (b.hidden) {
-          cCtx.fillStyle = '#34d399';
-          cCtx.font = 'bold 10px monospace';
-          cCtx.fillText('✓', b.x - 4, b.baseY + 8);
+          ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px monospace'; ctx.fillText('✓', b.x - 5, b.baseY + 8);
         } else {
-          const isTugged = i === st.tugIdx && !st.nisseHappy;
-          const bx = b.x + (isTugged ? Math.sin(t * 28) * 3 : 0);
-          const by = b.y;
-          if (isTugged) {
-            cCtx.fillStyle = 'rgba(192, 132, 252, 0.25)';
-            cCtx.fillRect(bx - 16, by - 34, 32, 68);
+          const isTug = i === st.tugIdx && !st.nisseHappy;
+          const bx = b.x + (isTug ? Math.sin(t * 28) * 4 : 0);
+          if (isTug) {
+            ctx.fillStyle = 'rgba(192, 132, 252, 0.25)';
+            ctx.fillRect(bx - 18, b.y - 38, 36, 76);
           }
-          cCtx.fillStyle = '#b45309'; cCtx.fillRect(bx - 2, by - 32, 5, 44);
-          cCtx.fillStyle = '#fbbf24'; cCtx.fillRect(bx - 12, by + 10, 25, 18);
-          cCtx.fillStyle = '#d97706'; cCtx.fillRect(bx - 10, by + 10, 21, 4);
+          ctx.fillStyle = '#b45309'; ctx.fillRect(bx - 3, b.y - 36, 6, 48);
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(bx - 14, b.y + 10, 28, 20);
+          ctx.fillStyle = '#d97706'; ctx.fillRect(bx - 12, b.y + 10, 24, 4);
         }
       });
 
-      // Risgrøt porridge bowl & Nisse elf!
       if (st.porridgePlaced) {
-        cCtx.fillStyle = '#f8fafc'; cCtx.fillRect(142, 152, 36, 16);
-        cCtx.fillStyle = '#fef3c7'; cCtx.fillRect(146, 148, 28, 6);
-        cCtx.fillStyle = '#fbbf24'; cCtx.fillRect(156, 146, 8, 4); // butter pat!
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(198, 204, 44, 18);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(202, 198, 36, 8);
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(216, 196, 8, 4);
       }
       if (st.nisseHappy) {
-        // Cute bearded Nisse in bright red cap!
-        cCtx.fillStyle = '#dc2626'; cCtx.fillRect(150, 108, 20, 16);
-        cCtx.fillStyle = '#fef3c7'; cCtx.fillRect(152, 124, 16, 12);
-        cCtx.fillStyle = '#f8fafc'; cCtx.fillRect(148, 132, 24, 14);
-        cCtx.fillStyle = '#18181b'; cCtx.fillRect(155, 127, 2, 2); cCtx.fillRect(163, 127, 2, 2);
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(208, 148, 24, 20);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(210, 168, 20, 14);
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(205, 178, 30, 16);
+        ctx.fillStyle = '#18181b'; ctx.fillRect(214, 172, 3, 3); ctx.fillRect(223, 172, 3, 3);
       }
-    } else if (activeId === 'japan') {
-      const st = mg.japan;
-      cCtx.fillStyle = '#1e162c'; cCtx.fillRect(0, 0, 320, 190);
-      cCtx.fillStyle = 'rgba(251,113,133,0.16)'; cCtx.fillRect(12, 10, 148, 16);
-      cCtx.fillStyle = '#fda4af'; cCtx.font = 'bold 9px monospace';
-      cCtx.fillText('TOKYO · 25 DEC · 1974', 18, 21);
+    } else if (countryId === 'japan') {
+      // Vibrant snowy Tokyo Christmas neon street!
+      ctx.fillStyle = '#191329'; ctx.fillRect(0, 0, 440, 250);
+      // Neon signs in background
+      ctx.fillStyle = 'rgba(251,113,133,0.18)'; ctx.fillRect(18, 14, 168, 20);
+      ctx.fillStyle = '#fda4af'; ctx.font = 'bold 10px monospace'; ctx.fillText('TOKYO XMAS · KFC 1974', 26, 28);
+      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(282, 14, 140, 20);
+      ctx.fillStyle = '#bae6fd'; ctx.fillText('KURISUMASU KEKI', 292, 28);
 
       if (st.stage === 'catch') {
-        cCtx.fillStyle = '#334155'; cCtx.fillRect(0, 166, 320, 24);
-        // Falling chicken & broccoli
+        ctx.fillStyle = '#334155'; ctx.fillRect(0, 222, 440, 28);
         for (const it of st.items) {
           if (it.good) {
-            cCtx.fillStyle = '#d97706'; cCtx.fillRect(it.x - 10, it.y - 8, 20, 14);
-            cCtx.fillStyle = '#fbbf24'; cCtx.fillRect(it.x - 6, it.y - 5, 12, 8);
-            cCtx.fillStyle = '#fef3c7'; cCtx.fillRect(it.x + 8, it.y - 3, 6, 4); // drumstick bone
+            ctx.fillStyle = '#d97706'; ctx.fillRect(it.x - 12, it.y - 9, 24, 16);
+            ctx.fillStyle = '#fbbf24'; ctx.fillRect(it.x - 7, it.y - 6, 14, 10);
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(it.x + 10, it.y - 4, 7, 5);
           } else {
-            // Broccoli decoy!
-            cCtx.fillStyle = '#15803d'; cCtx.fillRect(it.x - 9, it.y - 9, 18, 12);
-            cCtx.fillStyle = '#4ade80'; cCtx.fillRect(it.x - 3, it.y + 3, 6, 7);
+            ctx.fillStyle = '#15803d'; ctx.fillRect(it.x - 10, it.y - 10, 20, 13);
+            ctx.fillStyle = '#4ade80'; ctx.fillRect(it.x - 4, it.y + 3, 8, 8);
           }
         }
-        // Movable KFC Bucket
-        const bx = st.bucketX - 24;
-        cCtx.fillStyle = '#f8fafc'; cCtx.fillRect(bx, 130, 48, 42);
-        cCtx.fillStyle = '#dc2626';
-        cCtx.fillRect(bx, 130, 10, 42); cCtx.fillRect(bx + 20, 130, 10, 42); cCtx.fillRect(bx + 40, 130, 8, 42);
-        cCtx.fillStyle = '#fde047'; cCtx.font = 'bold 9px monospace';
-        cCtx.fillText(`${st.caught}/${st.needCatch}`, bx + 14, 155);
+        const bx = st.bucketX - 28;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx, 180, 56, 46);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(bx, 180, 12, 46); ctx.fillRect(bx + 22, 180, 12, 46); ctx.fillRect(bx + 44, 180, 12, 46);
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px monospace';
+        ctx.fillText(`${st.caught}/${st.needCatch}`, bx + 16, 208);
       } else {
-        // 4-layer Kurisumasu Kēki assembly!
-        cCtx.fillStyle = '#475569'; cCtx.fillRect(0, 152, 320, 38);
-        cCtx.fillStyle = '#e2e8f0'; cCtx.fillRect(88, 146, 144, 8); // cake plate
-        if (st.cakeLayer >= 1) {
-          cCtx.fillStyle = '#fcd34d'; cCtx.fillRect(108, 108, 104, 38); // sponge
-        }
+        // 5-layer Kurisumasu Kēki!
+        ctx.fillStyle = '#475569'; ctx.fillRect(0, 204, 440, 46);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(126, 196, 188, 10);
+        if (st.cakeLayer >= 1) { ctx.fillStyle = '#fcd34d'; ctx.fillRect(148, 148, 144, 48); }
         if (st.cakeLayer >= 2) {
-          cCtx.fillStyle = '#fffbeb'; cCtx.fillRect(104, 100, 112, 46); // whipped cream
-          cCtx.fillStyle = '#fb7185'; cCtx.fillRect(104, 122, 112, 7); // strawberry filling
-          for (let i = 0; i < 6; i++) cCtx.fillRect(108 + i * 18, 92, 12, 10);
+          ctx.fillStyle = '#fffbeb'; ctx.fillRect(144, 138, 152, 58);
+          ctx.fillStyle = '#fb7185'; ctx.fillRect(144, 166, 152, 8);
         }
         if (st.cakeLayer >= 3) {
-          // Fresh red strawberries on top!
-          for (const sx of [120, 154, 188]) {
-            cCtx.fillStyle = '#ef4444'; cCtx.fillRect(sx, 74, 14, 18);
-            cCtx.fillStyle = '#22c55e'; cCtx.fillRect(sx + 2, 70, 10, 5);
+          for (const sx of [162, 208, 254]) {
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(sx, 114, 18, 24);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(sx + 3, 108, 12, 6);
           }
         }
         if (st.cakeLayer >= 4) {
-          // Chocolate Merry Christmas plaque!
-          cCtx.fillStyle = '#78350f'; cCtx.fillRect(118, 46, 84, 20);
-          cCtx.fillStyle = '#fde047'; cCtx.font = 'bold 8px monospace';
-          cCtx.fillText('MERRY XMAS!', 126, 59);
+          ctx.fillStyle = '#ffffff';
+          for (let i = 0; i < 8; i++) ctx.fillRect(146 + i * 19, 130, 12, 12);
+        }
+        if (st.cakeLayer >= 5) {
+          ctx.fillStyle = '#78350f'; ctx.fillRect(166, 76, 108, 24);
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px monospace'; ctx.fillText('MERRY XMAS!', 178, 92);
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(216, 54 + Math.sin(t * 10) * 2, 8, 14);
         }
       }
     }
+
+    // Shared sparkle particles
+    for (const pt of particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / 0.65);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x, pt.y, 4, 4);
+    }
+    ctx.globalAlpha = 1;
   }
 
-  // ---- Main Animation & Game Update Loop ----
+  // ---- Main Update Loop ----
   let last = performance.now();
   function loop(now) {
     if (destroyed) return;
@@ -1160,115 +864,108 @@ export function mountChristmasPostGame(container, onComplete) {
     last = now;
     const t = now / 1000;
 
-    for (const fl of snow) {
-      fl.y += fl.vy * dt;
-      if (fl.y > 64) { fl.y = 0; fl.x = Math.random() * 140; }
-    }
-    for (let i = fireworks.length - 1; i >= 0; i--) {
-      const fw = fireworks[i];
-      fw.x += fw.vx * dt; fw.y += fw.vy * dt; fw.vy += 45 * dt; fw.life -= dt;
-      if (fw.life <= 0) fireworks.splice(i, 1);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 150 * dt; pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
     }
 
-    if (phase === 'play' && activeId) {
-      if (activeId === 'iceland' && mg.iceland) {
-        const st = mg.iceland;
+    if (phase === 'play' && st) {
+      if (countryId === 'iceland') {
         if (!st.ladActive) {
           st.ladTimer -= dt;
           if (st.ladTimer <= 0) {
             st.ladActive = true;
-            st.ladStealProg = 0;
-            playNote(360, 0.08, 'square', 0.04, 480);
+            playNote(360, 0.08, 'square', 0.04, 490);
           }
         }
-      } else if (activeId === 'germany' && mg.germany) {
-        if (mg.germany.wrongFlash > 0) mg.germany.wrongFlash = Math.max(0, mg.germany.wrongFlash - dt);
-      } else if (activeId === 'catalonia' && mg.catalonia) {
-        const st = mg.catalonia;
+      } else if (countryId === 'germany') {
+        if (st.wrongFlash > 0) st.wrongFlash = Math.max(0, st.wrongFlash - dt);
+      } else if (countryId === 'catalonia') {
         if (st.garlicFace > 0) st.garlicFace = Math.max(0, st.garlicFace - dt);
         if (st.bounce > 0) st.bounce = Math.max(0, st.bounce - dt * 3.5);
         for (const cd of st.candies) {
           cd.x += cd.vx * dt; cd.y += cd.vy * dt; cd.vy += 180 * dt;
-          if (cd.y > 132) { cd.y = 132; cd.vy *= -0.25; cd.vx *= 0.7; }
+          if (cd.y > 164) { cd.y = 164; cd.vy *= -0.25; cd.vx *= 0.7; }
         }
         if (st.stage === 'rhythm' && !st.onionOut) {
-          st.cursor += st.dir * st.speed * dt;
-          if (st.cursor >= 0.96) { st.cursor = 0.96; st.dir = -1; }
-          if (st.cursor <= 0.04) { st.cursor = 0.04; st.dir = 1; }
+          st.spawnTimer -= dt;
+          if (st.spawnTimer <= 0) {
+            st.spawnTimer = 1.05;
+            st.notes.push({ x: 416, color: ['#fde047', '#fb7185', '#38bdf8', '#34d399'][Math.floor(Math.random() * 4)] });
+          }
+          for (let i = st.notes.length - 1; i >= 0; i--) {
+            st.notes[i].x -= 135 * dt;
+            if (st.notes[i].x < 40) st.notes.splice(i, 1);
+          }
         }
-      } else if (activeId === 'norway' && mg.norway) {
-        const st = mg.norway;
+      } else if (countryId === 'norway') {
         if (!st.failed && !st.nisseHappy) {
           st.timeLeft -= dt;
-          const timeEl = root.querySelector('#x25-nor-time');
-          if (timeEl) timeEl.textContent = String(Math.max(0, Math.ceil(st.timeLeft)));
-          st.tugSwitch -= dt;
-          if (st.tugSwitch <= 0) {
-            st.tugSwitch = 1.8;
+          const te = root.querySelector('#x25-nor-t');
+          if (te) te.textContent = String(Math.max(0, Math.ceil(st.timeLeft)));
+          st.tugTimer -= dt;
+          if (st.tugTimer <= 0) {
+            st.tugTimer = 1.6;
             const alive = st.brooms.map((b, i) => (!b.hidden ? i : -1)).filter((i) => i >= 0);
             if (alive.length) st.tugIdx = alive[Math.floor(Math.random() * alive.length)];
           }
-          // Gently float the tugged broom slightly up & back
           st.brooms.forEach((b, i) => {
             if (!b.hidden) {
-              const targetY = i === st.tugIdx ? b.baseY - 14 : b.baseY;
+              const targetY = i === st.tugIdx ? b.baseY - 18 : b.baseY;
               b.y += (targetY - b.y) * Math.min(1, dt * 5);
             }
           });
           if (st.timeLeft <= 0) {
             st.failed = true;
             sfxBad();
-            renderTaskControls();
+            renderControls();
           }
         }
-      } else if (activeId === 'japan' && mg.japan) {
-        const st = mg.japan;
-        if (st.stage === 'catch') {
-          if (keys.left) st.bucketX = Math.max(32, st.bucketX - 210 * dt);
-          if (keys.right) st.bucketX = Math.min(288, st.bucketX + 210 * dt);
-          st.spawnTimer -= dt;
-          if (st.spawnTimer <= 0) {
-            st.spawnTimer = 0.65;
-            st.items.push({
-              x: 28 + Math.random() * 264,
-              y: -10,
-              vy: 85 + Math.random() * 45,
-              good: Math.random() > 0.28,
-            });
-          }
-          for (let i = st.items.length - 1; i >= 0; i--) {
-            const it = st.items[i];
-            it.y += it.vy * dt;
-            if (it.y >= 126 && it.y <= 156 && Math.abs(it.x - st.bucketX) <= 30) {
-              st.items.splice(i, 1);
-              if (it.good) {
-                st.caught++;
-                sfxGood();
-                if (st.caught >= st.needCatch) {
-                  st.stage = 'cake';
-                  st.items = [];
-                }
-                renderTaskControls();
-              } else {
-                sfxBad();
-                st.msg = 'Ой, брокколи! Лови только золотистую курочку!';
-                renderTaskControls();
+      } else if (countryId === 'japan' && st.stage === 'catch') {
+        if (keys.left) st.bucketX = Math.max(36, st.bucketX - 240 * dt);
+        if (keys.right) st.bucketX = Math.min(404, st.bucketX + 240 * dt);
+        st.spawnTimer -= dt;
+        if (st.spawnTimer <= 0) {
+          st.spawnTimer = 0.56;
+          st.items.push({
+            x: 34 + Math.random() * 372,
+            y: -12,
+            vy: 96 + Math.random() * 54,
+            good: Math.random() > 0.28,
+          });
+        }
+        for (let i = st.items.length - 1; i >= 0; i--) {
+          const it = st.items[i];
+          it.y += it.vy * dt;
+          if (it.y >= 174 && it.y <= 206 && Math.abs(it.x - st.bucketX) <= 34) {
+            st.items.splice(i, 1);
+            if (it.good) {
+              st.caught++;
+              sfxGood();
+              spawnSparks(st.bucketX, 178, '#fde047', 8);
+              if (st.caught >= st.needCatch) {
+                st.stage = 'cake';
+                st.items = [];
               }
-            } else if (it.y > 196) {
-              st.items.splice(i, 1);
+              renderControls();
+            } else {
+              sfxBad();
+              st.note = 'Ой, брокколи! Лови только золотистую курочку!';
+              renderControls();
             }
+          } else if (it.y > 256) {
+            st.items.splice(i, 1);
           }
         }
       }
     }
 
-    drawShelf(t);
-    drawPlayScene(t);
+    drawScene(t);
     rafId = requestAnimationFrame(loop);
   }
 
-  updateParcelButtons();
-  showPhase('empty');
+  setPhase('letter');
   rafId = requestAnimationFrame(loop);
 
   return function cleanup() {
@@ -1279,29 +976,29 @@ export function mountChristmasPostGame(container, onComplete) {
   };
 }
 
-// Glowing 8-bit Christmas Postbox & Stack of World Parcels on the winter map (Station 25)
+// Glowing 8-bit European Christmas Market Gate & Postbox on the main winter map (Station 25)
 export function christmasPostMark(ctx, t, lit) {
   const x = 368;
   const y = 2314;
   ctx.save();
   ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-  ctx.fillRect(x - 4, y + 32, 36, 4);
+  ctx.fillRect(x - 6, y + 32, 42, 4);
 
-  ctx.fillStyle = '#b91c1c'; ctx.fillRect(x + 2, y + 6, 16, 26);
-  ctx.fillStyle = '#dc2626'; ctx.fillRect(x + 4, y + 2, 12, 6);
-  ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 3, y + 1, 14, 3);
-  ctx.fillStyle = '#18181b'; ctx.fillRect(x + 5, y + 11, 10, 2);
-  ctx.fillStyle = lit ? '#fde047' : '#94a3b8'; ctx.fillRect(x + 7, y + 17, 6, 6);
-
-  ctx.fillStyle = '#b45309'; ctx.fillRect(x + 19, y + 20, 12, 12);
-  ctx.fillStyle = '#ef4444'; ctx.fillRect(x + 24, y + 20, 2, 12); ctx.fillRect(x + 19, y + 25, 12, 2);
-  ctx.fillStyle = '#d97706'; ctx.fillRect(x + 20, y + 12, 10, 8);
-  ctx.fillStyle = '#38bdf8'; ctx.fillRect(x + 24, y + 12, 2, 8);
-
-  if (lit && Math.sin(t * 4) > -0.2) {
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(x + 14, y - 4, 2, 2);
-    ctx.fillRect(x + 26, y + 6, 2, 2);
+  // Festive European Market Arch + Red Postbox!
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x, y + 6, 4, 26);
+  ctx.fillRect(x + 26, y + 6, 4, 26);
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(x - 2, y + 2, 34, 6);
+  // Twinkling fairy bulbs on arch
+  const cols = ['#fde047', '#ef4444', '#38bdf8', '#fde047'];
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = lit && Math.sin(t * 5 + i) > -0.3 ? cols[i] : '#64748b';
+    ctx.fillRect(x + 2 + i * 8, y + 4, 3, 3);
   }
+  // Mini red postbox & parcels inside arch
+  ctx.fillStyle = '#dc2626'; ctx.fillRect(x + 8, y + 14, 10, 18);
+  ctx.fillStyle = '#fde047'; ctx.fillRect(x + 11, y + 20, 4, 4);
+  ctx.fillStyle = '#d97706'; ctx.fillRect(x + 19, y + 23, 7, 9);
   ctx.restore();
 }

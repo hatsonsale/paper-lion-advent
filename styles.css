@@ -4434,3 +4434,69 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     flex: none;
   }
 }
+
+/* Day 25 Full-size Standalone Country Minigame Layout */
+.xmas25-single-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  user-select: none;
+}
+.xmas25-bigplay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.xmas25-bigplay.hidden { display: none; }
+.xmas25-bigplay-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+}
+.xmas25-big-status {
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #f1f5f9;
+}
+#x25-cv {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  aspect-ratio: 440 / 250;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 10px;
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.xmas25-big-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+}
+.x25-chip {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+}
+.x25-chip.found {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #6ee7b7;
+  font-weight: 600;
+}

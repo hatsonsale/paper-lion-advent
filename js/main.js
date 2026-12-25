@@ -1,7 +1,15 @@
 import {neptuneDay} from './flood.js?v=76';
 import {floodMark} from './floodArt.js?v=76';
 import {mountTetrisGame, tetrisMark} from './tetrisGame.js?v=81';
-import {mountChristmasPostGame, christmasPostMark} from './christmasPostGame.js?v=83';
+import {mountCountryMiniGame, christmasPostMark, COUNTRIES} from './christmasPostGame.js?v=84';
+import {
+  createChristmasMarketScene,
+  enterChristmasMarket,
+  updateChristmasMarket,
+  renderChristmasMarket,
+  handleChristmasMarketClick,
+  saveMarketStamps,
+} from './christmasMarketRealm.js?v=84';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -46,7 +54,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=82';
+} from './days.js?v=84';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -449,6 +457,7 @@ const bookshopScene = createBookshopScene();
 const elvenScene = createElvenScene();
 const palaceScene = createPalaceScene();
 const ges2Scene = createGes2Scene();
+const xmasMarketScene = createChristmasMarketScene();
 
 // Typewriter state
 let typewriterFull = '';
@@ -568,7 +577,7 @@ function openLightbox(src, title, fact) {
 
 // Album Modal
 function indoors() {
-  return cinemaScene.active || bookshopScene.active || elvenScene.active || palaceScene.active || ges2Scene.active;
+  return cinemaScene.active || bookshopScene.active || elvenScene.active || palaceScene.active || ges2Scene.active || xmasMarketScene.active;
 }
 
 function renderAlbum() {
@@ -785,7 +794,7 @@ function renderAlbum() {
     if(d.day===25&&unlocked&&!indoors()&&!fenceHop){
       const enter=document.createElement('button');
       enter.id='open-xmas25';enter.className='btn-primary';
-      enter.textContent=done?'Открыть посылки снова':'Открыть почту Рождества';
+      enter.textContent=done?'Вернуться на ярмарку':'Войти на Рождественскую ярмарку';
       enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
       card.querySelector('.album-card-top').after(enter);
     }
@@ -1046,6 +1055,20 @@ function startDayDialogue(dayObj, listenOnly=false) {
       'Никита',
       'Добро пожаловать в Дом культуры «ГЭС-2» на выставку «Вещи, идолы, бананы»! Смешно, что ты была здесь в субботу, а я — вчера, но разминулись мы всего на пару дней (вон даже мой вчерашний силуэт бродит по залу!). Осмотри Венеру, Упоротого лиса, Большую глину и Петра I — а справа на стене тебя ждёт легендарный Банан Каттелана!',
       'ГЭС-2 · ВЕЩИ, ИДОЛЫ, БАНАНЫ 🍌'
+    );
+    return;
+  }
+
+  // Station 25 (25 декабря) enters the walkable European Christmas Market & Post Square!
+  if (dayObj.day === 25 && !xmasMarketScene.active) {
+    sound.playChime();
+    enterChristmasMarket(xmasMarketScene);
+    openSimpleMessage(
+      null,
+      'colleague',
+      'Никита',
+      'С католическим Рождеством, Аня! Добро пожаловать на нашу европейскую рождественскую ярмарку и Почту мира! Прогуляйся среди огоньков и загляни в каждый из 5 павильонов стран (Исландия, Германия, Каталония, Норвегия и Япония) — в каждом своя история и отдельная игра. Когда соберёшь все 5 марок, возвращайся к Главной Почте слева внизу!',
+      'ЕВРОПЕЙСКАЯ РОЖДЕСТВЕНСКАЯ ЯРМАРКА · 25 ДЕКАБРЯ 🎄'
     );
     return;
   }
@@ -1490,6 +1513,71 @@ function handlePalaceHotspot(id) {
     dialogueLayer.classList.remove('hidden');
     renderDialogueStep();
   }
+}
+
+function handleChristmasMarketHotspot(id) {
+  if (id === 'post_exit') {
+    sound.playChime();
+    if (xmasMarketScene.stamps.size >= 5) {
+      const day25 = ADVENT_DAYS.find((d) => d.day === 25);
+      xmasMarketScene.active = false;
+      if (day25 && !isDayCompleted(25)) {
+        completeDay(25);
+        activeDialogue = { dayObj: day25, phase: 'outro', step: 0, taskDone: true };
+        dialogueLayer.classList.remove('hidden');
+        dialogueLayer.classList.remove('fullscreen-mode');
+        renderDialogueStep();
+      } else {
+        openSimpleMessage(
+          null,
+          'lion',
+          'Бумажный лев',
+          'Все 5 марок Рождества мира уже в твоём паспорте! В любой момент можно вернуться на ярмарку и переиграть любой павильон.',
+          'ПОЧТА РОЖДЕСТВА · 5 / 5 ★'
+        );
+      }
+      return;
+    }
+    xmasMarketScene.active = false;
+    return;
+  }
+
+  const info = COUNTRIES[id];
+  if (!info) return;
+  sound.playChime();
+  if (activeMiniGameCleanup) {
+    activeMiniGameCleanup();
+    activeMiniGameCleanup = null;
+  }
+  activeDialogue = {
+    dayObj: { day: 25, dateLabel: '25 декабря', locationName: `${info.flag} ${info.country} · ${info.title}`, intro: [], outro: [] },
+    phase: 'simple',
+    step: 0,
+    taskDone: false,
+  };
+  dialogueLayer.classList.remove('hidden');
+  dialogueLayer.classList.add('fullscreen-mode');
+  dialogueDayTagEl.textContent = `ЯРМАРКА МИРА · ${info.flag} ${info.country.toUpperCase()}`;
+  drawPortrait(portraitCanvas, 'anya');
+  speakerNameEl.textContent = `${info.flag} ${info.country}`;
+  dialogueTextEl.textContent = '';
+  btnNextDialogue.classList.add('hidden');
+  dialogueInteractiveEl.innerHTML = '';
+
+  activeMiniGameCleanup = mountCountryMiniGame(dialogueInteractiveEl, id, (doneId) => {
+    xmasMarketScene.stamps.add(doneId);
+    saveMarketStamps(xmasMarketScene.stamps);
+    closeDialogue();
+    if (xmasMarketScene.stamps.size >= 5 && !isDayCompleted(25)) {
+      openSimpleMessage(
+        null,
+        'lion',
+        'Бумажный лев',
+        'УРА!! Все 5 марок мира собраны (Исландия, Германия, Каталония, Норвегия и Япония)! Подойди к Главной Почте слева внизу — там тебя ждёт огонёк 25 декабря!',
+        'ВСЕ 5 МАРОК СОБРАНЫ ★'
+      );
+    }
+  });
 }
 
 function handleGes2Hotspot(id) {
@@ -1957,20 +2045,6 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = '★ Забрать огонёк 24 декабря';
     });
-  } else if (task.type === 'christmas_post25') {
-    dialogueLayer.classList.add('fullscreen-mode');
-    drawPortrait(portraitCanvas, 'anya');
-    speakerNameEl.textContent = 'Почта Рождества';
-    dialogueTextEl.textContent = task.prompt;
-    if (activeMiniGameCleanup) {
-      activeMiniGameCleanup();
-      activeMiniGameCleanup = null;
-    }
-    activeMiniGameCleanup = mountChristmasPostGame(dialogueInteractiveEl, () => {
-      activeDialogue.taskDone = true;
-      btnNextDialogue.classList.remove('hidden');
-      btnNextDialogue.textContent = '★ Забрать огонёк 25 декабря';
-    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -2197,6 +2271,10 @@ function renderWorld(still=false) {
   }
   if (ges2Scene.active) {
     renderGes2Scene(ctx, ges2Scene, tick, isDayCompleted(11));
+    return;
+  }
+  if (xmasMarketScene.active) {
+    renderChristmasMarket(ctx, xmasMarketScene, tick, isDayCompleted(25));
     return;
   }
   ctx.imageSmoothingEnabled = false;
@@ -2851,6 +2929,17 @@ function update() {
     return;
   }
 
+  if (xmasMarketScene.active) {
+    updateChristmasMarket(xmasMarketScene, keys, canMove, tick, handleChristmasMarketHotspot);
+    if (xmasMarketScene.nearSpot && canMove) {
+      interactLabelEl.textContent = xmasMarketScene.nearSpot.label;
+      interactHintEl.classList.remove('hidden');
+    } else {
+      interactHintEl.classList.add('hidden');
+    }
+    return;
+  }
+
   // Wild blizzard snow update with gusting wind
   const gust = Math.sin(tick * 0.025) * 0.65;
   for (const f of snowflakes) {
@@ -3208,6 +3297,11 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         handleGes2Hotspot(ges2Scene.nearSpot.id);
       }
+    } else if (xmasMarketScene.active && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
+      if (xmasMarketScene.nearSpot) {
+        e.preventDefault();
+        handleChristmasMarketHotspot(xmasMarketScene.nearSpot.id);
+      }
     } else if (nearLion && albumModal.classList.contains('hidden') && siteModal.classList.contains('hidden')) {
       e.preventDefault();
       startLionWelcome();
@@ -3287,6 +3381,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (ges2Scene.active) {
     if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
       handleGes2Click(ges2Scene, gx, gyScreen, handleGes2Hotspot);
+    }
+    return;
+  }
+  if (xmasMarketScene.active) {
+    if (gx >= 0 && gx <= VIEW_W && gyScreen >= 0 && gyScreen <= VIEW_H) {
+      handleChristmasMarketClick(xmasMarketScene, gx, gyScreen, handleChristmasMarketHotspot);
     }
     return;
   }
