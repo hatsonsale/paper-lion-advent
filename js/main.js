@@ -1,6 +1,7 @@
 import {neptuneDay} from './flood.js?v=76';
 import {floodMark} from './floodArt.js?v=76';
 import {mountTetrisGame, tetrisMark} from './tetrisGame.js?v=81';
+import {mountChristmasPostGame, christmasPostMark} from './christmasPostGame.js?v=82';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -45,7 +46,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=80';
+} from './days.js?v=82';
 import { sound } from './audio.js';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -778,6 +779,13 @@ function renderAlbum() {
       const enter=document.createElement('button');
       enter.id='open-tetris24';enter.className='btn-primary';
       enter.textContent=done?'Сыграть ещё в Тетрис':'Открыть Тетрис';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
+    }
+    if(d.day===25&&unlocked&&!indoors()&&!fenceHop){
+      const enter=document.createElement('button');
+      enter.id='open-xmas25';enter.className='btn-primary';
+      enter.textContent=done?'Открыть посылки снова':'Открыть почту Рождества';
       enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
       card.querySelector('.album-card-top').after(enter);
     }
@@ -1949,6 +1957,20 @@ function renderTask(dayObj) {
       btnNextDialogue.classList.remove('hidden');
       btnNextDialogue.textContent = '★ Забрать огонёк 24 декабря';
     });
+  } else if (task.type === 'christmas_post25') {
+    dialogueLayer.classList.add('fullscreen-mode');
+    drawPortrait(portraitCanvas, 'anya');
+    speakerNameEl.textContent = 'Почта Рождества';
+    dialogueTextEl.textContent = task.prompt;
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    activeMiniGameCleanup = mountChristmasPostGame(dialogueInteractiveEl, () => {
+      activeDialogue.taskDone = true;
+      btnNextDialogue.classList.remove('hidden');
+      btnNextDialogue.textContent = '★ Забрать огонёк 25 декабря';
+    });
   } else if (task.type === 'redpen') {
     drawPortrait(portraitCanvas, 'anya');
     speakerNameEl.textContent = 'Шеф-редактор';
@@ -2484,6 +2506,7 @@ function renderWorld(still=false) {
   marker(ctx,411,1647);
   floodMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[22])&&!missing);
   tetrisMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[23])&&!missing);
+  christmasPostMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[24])&&!missing);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
   casinoDoor(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[20])&&!missing);
   if(!missing&&state.casino21?.done)casinoLights(ctx,ADVENT_DAYS,tick/60);

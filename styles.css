@@ -4128,3 +4128,185 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .t24-dist-btn:hover {
   background: rgba(251, 191, 36, 0.35);
 }
+
+/* ==========================================================================
+   Day 25: Christmas Post («Почта Рождества · 5 посылок мира»)
+   ========================================================================== */
+.xmas25-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.xmas25-shelf-card {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.xmas25-shelf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  color: #fde047;
+}
+#x25-shelf {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.xmas25-parcels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.xmas25-parcel-btn {
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  color: #f1f5f9;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.xmas25-parcel-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+.xmas25-parcel-btn.active {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: #fde047;
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.2);
+}
+.xmas25-parcel-btn.done {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(16, 185, 129, 0.14);
+}
+.x25-p-flag { font-size: 18px; line-height: 1.1; }
+.x25-p-name { font-size: 11px; font-weight: 600; }
+.x25-p-status { font-size: 9.5px; color: #94a3b8; }
+.xmas25-parcel-btn.done .x25-p-status { color: #6ee7b7; }
+
+.xmas25-stage {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.xmas25-stage-empty {
+  color: #cbd5e1;
+  font-size: 13.5px;
+  text-align: center;
+  max-width: 440px;
+  line-height: 1.5;
+}
+.xmas25-stage-empty.hidden { display: none; }
+
+.xmas25-scene {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  align-items: flex-start;
+}
+.xmas25-scene.hidden { display: none; }
+
+.xmas25-scene-left {
+  flex: 0 0 264px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#x25-scene-cv {
+  width: 260px;
+  height: 150px;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  cursor: pointer;
+}
+.xmas25-scene-hint {
+  font-size: 11.5px;
+  color: #fde68a;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.xmas25-scene-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: flex-start;
+}
+.xmas25-stamp-badge {
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px dashed #fbbf24;
+  color: #fef3c7;
+  background: rgba(30, 41, 59, 0.8);
+}
+.xmas25-scene-right h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 22px;
+  color: #fde047;
+  line-height: 1.15;
+}
+.xmas25-instruction {
+  margin: 0;
+  font-size: 13px;
+  color: #e2e8f0;
+  line-height: 1.4;
+}
+.xmas25-fact {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #fef3c7;
+  background: rgba(251, 191, 36, 0.1);
+  border-left: 3px solid #fbbf24;
+  padding: 7px 10px;
+  border-radius: 0 8px 8px 0;
+}
+.xmas25-fact.hidden { display: none; }
+
+@media (max-width: 640px) {
+  .xmas25-parcels {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .xmas25-scene {
+    flex-direction: column;
+    align-items: center;
+  }
+  .xmas25-scene-left {
+    flex: none;
+    align-items: center;
+  }
+}
