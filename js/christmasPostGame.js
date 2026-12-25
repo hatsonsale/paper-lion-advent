@@ -1,7 +1,7 @@
 // ============================================================================
-// Day 25 Standalone Country Mini-Games (launched from European Christmas Market)
-// Each of the 5 country pavilions opens its own full-size (440×250) illustrated
-// interactive game + authentic cultural letter + Christmas Atlas stamp card!
+// Day 25 Standalone Country Mini-Games (Overhauled High-Craft 16-bit Pixel Art)
+// 480×270 crisp pixel-art scenes, zero emojis on canvas, real layered artwork,
+// animations, particles, and genuinely fun interactive mechanics for all 5!
 // ============================================================================
 
 export const COUNTRIES = {
@@ -10,10 +10,10 @@ export const COUNTRIES = {
     flag: '🇮🇸',
     country: 'Исландия',
     stamp: 'REYKJAVÍK · 25 DEC',
-    title: 'Книжное наводнение (Jólabókaflóð)',
-    letterFrom: 'Письмо из книжной лавки Рейкьявика',
-    letter: '«У нас в ноябре в каждый дом кладут толстый каталог всех новых книг страны — Bókatíðindi. А 24–25 декабря вся Исландия дарит друг другу книги и всю ночь читает их под пледом с горячим какао! Помоги собрать 4 книжных заказа и сварить какао — только следи за Йольским Свечным воришкой, он охотится за нашей свечой!»',
-    atlasFact: 'Традиция Jólabókaflóð («Рождественский книжный потоп») родилась во время Второй мировой войны: бумага была единственным товаром без строгих ограничений, поэтому исландцы начали дарить книги. А за 13 ночей до Рождества по домам бродят 13 Йольских парней (Jólasveinar) — среди них и озорной Kertasníkir, Свечной воришка!',
+    title: 'Книжное наводнение и Йольские парни',
+    letterFrom: 'Письмо из Рейкьявика',
+    letter: '«В ноябре в каждый исландский дом приносят каталог всех новых книг — Bókatíðindi, а в сочельник вся страна дарит книги и всю ночь читает их под пледом с горячим какао. Расставь 5 книг на нужные полки и отбивай снежками озорных Йольских парней, которые крадутся к нашей свече!»',
+    atlasFact: 'Традиция Jólabókaflóð («Рождественский книжный потоп») родилась во время Второй мировой войны: бумага была единственным товаром без ограничений, и книги стали главным подарком. А 13 Йольских парней (Jólasveinar) приходят по одному за 13 ночей до Рождества — от Ложколизца до Свечного воришки Kertasníkir!',
     color: '#38bdf8',
   },
   germany: {
@@ -21,10 +21,10 @@ export const COUNTRIES = {
     flag: '🇩🇪',
     country: 'Германия',
     stamp: 'NÜRNBERG · 25 DEC',
-    title: 'Ночная ёлка Нюрнберга и Огурец',
+    title: 'Фонарь Нюрнберга и горячий Глинтвейн',
     letterFrom: 'Письмо с ярмарки Christkindlesmarkt',
-    letter: '«Привет с самой старой рождественской ярмарки Европы в Нюрнберге! Здесь пахнет пряниками Lebkuchen, жареным миндалём и глинтвейном. Возьми тёплый фонарь и обыщи в темноте ветки нашей огромной ёлки — среди шариков спрятаны 5 старинных немецких украшений, включая легендарный стеклянный огурец Weihnachtsgurke!»',
-    atlasFact: 'Стеклянные ёлочные игрушки в форме овощей и фруктов начали выдувать стеклодувы в Тюрингии ещё в XIX веке. По легенде, кто утром 25 декабря первым найдёт замаскированный зелёный огурец на ёлке — получает дополнительный подарок и удачу на весь следующий год!',
+    letter: '«Привет с самой старой рождественской ярмарки Европы! Сначала возьми латунный фонарь и найди в темноте на огромной ёлке 5 старинных игрушек (включая замаскированный стеклянный огурец Weihnachtsgurke), а потом налей три идеальные кружки горячего глинтвейна!»',
+    atlasFact: 'Стеклянные игрушки в форме овощей начали выдувать стеклодувы Тюрингии в XIX веке. Кто утром 25 декабря первым найдёт зелёный огурец среди хвои — получает лишний подарок и удачу на год! А нюрнбергский Christkindlesmarkt работает ещё с 1628 года.',
     color: '#22c55e',
   },
   catalonia: {
@@ -32,10 +32,10 @@ export const COUNTRIES = {
     flag: '🇪🇸',
     country: 'Каталония',
     stamp: 'BARCELONA · 25 DEC',
-    title: 'Полено Caga Tió и ритм-песенка',
+    title: 'Полено Caga Tió · Угощение и Ритм',
     letterFrom: 'Письмо из Барселоны',
-    letter: '«Знакомься, это Tió de Nadal — наше улыбающееся рождественское полено в красной шапочке-барретине! С 8 декабря мы укрываем его пледом и кормим мандаринами, а 25 декабря поём песенку „Caga tió, avellanes i torrons!“ и стучим палочками в ритм, чтобы из-под пледа посыпались турроны и подарки!»',
-    atlasFact: 'У каталонского Tió de Nadal есть смешной сигнал финала: когда все сладости и мелкие подарки уже «выпали» из-под клетчатого пледа, последней появляется луковица, чеснок или солёная селёдка — значит, полено устало и вернётся только в следующем декабре!',
+    letter: '«Знакомься, это Tió de Nadal — наше улыбающееся полено в красной шапочке-барретине! Сначала успей накормить его 4 вкусными угощениями (не давай чеснок!), а затем отстучи 8 тактов каталонской песенки в ритм, чтобы из-под клетчатого пледа посыпались подарки!»',
+    atlasFact: 'Полено Tió de Nadal появляется в домах Каталонии 8 декабря: дети укрывают его пледом и кормят мандаринами. На Рождество ему поют «Caga tió, avellanes i torrons!» и стучат палочками. Когда подарки кончаются, из-под пледа выпадает луковица или солёная селёдка — сигнал до следующего года!',
     color: '#ef4444',
   },
   norway: {
@@ -43,10 +43,10 @@ export const COUNTRIES = {
     flag: '🇳🇴',
     country: 'Норвегия',
     stamp: 'OSLO · 25 DEC',
-    title: 'Ночь ведьм и каша для Nisse',
+    title: 'Ночь ведьм Julaften и домовой Nisse',
     letterFrom: 'Письмо из избушки у фьорда',
-    letter: '«В рождественскую ночь Julaften в Норвегии принято прятать все мётлы и швабры в доме — старинное поверье гласит, что пролетающие ведьмы могут угнать их на прогулку! Успей за 28 секунд спрятать все 5 мётел в сундук и выставить миску горячей рисовой каши Risgrøt для доброго домового Nisse!»',
-    atlasFact: 'В миску с рождественской кашей Risgrøt в Норвегии прячут один-единственный очищенный миндаль: кому он попадётся в тарелке, тот выигрывает марципановую свинку (Julegris) на удачу! А сытый домовой Nisse в красном колпаке охраняет дом весь год.',
+    letter: '«В рождественскую ночь Julaften пролетающие ведьмы пытаются вытянуть магией все мётлы из дома! Хватай взлетающие мётлы и прячь их в сундук (все 5 штук), а затем помешай в котелке рисовую кашу Risgrøt и выставь её для домового Nisse — он прогонит ведьм!»',
+    atlasFact: 'В Норвегии в рождественскую кашу Risgrøt прячут один очищенный миндаль: кому он попадётся, тот получает марципановую свинку (Julegris) на счастье. А сытый домовой Nisse в красном колпаке охраняет дом весь следующий год.',
     color: '#a78bfa',
   },
   japan: {
@@ -54,15 +54,15 @@ export const COUNTRIES = {
     flag: '🇯🇵',
     country: 'Япония',
     stamp: 'TOKYO · 25 DEC',
-    title: 'KFC 1974 года и Kurisumasu Kēki',
+    title: 'Токио 1974 · KFC и торт Kurisumasu Kēki',
     letterFrom: 'Письмо с неоновых улиц Токио',
-    letter: '«В Японии 25 декабря — романтический вечер с миллионами огоньков иллюминации, а главный рождественский ужин — праздничное ведёрко из KFC (очередь бронируют за два месяца!) и белый клубничный торт Kurisumasu Kēki. Поймай 8 хрустящих кусочков и собери идеальный 5-слойный торт!»',
-    atlasFact: 'Традиция есть KFC на Рождество родилась в 1974 году благодаря рекламной кампании «Kurisumasu ni wa Kentakkī!» («К Рождеству — Кентукки!»). Сегодня 24–25 декабря в Японии продаётся до 3,6 млн рождественских ведёрок, а полковника Сандерса у входа наряжают в костюм Санты!',
+    letter: '«Добро пожаловать в заснеженный Токио 1974 года! Поймай ведёрком 10 хрустящих кусочков KFC (золотые крылышки дают ×2!), уворачиваясь от снежков и брокколи, а затем укрась своими руками знаменитый белый клубничный торт Kurisumasu Kēki!»',
+    atlasFact: 'В 1974 году кампания «Kurisumasu ni wa Kentakkī!» («К Рождеству — Кентукки!») сделала KFC главным рождественским ужином Японии — сегодня за 24–25 декабря продаётся до 3,6 млн ведёрок, а полковника Сандерса наряжают в костюм Санты!',
     color: '#fb7185',
   },
 };
 
-// ---- Retro Synth SFX ----
+// ---- Retro Synth Audio ----
 let sfxCtx = null;
 function playNote(freq, dur = 0.08, type = 'triangle', vol = 0.06, slideTo = null) {
   try {
@@ -84,12 +84,149 @@ function playNote(freq, dur = 0.08, type = 'triangle', vol = 0.06, slideTo = nul
     osc.stop(t + dur + 0.01);
   } catch (_) {}
 }
-function sfxClick() { playNote(520, 0.05, 'triangle', 0.05, 680); }
-function sfxGood() { playNote(640, 0.08, 'triangle', 0.06, 920); }
-function sfxBad() { playNote(210, 0.1, 'sawtooth', 0.045, 130); }
-function sfxBonk() { playNote(250, 0.07, 'square', 0.05, 380); }
+function sfxClick() { playNote(520, 0.045, 'triangle', 0.05, 680); }
+function sfxGood() { playNote(620, 0.08, 'triangle', 0.06, 940); }
+function sfxPerfect() {
+  playNote(784, 0.07, 'triangle', 0.065);
+  setTimeout(() => playNote(1046, 0.09, 'triangle', 0.065), 55);
+}
+function sfxBad() { playNote(210, 0.11, 'sawtooth', 0.045, 120); }
+function sfxBonk() { playNote(270, 0.065, 'square', 0.05, 420); }
+function sfxPour() { playNote(320 + Math.random() * 140, 0.04, 'sine', 0.025); }
 function sfxStamp() {
-  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playNote(f, 0.12, 'triangle', 0.07), i * 75));
+  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playNote(f, 0.13, 'triangle', 0.07), i * 75));
+}
+
+// ---- Reusable Crisp Pixel-Art Primitives ----
+function drawFramedWindow(ctx, x, y, w, h, t, style = 'aurora') {
+  // Deep night sky
+  ctx.fillStyle = '#091124';
+  ctx.fillRect(x, y, w, h);
+  // Twinkling stars
+  ctx.fillStyle = '#fef9c3';
+  for (let i = 0; i < 14; i++) {
+    const sx = x + ((i * 29 + 7) % (w - 6)) + 3;
+    const sy = y + ((i * 17 + 5) % Math.floor(h * 0.55)) + 3;
+    if (Math.sin(t * 3 + i) > -0.3) ctx.fillRect(sx, sy, 2, 2);
+  }
+  if (style === 'aurora') {
+    // Rippling Northern Lights ribbons!
+    for (let i = 0; i < w; i += 4) {
+      const wave = Math.sin(t * 2.2 + i * 0.06) * 8;
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.32)';
+      ctx.fillRect(x + i, y + 14 + wave, 4, 18);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.fillRect(x + i, y + 26 + wave * 0.7, 4, 14);
+      ctx.fillStyle = 'rgba(167, 139, 250, 0.18)';
+      ctx.fillRect(x + i, y + 8 + wave * 1.1, 4, 10);
+    }
+    // Snowy volcanic silhouette
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x, y + h - 18, w, 18);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(x + 12, y + h - 22, 24, 6);
+    ctx.fillRect(x + w - 42, y + h - 24, 30, 8);
+  } else if (style === 'fjord') {
+    // Full moon + snowy fjords
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(x + w - 26, y + 10, 16, 16);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(x + w - 24, y + 12, 12, 12);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x, y + h - 20, w, 20);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x + 8, y + h - 28, 38, 12);
+    ctx.fillRect(x + w - 48, y + h - 26, 40, 10);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(x + 14, y + h - 28, 26, 3);
+    ctx.fillRect(x + w - 42, y + h - 26, 28, 3);
+  }
+  // Wooden mullions & frosted sills
+  ctx.strokeStyle = '#5c3317';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = '#5c3317';
+  ctx.fillRect(x + Math.floor(w / 2) - 2, y, 4, h);
+  ctx.fillRect(x, y + Math.floor(h / 2) - 2, w, 4);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(x - 2, y + h - 2, w + 4, 4);
+}
+
+function drawFireplace(ctx, x, y, w, h, t) {
+  // Stone hearth surround
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#64748b';
+  for (let r = 0; r < h; r += 10) {
+    ctx.fillRect(x + 2, y + r + 2, 14, 6);
+    ctx.fillRect(x + w - 16, y + r + 2, 14, 6);
+  }
+  // Wooden mantle shelf
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x - 6, y - 6, w + 12, 8);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x - 6, y - 6, w + 12, 3);
+  // Dark firebox
+  const fx = x + 16, fy = y + 18, fw = w - 32, fh = h - 22;
+  ctx.fillStyle = '#18100d';
+  ctx.fillRect(fx, fy, fw, fh);
+  // Logs
+  ctx.fillStyle = '#5c3317';
+  ctx.fillRect(fx + 6, fy + fh - 10, fw - 12, 8);
+  // Animated layered flames!
+  const f1 = Math.sin(t * 12) * 3;
+  const f2 = Math.cos(t * 15) * 3;
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(fx + 10, fy + fh - 26 + f1, fw - 20, 18 - f1);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(fx + 14, fy + fh - 22 + f2, fw - 28, 14 - f2);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(fx + 18, fy + fh - 16 + f1 * 0.5, fw - 36, 8);
+  // Warm glow spill on floor
+  ctx.fillStyle = 'rgba(251, 146, 60, 0.16)';
+  ctx.fillRect(x - 10, y + h, w + 20, 14);
+}
+
+function drawYuleLad(ctx, x, y, t, dizzy = false) {
+  const bob = dizzy ? 0 : Math.abs(Math.sin(t * 10)) * 3;
+  // Boots
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(x + 6, y + 36, 6, 6);
+  ctx.fillRect(x + 18, y + 36, 6, 6);
+  // Wool sweater (Nordic red/grey)
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(x + 4, y + 20 - bob, 22, 18);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(x + 4, y + 25 - bob, 22, 4);
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(x + 8, y + 26 - bob, 3, 2);
+  ctx.fillRect(x + 18, y + 26 - bob, 3, 2);
+  // Face & fluffy white beard
+  ctx.fillStyle = '#fed7aa';
+  ctx.fillRect(x + 6, y + 10 - bob, 18, 12);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x + 5, y + 18 - bob, 20, 8);
+  ctx.fillRect(x + 8, y + 25 - bob, 14, 4);
+  // Sneaky eyes & rosy nose
+  ctx.fillStyle = '#18181b';
+  ctx.fillRect(x + 9, y + 13 - bob, 3, 3);
+  ctx.fillRect(x + 18, y + 13 - bob, 3, 3);
+  ctx.fillStyle = '#fb7185';
+  ctx.fillRect(x + 13, y + 16 - bob, 4, 3);
+  // Tall pointed red knit cap with white pom-pom!
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(x + 5, y + 4 - bob, 20, 7);
+  ctx.fillRect(x + 8, y - 2 - bob, 14, 6);
+  ctx.fillRect(x + 12, y - 6 - bob, 8, 5);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x + 4, y + 9 - bob, 22, 3);
+  ctx.fillRect(x + 18, y - 8 - bob, 5, 5);
+  if (dizzy) {
+    ctx.fillStyle = '#fde047';
+    const sx = Math.cos(t * 14) * 10;
+    ctx.fillRect(x + 14 + sx, y - 14, 4, 4);
+    ctx.fillRect(x + 14 - sx, y - 10, 4, 4);
+  }
 }
 
 export function mountCountryMiniGame(container, countryId, onCountryDone) {
@@ -99,22 +236,22 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
   const root = document.createElement('div');
   root.className = 'xmas25-single-wrap';
   root.innerHTML = `
-    <!-- Phase 1: Atmospheric Country Letter -->
+    <!-- Phase 1: Atmospheric Letter -->
     <div class="xmas25-letter" id="x25-letter">
       <div class="xmas25-stamp-badge" style="border-color:${info.color}">${info.flag} ${info.stamp}</div>
       <h3>${info.title}</h3>
       <div class="xmas25-letter-from">${info.letterFrom}</div>
       <p class="xmas25-letter-body">${info.letter}</p>
-      <button type="button" class="btn-primary" id="x25-start-btn">▶ Начать игру в павильоне</button>
+      <button type="button" class="btn-primary" id="x25-start-btn">▶ Играть в павильоне</button>
     </div>
 
-    <!-- Phase 2: Full-size 440×250 Illustrated Minigame -->
+    <!-- Phase 2: Full 480×270 Interactive Game -->
     <div class="xmas25-bigplay hidden" id="x25-play">
       <div class="xmas25-bigplay-top">
         <span class="xmas25-stamp-badge" style="border-color:${info.color}">${info.flag} ${info.country}</span>
         <div class="xmas25-big-status" id="x25-status"></div>
       </div>
-      <canvas id="x25-cv" width="440" height="250"></canvas>
+      <canvas id="x25-cv" width="480" height="270"></canvas>
       <div class="xmas25-big-controls" id="x25-controls"></div>
     </div>
 
@@ -143,104 +280,133 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
   let destroyed = false;
   let rafId = 0;
   let st = null;
-  const pointer = { x: 220, y: 125 };
-  const keys = { left: false, right: false };
+  const pointer = { x: 240, y: 135 };
+  const keys = { left: false, right: false, space: false };
   const particles = [];
+  const floatTexts = [];
+  let shake = 0;
 
-  function spawnSparks(x, y, color = '#fde047', n = 10) {
+  function sparks(x, y, color = '#fde047', n = 12) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 30 + Math.random() * 80;
-      particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 30, color, life: 0.65 });
+      const spd = 35 + Math.random() * 90;
+      particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 35, color, life: 0.7, max: 0.7, size: 2 + (i % 3) });
     }
   }
-
+  function popup(text, x, y, color = '#fde047') {
+    floatTexts.push({ text, x, y, color, life: 1.0 });
+  }
   function setPhase(p) {
     phase = p;
     letterBox.classList.toggle('hidden', p !== 'letter');
     playBox.classList.toggle('hidden', p !== 'play');
     atlasBox.classList.toggle('hidden', p !== 'atlas');
   }
-
   function winCountry() {
     sfxStamp();
     setPhase('atlas');
   }
 
-  // ---- Initialize country-specific rich state ----
+  // ==========================================================================
+  // INIT EACH COUNTRY'S FULL INTERACTIVE GAME
+  // ==========================================================================
   function initGame() {
     particles.length = 0;
+    floatTexts.length = 0;
+    shake = 0;
+
     if (countryId === 'iceland') {
+      // 5 colorful books to sort onto matching colored shelf slots while fending off sneaky Yule Lads!
+      const colors = [
+        { id: 'blue', name: 'Синяя (Сказки)', hex: '#2563eb', light: '#60a5fa', x: 184 },
+        { id: 'red', name: 'Алая (Вулканы)', hex: '#dc2626', light: '#f87171', x: 248 },
+        { id: 'gold', name: 'Золотая (Лев)', hex: '#d97706', light: '#fbbf24', x: 312 },
+        { id: 'green', name: 'Изумруд (Фьорд)', hex: '#15803d', light: '#4ade80', x: 376 },
+      ];
+      const deck = [colors[2], colors[0], colors[1], colors[3], colors[2]];
       st = {
-        step: 'books', // 'books' -> 'cocoa'
-        orderIdx: 0,
-        orders: [
-          { idx: 2, clue: 'Заказ 1/4: «Книга про Бумажного льва»' },
-          { idx: 0, clue: 'Заказ 2/4: «Северные сказки под сиянием»' },
-          { idx: 4, clue: 'Заказ 3/4: «Атлас вулканов и снега»' },
-          { idx: 1, clue: 'Заказ 4/4: «Альбом зимних гравюр»' },
-        ],
-        picked: new Set(),
-        cocoaStep: 0,
-        ladActive: false,
-        ladX: 16,
-        ladTimer: 3.5,
+        colors,
+        deck,
+        placed: 0,
+        candleHp: 100,
+        lads: [], // active creeping Yule Lads
+        ladSpawn: 2.2,
         shooed: 0,
-        note: 'Кликай по книгам на полке! Прогоняй Свечного воришку слева!',
+        snowballs: [],
+        note: 'Кликай по полке того же цвета, что и книга в корзине! И сбивай снежками Йольских парней!',
       };
     } else if (countryId === 'germany') {
+      // Part 1: Flashlight hunt (5 ornaments) -> Part 2: Pour 3 perfect mugs of Glühwein!
       st = {
+        stage: 'hunt', // 'hunt' -> 'pour'
         targets: [
-          { id: 'heart', name: 'Пряничное сердце', x: 165, y: 170, r: 18, found: false },
-          { id: 'star', name: 'Соломенная звезда', x: 222, y: 82, r: 17, found: false },
-          { id: 'nutcracker', name: 'Щелкунчик', x: 274, y: 178, r: 18, found: false },
-          { id: 'bell', name: 'Золотой колокольчик', x: 182, y: 122, r: 17, found: false },
-          { id: 'pickle', name: 'Стеклянный огурец', x: 256, y: 134, r: 17, found: false },
+          { id: 'heart', name: 'Пряничное сердце', x: 184, y: 188, r: 20, found: false },
+          { id: 'star', name: 'Соломенная звезда', x: 242, y: 88, r: 19, found: false },
+          { id: 'nutcracker', name: 'Щелкунчик', x: 298, y: 196, r: 20, found: false },
+          { id: 'bell', name: 'Золотой колокольчик', x: 202, y: 132, r: 19, found: false },
+          { id: 'pickle', name: 'Стеклянный огурец', x: 278, y: 146, r: 19, found: false },
         ],
-        wrongFlash: 0,
-        note: 'Води фонариком по ночной ёлке и найди все 5 старинных игрушек!',
+        // Part 2: Glühwein pouring timing
+        mugsDone: 0,
+        pouring: false,
+        fill: 0, // 0..100, sweet spot 68..88
+        pourFlash: 0,
+        note: 'Води латунным фонарём по тёмной ёлке и найди 5 старинных немецких игрушек!',
       };
     } else if (countryId === 'catalonia') {
+      // Part 1: Click-catch 4 bouncing good treats (avoid garlic/herring) -> Part 2: 8-beat rhythm with swinging stick!
       st = {
         stage: 'feed', // 'feed' -> 'rhythm'
-        fed: new Set(),
+        fedCount: 0,
+        needFeed: 4,
+        treats: [],
+        treatSpawn: 0.4,
         garlicFace: 0,
+        // Rhythm state
         hits: 0,
         needHits: 8,
-        notes: [], // scrolling rhythm notes x from 420 -> 70
-        spawnTimer: 0.4,
+        combo: 0,
+        notes: [],
+        noteSpawn: 0.5,
+        stickSwing: 0,
         bounce: 0,
         candies: [],
         onionOut: false,
-        note: 'Угости Tió тремя правильными вещами (осторожно с чесноком!)',
+        note: 'Кликай по вкусным угощениям (мандарины, туррон, орехи), не трогай чеснок!',
       };
     } else if (countryId === 'norway') {
+      // Active witch defense: witches swoop & lift 5 brooms toward ceiling; catch & stash all 5 + stir Risgrøt 3x!
       st = {
-        timeLeft: 28.0,
+        timeLeft: 30.0,
         failed: false,
         brooms: [
-          { x: 64, y: 174, baseY: 174, hidden: false },
-          { x: 142, y: 184, baseY: 184, hidden: false },
-          { x: 224, y: 176, baseY: 176, hidden: false },
-          { x: 304, y: 182, baseY: 182, hidden: false },
-          { x: 378, y: 172, baseY: 172, hidden: false },
+          { x: 74, y: 196, baseY: 196, lift: 0, hidden: false },
+          { x: 156, y: 204, baseY: 204, lift: 0, hidden: false },
+          { x: 244, y: 198, baseY: 198, lift: 0, hidden: false },
+          { x: 330, y: 202, baseY: 202, lift: 0, hidden: false },
+          { x: 406, y: 194, baseY: 194, lift: 0, hidden: false },
         ],
-        porridgePlaced: false,
+        activeBeamIdx: 0,
+        beamTimer: 2.4,
+        stirs: 0, // 0..3 -> 3 = porridge ready for Nisse!
         nisseHappy: false,
-        tugIdx: 0,
-        tugTimer: 1.7,
-        note: 'Кликай по всем 5 мётлам, чтобы спрятать в сундук, и поставь кашу Risgrøt!',
+        note: 'Хватай взлетающие мётлы (кликом!) и помешай кашу Risgrøt 3 раза для домового Nisse!',
       };
     } else if (countryId === 'japan') {
+      // Part 1: Catch 10 KFC pieces (golden wing = +2!) -> Part 2: Click directly on cake to place 5 strawberries + candle!
       st = {
-        stage: 'catch', // 'catch' -> 'cake'
-        bucketX: 220,
+        stage: 'catch', // 'catch' -> 'decorate'
+        bucketX: 240,
         caught: 0,
-        needCatch: 8,
+        needCatch: 10,
+        combo: 0,
         items: [],
-        spawnTimer: 0.5,
-        cakeLayer: 0, // 0..5
-        note: 'Поймай 8 хрустящих кусочков (двигай мышкой или ← →), избегай брокколи и снежков!',
+        spawnTimer: 0.45,
+        // Part 2: Interactive cake decorating!
+        berries: [], // user-placed {x, y} on top of cake
+        candleLit: false,
+        plaqueOn: false,
+        note: 'Лови ведёрком 10 кусочков KFC (золотое крылышко = +2!), уворачивайся от брокколи!',
       };
     }
     renderControls();
@@ -252,94 +418,54 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
     if (phase !== 'play' || !st) return;
 
     if (countryId === 'iceland') {
-      if (st.step === 'books') {
-        const cur = st.orders[st.orderIdx];
-        statusEl.innerHTML = `<strong>${cur.clue}</strong> · ${st.note}`;
-      } else {
-        const steps = ['🥛 Молоко', '🍫 Горький шоколад', '☁️ Маршмеллоу'];
-        statusEl.innerHTML = `<strong>Свари какао (${st.cocoaStep}/3):</strong> ${st.note}`;
-        steps.forEach((lbl, idx) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 't24-btn' + (idx < st.cocoaStep ? ' done' : '');
-          b.disabled = idx < st.cocoaStep;
-          b.textContent = idx < st.cocoaStep ? `✓ ${lbl}` : lbl;
-          b.onclick = () => {
-            if (idx === st.cocoaStep) {
-              st.cocoaStep++;
-              st.note = 'Аромат на весь Рейкьявик!';
-              sfxGood();
-              spawnSparks(350, 185, '#fef08a', 10);
-              if (st.cocoaStep >= 3) setTimeout(() => { if (!destroyed) winCountry(); }, 500);
-              else renderControls();
-            } else {
-              st.note = 'Сначала нужен предыдущий ингредиент!';
-              sfxBad();
-              renderControls();
-            }
-          };
-          controlsEl.appendChild(b);
-        });
-      }
+      const cur = st.deck[st.placed];
+      statusEl.innerHTML = `<strong>Книги: ${st.placed}/5</strong> · Прогнано парней: ${st.shooed} · ${cur ? `Положи книгу: <span style="color:${cur.light}">${cur.name}</span>` : 'Готово!'}`;
+      const tip = document.createElement('span');
+      tip.className = 'x25-mini-tip';
+      tip.textContent = 'Кликай на полку нужного цвета (сверху) и сбивай кликом Йольских парней, крадущихся к свече!';
+      controlsEl.appendChild(tip);
     } else if (countryId === 'germany') {
-      const done = st.targets.filter((t) => t.found).length;
-      statusEl.innerHTML = `<strong>Найдено ${done} / 5</strong> · ${st.note}`;
-      for (const t of st.targets) {
-        const chip = document.createElement('span');
-        chip.className = 'x25-chip' + (t.found ? ' found' : '');
-        chip.textContent = `${t.found ? '✓' : '○'} ${t.name}`;
-        controlsEl.appendChild(chip);
+      if (st.stage === 'hunt') {
+        const done = st.targets.filter((t) => t.found).length;
+        statusEl.innerHTML = `<strong>Шаг 1/2 · Поиск на ёлке (${done}/5):</strong> ${st.note}`;
+        for (const t of st.targets) {
+          const chip = document.createElement('span');
+          chip.className = 'x25-chip' + (t.found ? ' found' : '');
+          chip.textContent = `${t.found ? '✓' : '○'} ${t.name}`;
+          controlsEl.appendChild(chip);
+        }
+      } else {
+        statusEl.innerHTML = `<strong>Шаг 2/2 · Налей глинтвейн (${st.mugsDone}/3):</strong> Зажми кнопку и отпусти в золотой зоне!`;
+        const pourBtn = document.createElement('button');
+        pourBtn.type = 'button';
+        pourBtn.className = 'btn-primary';
+        pourBtn.textContent = '🍷 Зажать — налить глинтвейн (или Space)';
+        pourBtn.onpointerdown = (e) => { e.preventDefault(); st.pouring = true; };
+        const stopPour = () => { if (st && st.pouring) finishPourMug(); };
+        pourBtn.onpointerup = stopPour;
+        pourBtn.onpointerleave = stopPour;
+        controlsEl.appendChild(pourBtn);
       }
     } else if (countryId === 'catalonia') {
       if (st.stage === 'feed') {
-        statusEl.innerHTML = `<strong>Шаг 1/2 · Угощение (${st.fed.size}/3):</strong> ${st.note}`;
-        const treats = [
-          { id: 'orange', lbl: '🍊 Мандарин', ok: true },
-          { id: 'blanket', lbl: '🧣 Клетчатый плед', ok: true },
-          { id: 'turron', lbl: '🍯 Туррон и орехи', ok: true },
-          { id: 'garlic', lbl: '🧄 Чеснок', ok: false },
-        ];
-        for (const tr of treats) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          const used = st.fed.has(tr.id);
-          b.className = 't24-btn' + (used ? ' done' : '');
-          b.disabled = used;
-          b.textContent = used ? `✓ ${tr.lbl}` : tr.lbl;
-          b.onclick = () => {
-            if (tr.ok) {
-              st.fed.add(tr.id);
-              st.bounce = 1;
-              sfxGood();
-              spawnSparks(170, 130, '#fde047', 10);
-              if (st.fed.size >= 3) {
-                st.stage = 'rhythm';
-                st.note = 'Отстучи 8 нот песенки, когда нота входит в золотой круг (Space или кнопка)!';
-              } else {
-                st.note = 'Tió довольно улыбается!';
-              }
-            } else {
-              st.garlicFace = 1.2;
-              st.note = 'Чеснок — только в самом конце праздника!';
-              sfxBad();
-            }
-            renderControls();
-          };
-          controlsEl.appendChild(b);
-        }
+        statusEl.innerHTML = `<strong>Шаг 1/2 · Угощения (${st.fedCount}/${st.needFeed}):</strong> ${st.note}`;
+        const tip = document.createElement('span');
+        tip.className = 'x25-mini-tip';
+        tip.textContent = 'Кликай прямо по летящим мандаринам и турронам! Чеснок не трогай!';
+        controlsEl.appendChild(tip);
       } else {
         statusEl.innerHTML = `<strong>Шаг 2/2 · Ритм (${st.hits}/${st.needHits}):</strong> ${st.note}`;
         const hitBtn = document.createElement('button');
         hitBtn.type = 'button';
         hitBtn.className = 'btn-primary';
-        hitBtn.textContent = '🥢 Стукнуть в ритм! (Space / Клик)';
-        hitBtn.onpointerdown = (e) => { e.preventDefault(); triggerCataloniaBeat(); };
+        hitBtn.textContent = '🥢 Стукнуть палочкой в ритм! (Space / Клик)';
+        hitBtn.onpointerdown = (e) => { e.preventDefault(); hitCataloniaNote(); };
         controlsEl.appendChild(hitBtn);
       }
     } else if (countryId === 'norway') {
       const hidden = st.brooms.filter((b) => b.hidden).length;
       if (st.failed) {
-        statusEl.innerHTML = `<strong>Время вышло!</strong> Ведьмы подлетели слишком близко!`;
+        statusEl.innerHTML = `<strong>Ведьмы угнали метлу!</strong> Давай попробуем ещё раз!`;
         const retry = document.createElement('button');
         retry.type = 'button';
         retry.className = 'btn-primary';
@@ -347,117 +473,144 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
         retry.onclick = () => initGame();
         controlsEl.appendChild(retry);
       } else {
-        statusEl.innerHTML = `<strong>⏱ <span id="x25-nor-t">${Math.ceil(st.timeLeft)}</span>с</strong> · Мётлы: ${hidden}/5 · Каша: ${st.porridgePlaced ? '✓' : '○'} · ${st.note}`;
-        const pBtn = document.createElement('button');
-        pBtn.type = 'button';
-        pBtn.className = 't24-btn' + (st.porridgePlaced ? ' done' : ' t24-btn-accent');
-        pBtn.disabled = st.porridgePlaced;
-        pBtn.textContent = st.porridgePlaced ? '✓ Каша Risgrøt у двери!' : '🥣 Выставить кашу Risgrøt для Nisse';
-        pBtn.onclick = () => {
-          st.porridgePlaced = true;
+        statusEl.innerHTML = `<strong>⏱ <span id="x25-nor-t">${Math.ceil(st.timeLeft)}</span>с</strong> · Мётлы: ${hidden}/5 · Каша: ${st.stirs}/3`;
+        const stirBtn = document.createElement('button');
+        stirBtn.type = 'button';
+        stirBtn.className = 't24-btn' + (st.stirs >= 3 ? ' done' : ' t24-btn-accent');
+        stirBtn.disabled = st.stirs >= 3;
+        stirBtn.textContent = st.stirs >= 3 ? '✓ Каша Risgrøt готова для Nisse!' : `🥣 Помешать кашу Risgrøt (${st.stirs}/3)`;
+        stirBtn.onclick = () => {
+          st.stirs++;
           sfxGood();
-          spawnSparks(220, 200, '#fde047', 12);
-          checkNorwayDone();
+          sparks(240, 215, '#fef08a', 10);
+          popup(st.stirs >= 3 ? 'Миндаль найден!' : 'Мешаем!', 240, 195, '#fde047');
+          checkNorwayWin();
           renderControls();
         };
-        controlsEl.appendChild(pBtn);
+        controlsEl.appendChild(stirBtn);
       }
     } else if (countryId === 'japan') {
       if (st.stage === 'catch') {
         statusEl.innerHTML = `<strong>Шаг 1/2 · Заказ KFC (${st.caught}/${st.needCatch}):</strong> ${st.note}`;
       } else {
-        const layers = ['1. Бисквит', '2. Сливки', '3. Клубника', '4. Крем-узор', '5. Табличка & Свеча'];
-        statusEl.innerHTML = `<strong>Шаг 2/2 · Собери Kurisumasu Kēki (${st.cakeLayer}/5):</strong> выкладывай слои по порядку!`;
-        layers.forEach((lbl, idx) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 't24-btn' + (idx < st.cakeLayer ? ' done' : '');
-          b.disabled = idx < st.cakeLayer;
-          b.textContent = idx < st.cakeLayer ? `✓ ${lbl}` : lbl;
-          b.onclick = () => {
-            if (idx === st.cakeLayer) {
-              st.cakeLayer++;
-              sfxGood();
-              spawnSparks(220, 140 - st.cakeLayer * 14, '#fb7185', 10);
-              if (st.cakeLayer >= 5) setTimeout(() => { if (!destroyed) winCountry(); }, 650);
-              else renderControls();
-            } else {
-              sfxBad();
-            }
+        statusEl.innerHTML = `<strong>Шаг 2/2 · Укрась торт!</strong> Клубнички: ${st.berries.length}/5 · Свеча: ${st.candleLit ? '✓' : '○'}`;
+        const tip = document.createElement('span');
+        tip.className = 'x25-mini-tip';
+        tip.textContent = st.berries.length < 5
+          ? 'Кликай прямо по верхушке торта, чтобы расставить 5 свежих клубничек!'
+          : 'Отлично! Теперь нажми кнопку ниже, чтобы зажечь свечу и поставить табличку!';
+        controlsEl.appendChild(tip);
+        if (st.berries.length >= 5 && !st.candleLit) {
+          const finBtn = document.createElement('button');
+          finBtn.type = 'button';
+          finBtn.className = 'btn-primary';
+          finBtn.textContent = '🕯️ Зажечь свечу и поставить Merry Christmas!';
+          finBtn.onclick = () => {
+            st.candleLit = true;
+            st.plaqueOn = true;
+            sfxPerfect();
+            sparks(240, 96, '#fde047', 18);
+            renderControls();
+            setTimeout(() => { if (!destroyed) winCountry(); }, 850);
           };
-          controlsEl.appendChild(b);
-        });
+          controlsEl.appendChild(finBtn);
+        }
       }
     }
   }
 
-  function triggerCataloniaBeat() {
+  function finishPourMug() {
+    if (!st || st.stage !== 'pour') return;
+    st.pouring = false;
+    if (st.fill >= 64 && st.fill <= 90) {
+      st.mugsDone++;
+      sfxPerfect();
+      sparks(240, 145, '#fde047', 16);
+      popup('ИДЕАЛЬНО!', 240, 115, '#34d399');
+      st.fill = 0;
+      if (st.mugsDone >= 3) {
+        setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 650);
+      }
+    } else {
+      sfxBad();
+      shake = 0.14;
+      popup(st.fill < 64 ? 'МАЛОВАТО!' : 'ПЕРЕЛИЛ!', 240, 115, '#fb7185');
+      st.fill = 0;
+    }
+    renderControls();
+  }
+
+  function hitCataloniaNote() {
     if (countryId !== 'catalonia' || !st || st.stage !== 'rhythm' || st.onionOut) return;
-    // Target zone x = 96, tolerance +-32
-    let bestIdx = -1;
-    let bestD = 999;
+    st.stickSwing = 1.0;
+    let bestI = -1, bestD = 999;
     st.notes.forEach((n, i) => {
-      const d = Math.abs(n.x - 96);
-      if (d < bestD) { bestD = d; bestIdx = i; }
+      const d = Math.abs(n.x - 104);
+      if (d < bestD) { bestD = d; bestI = i; }
     });
-    if (bestIdx >= 0 && bestD <= 34) {
-      st.notes.splice(bestIdx, 1);
+    if (bestI >= 0 && bestD <= 36) {
+      st.notes.splice(bestI, 1);
       st.hits++;
-      st.bounce = 1;
-      sfxBonk();
-      spawnSparks(96, 214, '#34d399', 10);
-      for (let i = 0; i < 6; i++) {
+      st.combo++;
+      st.bounce = 1.0;
+      shake = 0.08;
+      const perfect = bestD <= 16;
+      if (perfect) sfxPerfect(); else sfxBonk();
+      sparks(104, 232, perfect ? '#34d399' : '#fde047', 12);
+      popup(perfect ? 'PERFECT!' : 'GOOD!', 104, 206, perfect ? '#34d399' : '#fde047');
+      for (let i = 0; i < 8; i++) {
         st.candies.push({
-          x: 270 + Math.random() * 26,
-          y: 138,
-          vx: 30 + Math.random() * 65,
-          vy: -60 - Math.random() * 50,
-          color: ['#fde047', '#fb7185', '#38bdf8', '#34d399'][Math.floor(Math.random() * 4)],
+          x: 292 + Math.random() * 24,
+          y: 146,
+          vx: 35 + Math.random() * 75,
+          vy: -70 - Math.random() * 55,
+          color: ['#fde047', '#fb7185', '#38bdf8', '#34d399', '#f97316'][i % 5],
         });
       }
-      const lines = [
+      const lyrics = [
         '«Caga tió!» — посыпались орешки!',
-        '«Avellanes i torrons!» — вылетел туррон!',
-        '«No caguis arengades!» — летят конфеты!',
-        '«Que són massa salades!» — ещё подарки!',
-        '«Caga torrons!» — полный мешок сладостей!',
-        '«Que són més bons!» — Tió в ударе!',
-        '«Caga tió!» — последний аккорд!',
-        'Выпала смешная луковица — праздник удался!',
+        '«Avellanes i torrons!» — туррон!',
+        '«No caguis arengades!» — конфеты!',
+        '«Que són massa salades!» — подарки!',
+        '«Caga torrons!» — полный мешок!',
+        '«Que són més bons!» — ещё ритм!',
+        '«Caga tió!» — последний удар!',
+        'Выпала смешная луковица — ура!',
       ];
-      st.note = lines[Math.min(st.hits - 1, lines.length - 1)];
+      st.note = lyrics[Math.min(st.hits - 1, lyrics.length - 1)];
       if (st.hits >= st.needHits) {
         st.onionOut = true;
         renderControls();
-        setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 800);
+        setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 950);
       } else {
         renderControls();
       }
     } else {
+      st.combo = 0;
       sfxBad();
-      st.note = 'Чуть мимо — лови ноту прямо в золотом круге слева!';
-      renderControls();
+      popup('МИМО', 104, 206, '#fb7185');
     }
   }
 
-  function checkNorwayDone() {
+  function checkNorwayWin() {
     if (!st || st.failed || st.nisseHappy) return;
-    if (st.brooms.every((b) => b.hidden) && st.porridgePlaced) {
+    if (st.brooms.every((b) => b.hidden) && st.stirs >= 3) {
       st.nisseHappy = true;
-      st.note = 'Домовой Nisse попробовал кашу и прогнал всех ведьм!';
-      spawnSparks(220, 150, '#fde047', 16);
+      sfxPerfect();
+      sparks(240, 165, '#fde047', 22);
+      popup('NISSE ЗАЩИТИЛ ДОМ!', 240, 120, '#34d399');
       renderControls();
-      setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 950);
+      setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 1050);
     }
   }
 
-  // ---- Pointer & Keyboard Input ----
+  // ---- Input Handlers ----
   function updatePtr(e) {
     const r = cv.getBoundingClientRect();
     pointer.x = ((e.clientX - r.left) / r.width) * cv.width;
     pointer.y = ((e.clientY - r.top) / r.height) * cv.height;
     if (countryId === 'japan' && phase === 'play' && st?.stage === 'catch') {
-      st.bucketX = Math.max(36, Math.min(404, pointer.x));
+      st.bucketX = Math.max(40, Math.min(440, pointer.x));
     }
   }
   cv.addEventListener('pointermove', updatePtr);
@@ -467,81 +620,135 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
     const { x, y } = pointer;
 
     if (countryId === 'iceland') {
-      // Check Yule Lad click (left area x: 10..96, y: 120..235)
-      if (st.ladActive && x >= 6 && x <= 104 && y >= 115 && y <= 240) {
-        st.ladActive = false;
-        st.ladTimer = 4.2;
-        st.shooed++;
-        st.note = 'Ха! Прогнала Свечного воришку!';
-        sfxGood();
-        spawnSparks(48, 168, '#fb7185', 12);
-        renderControls();
-        return;
+      // 1. Check clicking any creeping Yule Lad!
+      for (const lad of st.lads) {
+        if (!lad.dizzy && Math.hypot(x - (lad.x + 15), y - (lad.y + 18)) <= 32) {
+          lad.dizzy = true;
+          lad.dizzyTimer = 0.65;
+          st.shooed++;
+          sfxBonk();
+          sparks(lad.x + 15, lad.y + 15, '#e2e8f0', 12);
+          popup('ШЛЁП! ❄️', lad.x + 15, lad.y - 6, '#bae6fd');
+          renderControls();
+          return;
+        }
       }
-      if (st.step === 'books') {
-        // 6 books at x = 112 + i*52, w = 44, y = 66..162
-        for (let i = 0; i < 6; i++) {
-          const bx = 112 + i * 52;
-          if (x >= bx && x <= bx + 44 && y >= 60 && y <= 168) {
-            const need = st.orders[st.orderIdx].idx;
-            if (i === need) {
-              st.picked.add(i);
-              st.orderIdx++;
-              st.note = 'Отличный выбор!';
+      // 2. Check clicking one of the 4 colored bookshelf slots! (y: 44..136, x: 184..432)
+      const cur = st.deck[st.placed];
+      if (cur && y >= 40 && y <= 144) {
+        for (const col of st.colors) {
+          if (x >= col.x && x <= col.x + 56) {
+            if (col.id === cur.id) {
+              st.placed++;
               sfxGood();
-              spawnSparks(bx + 22, 100, '#fde047', 10);
-              if (st.orderIdx >= st.orders.length) {
-                st.step = 'cocoa';
-                st.note = 'Все 4 книги собраны! Теперь свари какао по порядку!';
+              sparks(col.x + 28, 92, col.light, 14);
+              popup(`+КНИГА (${st.placed}/5)`, col.x + 28, 62, '#fde047');
+              renderControls();
+              if (st.placed >= st.deck.length) {
+                setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 650);
               }
             } else {
-              st.note = 'Не та книга — посмотри заказ в каталоге выше!';
               sfxBad();
+              shake = 0.1;
+              popup('ДРУГОЙ ЦВЕТ!', col.x + 28, 62, '#fb7185');
             }
-            renderControls();
-            break;
+            return;
           }
         }
       }
     } else if (countryId === 'germany') {
-      let hit = false;
-      for (const trg of st.targets) {
-        if (!trg.found && Math.hypot(x - trg.x, y - trg.y) <= trg.r + 7) {
-          trg.found = true;
-          hit = true;
-          st.note = `Найдено: ${trg.name}!`;
-          sfxGood();
-          spawnSparks(trg.x, trg.y, '#fde047', 14);
-          renderControls();
-          if (st.targets.every((z) => z.found)) {
-            setTimeout(() => { if (!destroyed && phase === 'play') winCountry(); }, 650);
+      if (st.stage === 'hunt') {
+        let hit = false;
+        for (const trg of st.targets) {
+          if (!trg.found && Math.hypot(x - trg.x, y - trg.y) <= trg.r + 8) {
+            trg.found = true;
+            hit = true;
+            sfxGood();
+            sparks(trg.x, trg.y, '#fde047', 16);
+            popup(trg.name, trg.x, trg.y - 16, '#fde047');
+            st.note = `Найдено: ${trg.name}!`;
+            renderControls();
+            if (st.targets.every((z) => z.found)) {
+              setTimeout(() => {
+                if (!destroyed && phase === 'play') {
+                  st.stage = 'pour';
+                  renderControls();
+                }
+              }, 700);
+            }
+            break;
           }
-          break;
         }
+        if (!hit) { sfxBad(); }
+      } else if (st.stage === 'pour') {
+        st.pouring = true;
       }
-      if (!hit) { st.wrongFlash = 0.2; sfxBad(); }
     } else if (countryId === 'catalonia') {
-      if (st.stage === 'rhythm') triggerCataloniaBeat();
+      if (st.stage === 'feed') {
+        for (let i = st.treats.length - 1; i >= 0; i--) {
+          const tr = st.treats[i];
+          if (Math.hypot(x - tr.x, y - tr.y) <= 26) {
+            st.treats.splice(i, 1);
+            if (tr.good) {
+              st.fedCount++;
+              st.bounce = 1.0;
+              sfxGood();
+              sparks(tr.x, tr.y, '#fde047', 12);
+              popup('НЯМ!', tr.x, tr.y - 12, '#34d399');
+              if (st.fedCount >= st.needFeed) {
+                st.stage = 'rhythm';
+                st.note = 'Отлично! Теперь отстучи 8 нот в золотом круге (Space или клик)!';
+              }
+            } else {
+              st.garlicFace = 1.1;
+              sfxBad();
+              shake = 0.12;
+              popup('ФУ, ЧЕСНОК!', tr.x, tr.y - 12, '#fb7185');
+            }
+            renderControls();
+            return;
+          }
+        }
+      } else {
+        hitCataloniaNote();
+      }
     } else if (countryId === 'norway') {
       if (st.failed || st.nisseHappy) return;
       for (const b of st.brooms) {
-        if (!b.hidden && Math.hypot(x - b.x, y - b.y) <= 32) {
+        if (!b.hidden && Math.hypot(x - b.x, y - (b.y - b.lift)) <= 34) {
           b.hidden = true;
           sfxGood();
-          spawnSparks(b.x, b.y, '#34d399', 10);
-          checkNorwayDone();
+          sparks(b.x, b.y - b.lift, '#34d399', 12);
+          popup('В СУНДУК!', b.x, b.y - b.lift - 18, '#34d399');
+          checkNorwayWin();
           renderControls();
-          break;
+          return;
         }
       }
+    } else if (countryId === 'japan' && st.stage === 'decorate') {
+      // Place strawberries anywhere on top surface of the white cake (x: 152..328, y: 112..156)
+      if (st.berries.length < 5 && x >= 146 && x <= 334 && y >= 98 && y <= 168) {
+        st.berries.push({ x: Math.max(158, Math.min(322, x)), y: Math.max(114, Math.min(148, y)) });
+        sfxGood();
+        sparks(x, y, '#fb7185', 10);
+        popup(`🍓 ${st.berries.length}/5`, x, y - 16, '#fda4af');
+        renderControls();
+      }
     }
+  });
+  window.addEventListener('pointerup', () => {
+    if (countryId === 'germany' && phase === 'play' && st?.stage === 'pour' && st.pouring) finishPourMug();
   });
 
   function onKeyDown(e) {
     if (destroyed || phase !== 'play') return;
     if (countryId === 'catalonia' && st?.stage === 'rhythm' && e.code === 'Space') {
       e.preventDefault(); e.stopPropagation();
-      if (!e.repeat) triggerCataloniaBeat();
+      if (!e.repeat) hitCataloniaNote();
+    }
+    if (countryId === 'germany' && st?.stage === 'pour' && e.code === 'Space') {
+      e.preventDefault(); e.stopPropagation();
+      st.pouring = true;
     }
     if (countryId === 'japan' && st?.stage === 'catch') {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); keys.left = true; }
@@ -551,6 +758,9 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
   function onKeyUp(e) {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    if (countryId === 'germany' && st?.stage === 'pour' && e.code === 'Space' && st.pouring) {
+      finishPourMug();
+    }
   }
   window.addEventListener('keydown', onKeyDown, true);
   window.addEventListener('keyup', onKeyUp, true);
@@ -562,301 +772,459 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
     if (typeof onCountryDone === 'function') onCountryDone(countryId);
   };
 
-  // ---- Rich 440×250 Canvas Rendering ----
-  function drawScene(t) {
-    ctx.clearRect(0, 0, 440, 250);
-    if (phase !== 'play' || !st) return;
+  // ==========================================================================
+  // RICH 16-BIT PIXEL ART RENDERING (480×270)
+  // ==========================================================================
+  function draw(t) {
+    ctx.save();
+    if (shake > 0) {
+      const m = 4 * (shake / 0.14);
+      ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
+    }
+    ctx.clearRect(0, 0, 480, 270);
+    if (phase !== 'play' || !st) { ctx.restore(); return; }
 
     if (countryId === 'iceland') {
-      // Cozy Reykjavik library + Northern Lights panoramic window!
-      ctx.fillStyle = '#0e1b2e'; ctx.fillRect(0, 0, 440, 250);
-      // Aurora waves
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.24)'; ctx.fillRect(0, 8 + Math.sin(t * 2) * 4, 440, 18);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)'; ctx.fillRect(0, 22 + Math.cos(t * 1.5) * 4, 440, 14);
-      // Timber bookshelf frame & desk
-      ctx.fillStyle = '#5c3317'; ctx.fillRect(102, 54, 326, 122);
-      ctx.fillStyle = '#2b180b'; ctx.fillRect(108, 60, 314, 108);
-      ctx.fillStyle = '#78350f'; ctx.fillRect(0, 174, 440, 76);
-      ctx.fillStyle = '#b45309'; ctx.fillRect(0, 174, 440, 5);
+      // Warm Nordic pine cabin wall
+      ctx.fillStyle = '#251a2e'; ctx.fillRect(0, 0, 480, 270);
+      ctx.fillStyle = 'rgba(255,255,255,0.025)';
+      for (let y = 0; y < 190; y += 16) ctx.fillRect(0, y, 480, 2);
 
-      // Glowing candle on left
-      ctx.fillStyle = '#fef3c7'; ctx.fillRect(42, 134, 18, 42);
-      ctx.fillStyle = '#fbbf24'; ctx.fillRect(47, 118 + Math.sin(t * 12) * 2, 8, 14);
-      ctx.fillStyle = 'rgba(253,224,71,0.22)'; ctx.beginPath(); ctx.arc(51, 125, 32, 0, Math.PI * 2); ctx.fill();
+      // Left panoramic Northern Lights window + cozy fireplace below
+      drawFramedWindow(ctx, 18, 16, 136, 98, t, 'aurora');
 
-      // 6 Illustrated Icelandic books!
-      const books = [
-        { bg: '#2563eb', icon: '❄️', title: 'СЕВЕР' },
-        { bg: '#7c3aed', icon: '🎨', title: 'ГРАВЮР' },
-        { bg: '#d97706', icon: '🦁', title: 'ЛЕВ' },
-        { bg: '#0f766e', icon: '🐋', title: 'ФЬОРД' },
-        { bg: '#b91c1c', icon: '🌋', title: 'ВУЛКАН' },
-        { bg: '#334155', icon: '🌙', title: 'НОЧЬ' },
-      ];
-      books.forEach((b, i) => {
-        const bx = 112 + i * 52;
-        const picked = st.picked.has(i);
-        const by = picked ? 62 : 76;
-        ctx.fillStyle = b.bg; ctx.fillRect(bx, by, 44, 88);
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(bx + 39, by + 3, 5, 82);
-        ctx.font = '18px sans-serif'; ctx.fillText(b.icon, bx + 10, by + 40);
-        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 8px monospace'; ctx.fillText(b.title, bx + 4, by + 72);
-        if (picked) {
-          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(bx - 1, by - 1, 46, 90);
+      // Wooden desk & Icelandic lopapeysa woven runner
+      ctx.fillStyle = '#5c3317'; ctx.fillRect(0, 186, 480, 84);
+      ctx.fillStyle = '#854d0e'; ctx.fillRect(0, 186, 480, 5);
+      // Woven Nordic runner pattern
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 224, 480, 22);
+      ctx.fillStyle = '#1e3a8a';
+      for (let rx = 8; rx < 480; rx += 16) {
+        ctx.fillRect(rx, 228, 6, 6);
+        ctx.fillRect(rx + 6, 234, 6, 6);
+      }
+
+      // Tall wooden bookcase on right with 4 color-coded shelves!
+      ctx.fillStyle = '#451a03'; ctx.fillRect(174, 34, 270, 118);
+      ctx.fillStyle = '#261206'; ctx.fillRect(180, 42, 258, 102);
+      st.colors.forEach((col) => {
+        // Shelf slot background tint
+        ctx.fillStyle = col.hex;
+        ctx.globalAlpha = 0.28;
+        ctx.fillRect(col.x, 46, 56, 94);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = col.light;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(col.x, 46, 56, 94);
+        // Existing decorative books inside slot
+        ctx.fillStyle = col.hex;
+        ctx.fillRect(col.x + 6, 66, 16, 72);
+        ctx.fillStyle = col.light;
+        ctx.fillRect(col.x + 9, 76, 10, 3);
+        ctx.fillRect(col.x + 9, 124, 10, 3);
+        // Count placed books in this color
+        let placedHere = 0;
+        for (let k = 0; k < st.placed; k++) if (st.deck[k].id === col.id) placedHere++;
+        for (let p = 0; p < placedHere; p++) {
+          ctx.fillStyle = col.hex;
+          ctx.fillRect(col.x + 24 + p * 14, 58, 12, 80);
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillRect(col.x + 26 + p * 14, 66, 8, 4);
         }
       });
 
-      // Cocoa mug on desk
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(326, 188, 56, 46);
-      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 5; ctx.strokeRect(380, 198, 12, 24);
-      ctx.fillStyle = st.cocoaStep >= 2 ? '#7c2d12' : st.cocoaStep >= 1 ? '#fef3c7' : '#334155';
-      ctx.fillRect(331, 192, 46, 12);
-      if (st.cocoaStep >= 3) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(336, 190, 8, 6); ctx.fillRect(350, 191, 8, 6); ctx.fillRect(364, 190, 8, 6);
+      // Glowing brass candlestick + hot cocoa mug on left desk
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(62, 174, 28, 12);
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(70, 144, 12, 32);
+      const flk = Math.sin(t * 14) * 2;
+      ctx.fillStyle = '#f97316'; ctx.fillRect(72, 128 + flk, 8, 14);
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(74, 132 + flk, 4, 8);
+      ctx.fillStyle = 'rgba(253,224,71,0.18)'; ctx.beginPath(); ctx.arc(76, 136, 36, 0, Math.PI * 2); ctx.fill();
+
+      // Current book in Bókatíðindi woven basket (bottom center)
+      const cur = st.deck[st.placed];
+      if (cur) {
+        ctx.fillStyle = '#78350f'; ctx.fillRect(216, 196, 118, 48);
+        ctx.fillStyle = '#b45309'; ctx.fillRect(220, 200, 110, 40);
+        // Highlighted book waiting to be shelved!
+        const bob = Math.sin(t * 5) * 2;
+        ctx.fillStyle = cur.hex; ctx.fillRect(242, 166 + bob, 66, 48);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(302, 170 + bob, 6, 40);
+        ctx.fillStyle = cur.light; ctx.fillRect(250, 178 + bob, 44, 6);
+        ctx.fillRect(256, 192 + bob, 32, 4);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(242, 166 + bob, 66, 48);
       }
 
-      // Candle-Stealer Yule Lad sneaking on left!
-      if (st.ladActive) {
-        const ly = 148 - Math.sin(t * 9) * 4;
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(16, ly, 30, 14);
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(18, ly + 14, 26, 18);
-        ctx.fillStyle = '#18181b'; ctx.fillRect(23, ly + 19, 3, 3); ctx.fillRect(35, ly + 19, 3, 3);
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(18, ly + 28, 26, 12);
-        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px monospace'; ctx.fillText('КЛИКНИ!', 8, ly - 6);
+      // Creeping Yule Lads!
+      for (const lad of st.lads) {
+        drawYuleLad(ctx, Math.round(lad.x), Math.round(lad.y), t, lad.dizzy);
       }
     } else if (countryId === 'germany') {
-      // Giant dark Nürnberg Christmas tree with warm lantern beam!
-      ctx.fillStyle = st.wrongFlash > 0 ? '#2b1218' : '#090f1d'; ctx.fillRect(0, 0, 440, 250);
-      // Warm market stalls silhouette in background
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(14, 154, 70, 96); ctx.fillRect(356, 154, 70, 96);
-      ctx.fillStyle = '#7f1d1d'; ctx.fillRect(10, 144, 78, 12); ctx.fillRect(352, 144, 78, 12);
-      // Giant layered spruce
-      ctx.fillStyle = '#78350f'; ctx.fillRect(204, 214, 32, 32);
-      ctx.fillStyle = '#14532d'; ctx.fillRect(96, 168, 248, 48);
-      ctx.fillStyle = '#166534'; ctx.fillRect(122, 122, 196, 48);
-      ctx.fillStyle = '#15803d'; ctx.fillRect(150, 78, 140, 46);
-      ctx.fillRect(178, 38, 84, 42);
-      ctx.fillStyle = '#fde047'; ctx.fillRect(212, 14, 16, 22); ctx.fillRect(204, 22, 32, 8);
+      if (st.stage === 'hunt') {
+        // Rich dark Nürnberg Christmas Square + Giant Pine Tree!
+        ctx.fillStyle = '#080e1c'; ctx.fillRect(0, 0, 480, 270);
+        // Half-timbered market stalls on left & right
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(10, 150, 76, 120); ctx.fillRect(394, 150, 76, 120);
+        ctx.fillStyle = '#7f1d1d'; ctx.fillRect(6, 138, 84, 14); ctx.fillRect(390, 138, 84, 14);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(26, 168, 22, 18); ctx.fillRect(426, 168, 22, 18);
 
-      // Decoy baubles
-      const baubles = [
-        [192, 60, '#ef4444'], [246, 66, '#fbbf24'], [166, 100, '#38bdf8'], [216, 106, '#f472b6'],
-        [272, 102, '#ef4444'], [138, 148, '#fbbf24'], [218, 150, '#ef4444'], [304, 152, '#38bdf8'],
-        [124, 196, '#f472b6'], [208, 198, '#fbbf24'], [244, 196, '#ef4444'], [316, 194, '#fbbf24'],
-      ];
-      for (const [bx, by, col] of baubles) {
-        ctx.fillStyle = col; ctx.fillRect(bx - 6, by - 6, 12, 12);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 4, by - 4, 2, 2);
-      }
-
-      // 5 Hidden Historic Ornaments
-      for (const trg of st.targets) {
-        if (trg.id === 'heart') {
-          ctx.fillStyle = '#92400e';
-          ctx.fillRect(trg.x - 10, trg.y - 7, 9, 9); ctx.fillRect(trg.x + 1, trg.y - 7, 9, 9);
-          ctx.fillRect(trg.x - 8, trg.y + 1, 16, 7); ctx.fillRect(trg.x - 4, trg.y + 7, 8, 5);
-          ctx.fillStyle = '#fef3c7'; ctx.fillRect(trg.x - 5, trg.y - 2, 10, 2);
-        } else if (trg.id === 'star') {
-          ctx.fillStyle = '#fde047';
-          ctx.fillRect(trg.x - 3, trg.y - 11, 6, 22); ctx.fillRect(trg.x - 11, trg.y - 3, 22, 6);
-          ctx.fillStyle = '#f59e0b'; ctx.fillRect(trg.x - 6, trg.y - 6, 12, 12);
-        } else if (trg.id === 'nutcracker') {
-          ctx.fillStyle = '#18181b'; ctx.fillRect(trg.x - 6, trg.y - 12, 12, 7); // tall hat
-          ctx.fillStyle = '#fde68a'; ctx.fillRect(trg.x - 5, trg.y - 5, 10, 7);  // face
-          ctx.fillStyle = '#dc2626'; ctx.fillRect(trg.x - 6, trg.y + 2, 12, 10); // red coat
-          ctx.fillStyle = '#fde047'; ctx.fillRect(trg.x - 4, trg.y + 5, 8, 2);
-        } else if (trg.id === 'bell') {
-          ctx.fillStyle = '#fbbf24';
-          ctx.fillRect(trg.x - 5, trg.y - 8, 10, 8); ctx.fillRect(trg.x - 8, trg.y, 16, 7);
-          ctx.fillStyle = '#fef08a'; ctx.fillRect(trg.x - 2, trg.y + 7, 4, 4);
-        } else if (trg.id === 'pickle') {
-          ctx.fillStyle = '#22c55e'; ctx.fillRect(trg.x - 5, trg.y - 11, 10, 22);
-          ctx.fillStyle = '#14532d'; ctx.fillRect(trg.x - 3, trg.y - 5, 2, 2); ctx.fillRect(trg.x + 1, trg.y + 3, 2, 2);
-          ctx.fillStyle = '#fef08a'; ctx.fillRect(trg.x - 2, trg.y - 14, 4, 3);
+        // Towering multi-tiered Nürnberg Christmas Tree
+        ctx.fillStyle = '#5c3317'; ctx.fillRect(224, 228, 32, 38);
+        const tiers = [
+          { y: 180, w: 268, h: 52, col: '#0f3f24' },
+          { y: 132, w: 214, h: 52, col: '#14532d' },
+          { y: 86, w: 156, h: 50, col: '#166534' },
+          { y: 42, w: 96, h: 48, col: '#15803d' },
+        ];
+        for (const tr of tiers) {
+          ctx.fillStyle = tr.col;
+          ctx.fillRect(240 - tr.w / 2, tr.y, tr.w, tr.h);
+          // Needle highlight clusters
+          ctx.fillStyle = '#22c55e';
+          for (let nx = 240 - tr.w / 2 + 12; nx < 240 + tr.w / 2 - 12; nx += 24) {
+            ctx.fillRect(nx, tr.y + tr.h - 10, 12, 4);
+          }
+          // Draped golden tinsel garland
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+          ctx.fillRect(240 - tr.w / 2 + 16, tr.y + 18, tr.w - 32, 3);
         }
-      }
+        // Star at apex
+        ctx.fillStyle = '#fde047'; ctx.fillRect(232, 12, 16, 26); ctx.fillRect(222, 20, 36, 10);
 
-      // Darkness mask with warm golden lantern beam following pointer!
-      ctx.save();
-      const grad = ctx.createRadialGradient(pointer.x, pointer.y, 24, pointer.x, pointer.y, 88);
-      grad.addColorStop(0, 'rgba(254, 240, 138, 0.08)');
-      grad.addColorStop(0.55, 'rgba(9, 13, 24, 0.5)');
-      grad.addColorStop(1, 'rgba(6, 9, 18, 0.95)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 440, 250);
-      ctx.restore();
+        // Decorative glowing red/gold baubles
+        const baubles = [
+          [212, 68, '#ef4444'], [268, 72, '#fbbf24'], [182, 114, '#38bdf8'], [238, 118, '#f472b6'],
+          [296, 112, '#ef4444'], [154, 162, '#fbbf24'], [236, 166, '#ef4444'], [324, 164, '#38bdf8'],
+          [138, 212, '#f472b6'], [228, 214, '#fbbf24'], [264, 212, '#ef4444'], [342, 210, '#fbbf24'],
+        ];
+        for (const [bx, by, col] of baubles) {
+          ctx.fillStyle = col; ctx.fillRect(bx - 6, by - 6, 12, 12);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 4, by - 4, 3, 3);
+        }
 
-      for (const trg of st.targets) {
-        if (trg.found) {
-          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-          ctx.strokeRect(trg.x - 14, trg.y - 14, 28, 28);
+        // 5 Handcrafted Historic Ornaments!
+        for (const trg of st.targets) {
+          if (trg.id === 'heart') {
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(trg.x - 11, trg.y - 8, 10, 10); ctx.fillRect(trg.x + 1, trg.y - 8, 10, 10);
+            ctx.fillRect(trg.x - 9, trg.y + 1, 18, 8); ctx.fillRect(trg.x - 4, trg.y + 8, 8, 5);
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(trg.x - 6, trg.y - 2, 12, 3);
+          } else if (trg.id === 'star') {
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(trg.x - 3, trg.y - 12, 6, 24); ctx.fillRect(trg.x - 12, trg.y - 3, 24, 6);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(trg.x - 6, trg.y - 6, 12, 12);
+          } else if (trg.id === 'nutcracker') {
+            ctx.fillStyle = '#18181b'; ctx.fillRect(trg.x - 7, trg.y - 14, 14, 8);
+            ctx.fillStyle = '#fde68a'; ctx.fillRect(trg.x - 6, trg.y - 6, 12, 8);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(trg.x - 7, trg.y + 2, 14, 12);
+            ctx.fillStyle = '#fde047'; ctx.fillRect(trg.x - 5, trg.y + 6, 10, 2);
+          } else if (trg.id === 'bell') {
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(trg.x - 6, trg.y - 10, 12, 10); ctx.fillRect(trg.x - 9, trg.y, 18, 8);
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(trg.x - 2, trg.y + 8, 4, 4);
+          } else if (trg.id === 'pickle') {
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(trg.x - 6, trg.y - 12, 12, 24);
+            ctx.fillStyle = '#14532d'; ctx.fillRect(trg.x - 3, trg.y - 6, 2, 2); ctx.fillRect(trg.x + 2, trg.y + 4, 2, 2);
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(trg.x - 2, trg.y - 15, 4, 3);
+          }
+        }
+
+        // Warm Lantern Darkness Mask
+        ctx.save();
+        const fl = 4 * Math.sin(t * 9);
+        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 24, pointer.x, pointer.y, 92 + fl);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0.08)');
+        grad.addColorStop(0.55, 'rgba(9, 13, 24, 0.5)');
+        grad.addColorStop(1, 'rgba(5, 8, 16, 0.96)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 480, 270);
+        ctx.restore();
+
+        // Subtle brass lantern cursor ring
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 14, 0, Math.PI * 2); ctx.stroke();
+
+        for (const trg of st.targets) {
+          if (trg.found) {
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+            ctx.strokeRect(trg.x - 15, trg.y - 15, 30, 30);
+          }
+        }
+      } else {
+        // Part 2: Pouring steaming Glühwein at the Nürnberg wooden counter!
+        ctx.fillStyle = '#1f121b'; ctx.fillRect(0, 0, 480, 270);
+        // Festive awning & fairy bulbs at top
+        for (let i = 0; i < 12; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#b91c1c' : '#fef3c7';
+          ctx.fillRect(i * 40, 0, 40, 24);
+        }
+        // Copper Glühwein cauldron pouring spout
+        ctx.fillStyle = '#b45309'; ctx.fillRect(190, 36, 100, 42);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(202, 42, 76, 12);
+        ctx.fillStyle = '#78350f'; ctx.fillRect(232, 76, 16, 16);
+        // Pouring ruby stream!
+        if (st.pouring) {
+          ctx.fillStyle = '#9f1239'; ctx.fillRect(236, 92, 8, 120);
+          ctx.fillStyle = '#fb7185'; ctx.fillRect(238, 92, 2, 120);
+        }
+        // Wooden counter
+        ctx.fillStyle = '#5c3317'; ctx.fillRect(0, 218, 480, 52);
+        ctx.fillStyle = '#854d0e'; ctx.fillRect(0, 218, 480, 5);
+        // Giant ceramic market mug in center
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(192, 120, 96, 100);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8; ctx.strokeRect(286, 138, 22, 54);
+        // Inner cutaway meter
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(202, 128, 76, 84);
+        // Ruby mulled wine fill!
+        const fh = Math.round((st.fill / 100) * 84);
+        ctx.fillStyle = '#9f1239'; ctx.fillRect(202, 212 - fh, 76, fh);
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(202, 212 - fh, 76, 4);
+        // Golden sweet-spot zone (64..90%)
+        const zTop = 212 - Math.round(0.90 * 84);
+        const zBot = 212 - Math.round(0.64 * 84);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+        ctx.fillRect(202, zTop, 76, zBot - zTop);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.strokeRect(202, zTop, 76, zBot - zTop);
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 9px monospace';
+        ctx.fillText('ЗОНА', 298, zTop + 14);
+        // Completed mini mugs on left counter
+        for (let m = 0; m < st.mugsDone; m++) {
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(36 + m * 38, 186, 26, 32);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(42 + m * 38, 198, 14, 6);
         }
       }
     } else if (countryId === 'catalonia') {
-      // Cozy Catalan hearth + smiling Caga Tió + scrolling rhythm staff!
-      ctx.fillStyle = '#1f1428'; ctx.fillRect(0, 0, 440, 250);
-      // Warm fireplace glow on left
-      ctx.fillStyle = '#3b180e'; ctx.fillRect(14, 42, 74, 128);
-      ctx.fillStyle = '#f97316'; ctx.fillRect(30, 114 + Math.sin(t * 10) * 3, 40, 42);
-      ctx.fillStyle = '#fde047'; ctx.fillRect(38, 126 + Math.cos(t * 12) * 3, 24, 28);
-      // Floor
-      ctx.fillStyle = '#451a03'; ctx.fillRect(0, 168, 440, 82);
-
-      const by = -Math.sin(st.bounce * Math.PI) * 14;
-      // Smiling Caga Tió log
-      ctx.fillStyle = '#78350f'; ctx.fillRect(138, 152 + by, 10, 20); ctx.fillRect(184, 152 + by, 10, 20);
-      ctx.fillStyle = '#92400e'; ctx.fillRect(122, 92 + by, 188, 62);
-      if (st.fed.has('blanket') || st.stage === 'rhythm') {
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(192, 90 + by, 120, 62);
-        ctx.fillStyle = '#fde047'; ctx.fillRect(192, 108 + by, 120, 5); ctx.fillRect(192, 130 + by, 120, 5);
-        ctx.fillStyle = '#15803d'; ctx.fillRect(224, 90 + by, 8, 62); ctx.fillRect(268, 90 + by, 8, 62);
+      // Rich Barcelona living room with stone hearth & animated Caga Tió!
+      ctx.fillStyle = '#24162b'; ctx.fillRect(0, 0, 480, 270);
+      // Catalan pennant banner across top
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#dc2626' : '#facc15';
+        ctx.fillRect(i * 40 + 8, 8, 24, 14);
       }
-      ctx.fillStyle = '#fde68a'; ctx.fillRect(112, 92 + by, 48, 62);
-      ctx.fillStyle = '#18181b'; ctx.fillRect(122, 108 + by, 6, 6); ctx.fillRect(142, 108 + by, 6, 6);
-      ctx.fillStyle = '#fb7185'; ctx.fillRect(116, 118 + by, 6, 5); ctx.fillRect(148, 118 + by, 6, 5);
+      drawFireplace(ctx, 18, 62, 86, 122, t);
+      // Terracotta tiled floor
+      ctx.fillStyle = '#7c2d12'; ctx.fillRect(0, 184, 480, 86);
+      ctx.fillStyle = '#9a3412';
+      for (let tx = 0; tx < 480; tx += 32) ctx.fillRect(tx, 184, 28, 4);
+
+      const by = -Math.sin(st.bounce * Math.PI) * 16;
+      // Expressive Caga Tió!
+      ctx.fillStyle = '#5c3317'; ctx.fillRect(160, 166 + by, 12, 22); ctx.fillRect(212, 166 + by, 12, 22);
+      ctx.fillStyle = '#92400e'; ctx.fillRect(142, 98 + by, 206, 70);
+      // Wood bark grain lines
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(184, 114 + by, 40, 4); ctx.fillRect(202, 144 + by, 48, 4);
+      // Woven tartan blanket
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(216, 96 + by, 134, 70);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(216, 114 + by, 134, 5); ctx.fillRect(216, 140 + by, 134, 5);
+      ctx.fillStyle = '#15803d'; ctx.fillRect(250, 96 + by, 9, 70); ctx.fillRect(302, 96 + by, 9, 70);
+      // Cream wood face with blinking eyes & smile
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(130, 98 + by, 54, 70);
+      const blink = Math.sin(t * 2.5) > 0.96;
+      ctx.fillStyle = '#18181b';
+      if (blink) {
+        ctx.fillRect(140, 120 + by, 8, 2); ctx.fillRect(162, 120 + by, 8, 2);
+      } else {
+        ctx.fillRect(141, 116 + by, 7, 7); ctx.fillRect(163, 116 + by, 7, 7);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(143, 118 + by, 2, 2); ctx.fillRect(165, 118 + by, 2, 2);
+      }
+      ctx.fillStyle = '#fb7185'; ctx.fillRect(135, 128 + by, 7, 5); ctx.fillRect(172, 128 + by, 7, 5);
       ctx.fillStyle = st.garlicFace > 0 ? '#18181b' : '#dc2626';
-      ctx.fillRect(126, 128 + by, 18, 6);
-      // Red Barretina cap
-      ctx.fillStyle = '#dc2626'; ctx.fillRect(112, 70 + by, 48, 22); ctx.fillRect(98, 76 + by, 18, 14);
-      ctx.fillStyle = '#18181b'; ctx.fillRect(112, 88 + by, 48, 4);
+      ctx.fillRect(146, 140 + by, 20, 7);
+      // Red Catalan Barretina cap
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(130, 74 + by, 54, 24); ctx.fillRect(114, 80 + by, 20, 16);
+      ctx.fillStyle = '#18181b'; ctx.fillRect(130, 94 + by, 54, 5);
 
-      if (st.onionOut) {
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(334, 148, 24, 20);
-        ctx.fillStyle = '#22c55e'; ctx.fillRect(343, 134, 6, 14);
-      }
-      for (const cd of st.candies) {
-        ctx.fillStyle = cd.color; ctx.fillRect(cd.x, cd.y, 8, 8);
-      }
-
-      // Scrolling Guitar-Hero / Taiko Rhythm Track at bottom!
+      // Swinging wooden stick during rhythm!
       if (st.stage === 'rhythm') {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fillRect(24, 194, 392, 40);
-        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(24, 194, 392, 40);
-        // Target circle at x=96
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.32)';
-        ctx.beginPath(); ctx.arc(96, 214, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        ctx.translate(316, 66);
+        ctx.rotate(-0.45 + st.stickSwing * 0.95);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(-52, -4, 56, 8);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(-54, -5, 8, 10);
+        ctx.restore();
+      }
+
+      if (st.stage === 'feed') {
+        // Bouncing treats to click!
+        for (const tr of st.treats) {
+          if (tr.kind === 'orange') {
+            ctx.fillStyle = '#f97316'; ctx.fillRect(tr.x - 12, tr.y - 12, 24, 22);
+            ctx.fillStyle = '#fdba74'; ctx.fillRect(tr.x - 8, tr.y - 8, 6, 6);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(tr.x - 2, tr.y - 16, 6, 5);
+          } else if (tr.kind === 'turron') {
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(tr.x - 14, tr.y - 9, 28, 18);
+            ctx.fillStyle = '#92400e'; ctx.fillRect(tr.x - 10, tr.y - 5, 5, 5); ctx.fillRect(tr.x + 3, tr.y, 5, 5);
+          } else {
+            // Garlic trap!
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(tr.x - 11, tr.y - 8, 22, 18);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(tr.x - 3, tr.y - 16, 6, 9);
+            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 9px monospace'; ctx.fillText('✕', tr.x - 3, tr.y + 4);
+          }
+        }
+      } else {
+        // Scrolling Rhythm Track
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fillRect(24, 210, 432, 44);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(24, 210, 432, 44);
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.34)';
+        ctx.beginPath(); ctx.arc(104, 232, 18, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(96, 214, 16, 0, Math.PI * 2); ctx.stroke();
-        // Incoming musical notes
+        ctx.beginPath(); ctx.arc(104, 232, 18, 0, Math.PI * 2); ctx.stroke();
         for (const n of st.notes) {
           ctx.fillStyle = n.color;
-          ctx.beginPath(); ctx.arc(n.x, 214, 11, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px monospace'; ctx.fillText('♪', n.x - 4, 218);
+          ctx.beginPath(); ctx.arc(n.x, 232, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(n.x - 3, 228, 6, 8);
         }
+      }
+
+      if (st.onionOut) {
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(374, 158, 28, 24);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(384, 142, 8, 16);
+      }
+      for (const cd of st.candies) {
+        ctx.fillStyle = cd.color; ctx.fillRect(cd.x, cd.y, 9, 9);
       }
     } else if (countryId === 'norway') {
-      // Moonlit Norwegian fjord cabin with 2 windows & flying witches!
-      ctx.fillStyle = '#17213a'; ctx.fillRect(0, 0, 440, 250);
-      // Timber wall planks
+      // Rich Norwegian pine-log cabin with two moonlit fjord windows & swooping witches!
+      ctx.fillStyle = '#1d2742'; ctx.fillRect(0, 0, 480, 270);
       ctx.fillStyle = 'rgba(255,255,255,0.03)';
-      for (let y = 0; y < 200; y += 22) ctx.fillRect(0, y, 440, 2);
-      // Two starry fjord windows
-      for (const wx0 of [58, 256]) {
-        ctx.fillStyle = '#090e1c'; ctx.fillRect(wx0, 18, 126, 68);
-        ctx.fillStyle = '#fef08a'; ctx.fillRect(wx0 + 96, 28, 14, 14);
-        if (!st.nisseHappy) {
-          const wx = wx0 + 8 + ((t * 54 + wx0) % 98);
-          ctx.fillStyle = '#c084fc';
-          ctx.fillRect(wx, 50 + Math.sin(t * 6) * 5, 18, 4);
-          ctx.fillRect(wx + 6, 40 + Math.sin(t * 6) * 5, 6, 10);
-        }
-        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.strokeRect(wx0, 18, 126, 68);
-      }
-      ctx.fillStyle = '#475569'; ctx.fillRect(0, 206, 440, 44);
+      for (let y = 0; y < 220; y += 18) ctx.fillRect(0, y, 480, 2);
+      drawFramedWindow(ctx, 56, 16, 140, 82, t, 'fjord');
+      drawFramedWindow(ctx, 284, 16, 140, 82, t, 'fjord');
 
-      // 5 Brooms
+      // Swooping witches outside the windows!
+      if (!st.nisseHappy) {
+        for (const w0 of [56, 284]) {
+          const wx = w0 + 10 + ((t * 62 + w0) % 108);
+          const wy = 48 + Math.sin(t * 6 + w0) * 6;
+          ctx.fillStyle = '#c084fc';
+          ctx.fillRect(wx, wy, 20, 4); // broomstick
+          ctx.fillRect(wx + 6, wy - 10, 8, 10); // witch silhouette
+          ctx.fillRect(wx + 8, wy - 16, 5, 6); // pointed hat
+        }
+      }
+
+      // Floor & iron-bound storage chest on left
+      ctx.fillStyle = '#475569'; ctx.fillRect(0, 224, 480, 46);
+      ctx.fillStyle = '#78350f'; ctx.fillRect(14, 198, 44, 30);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(32, 208, 8, 8);
+
+      // 5 Brooms (being lifted by purple magic beams!)
       st.brooms.forEach((b, i) => {
         if (b.hidden) {
           ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px monospace'; ctx.fillText('✓', b.x - 5, b.baseY + 8);
         } else {
-          const isTug = i === st.tugIdx && !st.nisseHappy;
-          const bx = b.x + (isTug ? Math.sin(t * 28) * 4 : 0);
-          if (isTug) {
-            ctx.fillStyle = 'rgba(192, 132, 252, 0.25)';
-            ctx.fillRect(bx - 18, b.y - 38, 36, 76);
+          const isTarget = i === st.activeBeamIdx && !st.nisseHappy;
+          const by = b.y - b.lift;
+          if (isTarget) {
+            // Crackling violet tractor beam from window!
+            ctx.fillStyle = 'rgba(192, 132, 252, 0.24)';
+            ctx.fillRect(b.x - 16, 98, 32, by - 98 + 20);
           }
-          ctx.fillStyle = '#b45309'; ctx.fillRect(bx - 3, b.y - 36, 6, 48);
-          ctx.fillStyle = '#fbbf24'; ctx.fillRect(bx - 14, b.y + 10, 28, 20);
-          ctx.fillStyle = '#d97706'; ctx.fillRect(bx - 12, b.y + 10, 24, 4);
+          ctx.fillStyle = '#b45309'; ctx.fillRect(b.x - 3, by - 38, 6, 50);
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(b.x - 14, by + 10, 28, 22);
+          ctx.fillStyle = '#d97706'; ctx.fillRect(b.x - 12, by + 10, 24, 5);
         }
       });
 
-      if (st.porridgePlaced) {
-        ctx.fillStyle = '#f8fafc'; ctx.fillRect(198, 204, 44, 18);
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(202, 198, 36, 8);
-        ctx.fillStyle = '#fbbf24'; ctx.fillRect(216, 196, 8, 4);
-      }
+      // Steaming Risgrøt cauldron & Nisse elf in center!
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(216, 218, 48, 20);
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(220, 212, 40, 8);
+      if (st.stirs >= 1) { ctx.fillStyle = '#fbbf24'; ctx.fillRect(236, 210, 8, 4); }
       if (st.nisseHappy) {
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(208, 148, 24, 20);
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(210, 168, 20, 14);
-        ctx.fillStyle = '#f8fafc'; ctx.fillRect(205, 178, 30, 16);
-        ctx.fillStyle = '#18181b'; ctx.fillRect(214, 172, 3, 3); ctx.fillRect(223, 172, 3, 3);
+        drawYuleLad(ctx, 225, 162, t, false);
       }
     } else if (countryId === 'japan') {
-      // Vibrant snowy Tokyo Christmas neon street!
-      ctx.fillStyle = '#191329'; ctx.fillRect(0, 0, 440, 250);
-      // Neon signs in background
-      ctx.fillStyle = 'rgba(251,113,133,0.18)'; ctx.fillRect(18, 14, 168, 20);
-      ctx.fillStyle = '#fda4af'; ctx.font = 'bold 10px monospace'; ctx.fillText('TOKYO XMAS · KFC 1974', 26, 28);
-      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(282, 14, 140, 20);
-      ctx.fillStyle = '#bae6fd'; ctx.fillText('KURISUMASU KEKI', 292, 28);
+      // Sparkling 1974 snowy Tokyo Christmas street!
+      ctx.fillStyle = '#151026'; ctx.fillRect(0, 0, 480, 270);
+      // Warm neon lanterns & Ginza bokeh lights
+      const bokeh = [[42, 44, '#fb7185'], [96, 32, '#fde047'], [386, 38, '#38bdf8'], [438, 52, '#fb7185']];
+      for (const [bx, by, col] of bokeh) {
+        ctx.fillStyle = col; ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 4 + bx);
+        ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // Red-white striped KFC storefront awning at top!
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#dc2626' : '#f8fafc';
+        ctx.fillRect(i * 40, 0, 40, 20);
+      }
 
       if (st.stage === 'catch') {
-        ctx.fillStyle = '#334155'; ctx.fillRect(0, 222, 440, 28);
+        ctx.fillStyle = '#334155'; ctx.fillRect(0, 240, 480, 30);
+        // Falling chicken, golden wings, broccoli & snowballs
         for (const it of st.items) {
-          if (it.good) {
-            ctx.fillStyle = '#d97706'; ctx.fillRect(it.x - 12, it.y - 9, 24, 16);
-            ctx.fillStyle = '#fbbf24'; ctx.fillRect(it.x - 7, it.y - 6, 14, 10);
-            ctx.fillStyle = '#fef3c7'; ctx.fillRect(it.x + 10, it.y - 4, 7, 5);
+          if (it.kind === 'chicken') {
+            ctx.fillStyle = '#b45309'; ctx.fillRect(it.x - 13, it.y - 10, 26, 18);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(it.x - 9, it.y - 7, 16, 11);
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(it.x + 11, it.y - 4, 8, 6);
+          } else if (it.kind === 'gold') {
+            ctx.fillStyle = '#fde047'; ctx.fillRect(it.x - 14, it.y - 10, 28, 18);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(it.x - 8, it.y - 6, 10, 6);
           } else {
-            ctx.fillStyle = '#15803d'; ctx.fillRect(it.x - 10, it.y - 10, 20, 13);
-            ctx.fillStyle = '#4ade80'; ctx.fillRect(it.x - 4, it.y + 3, 8, 8);
+            ctx.fillStyle = '#15803d'; ctx.fillRect(it.x - 11, it.y - 10, 22, 14);
+            ctx.fillStyle = '#4ade80'; ctx.fillRect(it.x - 4, it.y + 4, 8, 8);
           }
         }
-        const bx = st.bucketX - 28;
-        ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx, 180, 56, 46);
+        // Striped KFC bucket
+        const bx = st.bucketX - 32;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx, 194, 64, 50);
         ctx.fillStyle = '#dc2626';
-        ctx.fillRect(bx, 180, 12, 46); ctx.fillRect(bx + 22, 180, 12, 46); ctx.fillRect(bx + 44, 180, 12, 46);
-        ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px monospace';
-        ctx.fillText(`${st.caught}/${st.needCatch}`, bx + 16, 208);
+        ctx.fillRect(bx, 194, 14, 50); ctx.fillRect(bx + 25, 194, 14, 50); ctx.fillRect(bx + 50, 194, 14, 50);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(bx + 18, 212, 28, 16);
+        ctx.fillStyle = '#18181b'; ctx.font = 'bold 10px monospace';
+        ctx.fillText(`${st.caught}/${st.needCatch}`, bx + 20, 224);
       } else {
-        // 5-layer Kurisumasu Kēki!
-        ctx.fillStyle = '#475569'; ctx.fillRect(0, 204, 440, 46);
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(126, 196, 188, 10);
-        if (st.cakeLayer >= 1) { ctx.fillStyle = '#fcd34d'; ctx.fillRect(148, 148, 144, 48); }
-        if (st.cakeLayer >= 2) {
-          ctx.fillStyle = '#fffbeb'; ctx.fillRect(144, 138, 152, 58);
-          ctx.fillStyle = '#fb7185'; ctx.fillRect(144, 166, 152, 8);
+        // Close-up Interactive Kurisumasu Kēki Decorating!
+        ctx.fillStyle = '#475569'; ctx.fillRect(0, 212, 480, 58);
+        // Golden cake pedestal
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(198, 212, 84, 18);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(132, 202, 216, 12);
+        // Fluffy white whipped-cream sponge cake!
+        ctx.fillStyle = '#fffbeb'; ctx.fillRect(150, 124, 180, 78);
+        ctx.fillStyle = '#fb7185'; ctx.fillRect(150, 162, 180, 10); // strawberry jam middle
+        // Piped cream swirls along top edge
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 9; i++) ctx.fillRect(152 + i * 20, 114, 14, 14);
+        // User-placed juicy strawberries!
+        for (const b of st.berries) {
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(b.x - 9, b.y - 12, 18, 22);
+          ctx.fillStyle = '#22c55e'; ctx.fillRect(b.x - 6, b.y - 17, 12, 6);
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(b.x - 4, b.y - 6, 2, 2); ctx.fillRect(b.x + 3, b.y, 2, 2);
         }
-        if (st.cakeLayer >= 3) {
-          for (const sx of [162, 208, 254]) {
-            ctx.fillStyle = '#ef4444'; ctx.fillRect(sx, 114, 18, 24);
-            ctx.fillStyle = '#22c55e'; ctx.fillRect(sx + 3, 108, 12, 6);
-          }
+        if (st.plaqueOn) {
+          ctx.fillStyle = '#78350f'; ctx.fillRect(184, 72, 112, 26);
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px monospace'; ctx.fillText('MERRY XMAS!', 198, 89);
         }
-        if (st.cakeLayer >= 4) {
-          ctx.fillStyle = '#ffffff';
-          for (let i = 0; i < 8; i++) ctx.fillRect(146 + i * 19, 130, 12, 12);
-        }
-        if (st.cakeLayer >= 5) {
-          ctx.fillStyle = '#78350f'; ctx.fillRect(166, 76, 108, 24);
-          ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px monospace'; ctx.fillText('MERRY XMAS!', 178, 92);
-          ctx.fillStyle = '#fbbf24'; ctx.fillRect(216, 54 + Math.sin(t * 10) * 2, 8, 14);
+        if (st.candleLit) {
+          ctx.fillStyle = '#fb7185'; ctx.fillRect(236, 48, 8, 24);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(236, 32 + Math.sin(t * 14) * 2, 8, 14);
         }
       }
     }
 
-    // Shared sparkle particles
+    // Shared particles & floating text
     for (const pt of particles) {
-      ctx.globalAlpha = Math.max(0, pt.life / 0.65);
+      ctx.globalAlpha = Math.max(0, pt.life / pt.max);
       ctx.fillStyle = pt.color;
-      ctx.fillRect(pt.x, pt.y, 4, 4);
+      ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
     }
     ctx.globalAlpha = 1;
+    for (const ft of floatTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+      ctx.font = 'bold 11px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#090d16'; ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+      ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
-  // ---- Main Update Loop ----
+  // ---- Main Game Loop ----
   let last = performance.now();
   function loop(now) {
     if (destroyed) return;
@@ -864,104 +1232,142 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
     last = now;
     const t = now / 1000;
 
+    if (shake > 0) shake = Math.max(0, shake - dt);
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
-      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 150 * dt; pt.life -= dt;
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 170 * dt; pt.life -= dt;
       if (pt.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.y -= 30 * dt; ft.life -= dt;
+      if (ft.life <= 0) floatTexts.splice(i, 1);
     }
 
     if (phase === 'play' && st) {
       if (countryId === 'iceland') {
-        if (!st.ladActive) {
-          st.ladTimer -= dt;
-          if (st.ladTimer <= 0) {
-            st.ladActive = true;
-            playNote(360, 0.08, 'square', 0.04, 490);
+        st.ladSpawn -= dt;
+        if (st.ladSpawn <= 0 && st.lads.length < 2) {
+          st.ladSpawn = 3.2;
+          st.lads.push({ x: -24, y: 156, vx: 26 + Math.random() * 14, dizzy: false, dizzyTimer: 0 });
+        }
+        for (let i = st.lads.length - 1; i >= 0; i--) {
+          const l = st.lads[i];
+          if (l.dizzy) {
+            l.dizzyTimer -= dt;
+            l.x -= 40 * dt;
+            if (l.dizzyTimer <= 0) st.lads.splice(i, 1);
+          } else {
+            l.x += l.vx * dt;
+            if (l.x > 64) {
+              // Reached candle — playfully bounces back after cheeky laugh!
+              l.dizzy = true; l.dizzyTimer = 0.5;
+              sfxBad(); shake = 0.08;
+              popup('ХИ-ХИ!', 74, 130, '#fb7185');
+            }
           }
         }
-      } else if (countryId === 'germany') {
-        if (st.wrongFlash > 0) st.wrongFlash = Math.max(0, st.wrongFlash - dt);
+      } else if (countryId === 'germany' && st.stage === 'pour' && st.pouring) {
+        st.fill = Math.min(100, st.fill + 62 * dt);
+        if (Math.random() < 0.35) sfxPour();
+        if (st.fill >= 100) finishPourMug();
       } else if (countryId === 'catalonia') {
         if (st.garlicFace > 0) st.garlicFace = Math.max(0, st.garlicFace - dt);
         if (st.bounce > 0) st.bounce = Math.max(0, st.bounce - dt * 3.5);
+        if (st.stickSwing > 0) st.stickSwing = Math.max(0, st.stickSwing - dt * 5);
         for (const cd of st.candies) {
-          cd.x += cd.vx * dt; cd.y += cd.vy * dt; cd.vy += 180 * dt;
-          if (cd.y > 164) { cd.y = 164; cd.vy *= -0.25; cd.vx *= 0.7; }
+          cd.x += cd.vx * dt; cd.y += cd.vy * dt; cd.vy += 190 * dt;
+          if (cd.y > 180) { cd.y = 180; cd.vy *= -0.25; cd.vx *= 0.7; }
         }
-        if (st.stage === 'rhythm' && !st.onionOut) {
-          st.spawnTimer -= dt;
-          if (st.spawnTimer <= 0) {
-            st.spawnTimer = 1.05;
-            st.notes.push({ x: 416, color: ['#fde047', '#fb7185', '#38bdf8', '#34d399'][Math.floor(Math.random() * 4)] });
+        if (st.stage === 'feed') {
+          st.treatSpawn -= dt;
+          if (st.treatSpawn <= 0 && st.treats.length < 4) {
+            st.treatSpawn = 0.9;
+            const kinds = ['orange', 'turron', 'orange', 'garlic'];
+            st.treats.push({
+              x: 130 + Math.random() * 310,
+              y: 256,
+              vx: (Math.random() - 0.5) * 45,
+              vy: -175 - Math.random() * 45,
+              kind: kinds[Math.floor(Math.random() * kinds.length)],
+              get good() { return this.kind !== 'garlic'; },
+            });
+          }
+          for (let i = st.treats.length - 1; i >= 0; i--) {
+            const tr = st.treats[i];
+            tr.x += tr.vx * dt; tr.y += tr.vy * dt; tr.vy += 180 * dt;
+            if (tr.y > 276) st.treats.splice(i, 1);
+          }
+        } else if (st.stage === 'rhythm' && !st.onionOut) {
+          st.noteSpawn -= dt;
+          if (st.noteSpawn <= 0) {
+            st.noteSpawn = 0.95;
+            st.notes.push({ x: 452, color: ['#fde047', '#fb7185', '#38bdf8', '#34d399'][Math.floor(Math.random() * 4)] });
           }
           for (let i = st.notes.length - 1; i >= 0; i--) {
-            st.notes[i].x -= 135 * dt;
+            st.notes[i].x -= 148 * dt;
             if (st.notes[i].x < 40) st.notes.splice(i, 1);
           }
         }
-      } else if (countryId === 'norway') {
-        if (!st.failed && !st.nisseHappy) {
-          st.timeLeft -= dt;
-          const te = root.querySelector('#x25-nor-t');
-          if (te) te.textContent = String(Math.max(0, Math.ceil(st.timeLeft)));
-          st.tugTimer -= dt;
-          if (st.tugTimer <= 0) {
-            st.tugTimer = 1.6;
-            const alive = st.brooms.map((b, i) => (!b.hidden ? i : -1)).filter((i) => i >= 0);
-            if (alive.length) st.tugIdx = alive[Math.floor(Math.random() * alive.length)];
+      } else if (countryId === 'norway' && !st.failed && !st.nisseHappy) {
+        st.timeLeft -= dt;
+        const te = root.querySelector('#x25-nor-t');
+        if (te) te.textContent = String(Math.max(0, Math.ceil(st.timeLeft)));
+        st.beamTimer -= dt;
+        if (st.beamTimer <= 0) {
+          st.beamTimer = 2.0;
+          const alive = st.brooms.map((b, i) => (!b.hidden ? i : -1)).filter((i) => i >= 0);
+          if (alive.length) st.activeBeamIdx = alive[Math.floor(Math.random() * alive.length)];
+        }
+        st.brooms.forEach((b, i) => {
+          if (!b.hidden) {
+            if (i === st.activeBeamIdx) b.lift = Math.min(72, b.lift + 28 * dt);
+            else b.lift = Math.max(0, b.lift - 22 * dt);
           }
-          st.brooms.forEach((b, i) => {
-            if (!b.hidden) {
-              const targetY = i === st.tugIdx ? b.baseY - 18 : b.baseY;
-              b.y += (targetY - b.y) * Math.min(1, dt * 5);
-            }
-          });
-          if (st.timeLeft <= 0) {
-            st.failed = true;
-            sfxBad();
-            renderControls();
-          }
+        });
+        if (st.timeLeft <= 0) {
+          st.failed = true;
+          sfxBad();
+          renderControls();
         }
       } else if (countryId === 'japan' && st.stage === 'catch') {
-        if (keys.left) st.bucketX = Math.max(36, st.bucketX - 240 * dt);
-        if (keys.right) st.bucketX = Math.min(404, st.bucketX + 240 * dt);
+        if (keys.left) st.bucketX = Math.max(40, st.bucketX - 270 * dt);
+        if (keys.right) st.bucketX = Math.min(440, st.bucketX + 270 * dt);
         st.spawnTimer -= dt;
         if (st.spawnTimer <= 0) {
-          st.spawnTimer = 0.56;
-          st.items.push({
-            x: 34 + Math.random() * 372,
-            y: -12,
-            vy: 96 + Math.random() * 54,
-            good: Math.random() > 0.28,
-          });
+          st.spawnTimer = 0.48;
+          const r = Math.random();
+          const kind = r < 0.16 ? 'gold' : r < 0.74 ? 'chicken' : 'bad';
+          st.items.push({ x: 36 + Math.random() * 408, y: -12, vy: 108 + Math.random() * 62, kind });
         }
         for (let i = st.items.length - 1; i >= 0; i--) {
           const it = st.items[i];
           it.y += it.vy * dt;
-          if (it.y >= 174 && it.y <= 206 && Math.abs(it.x - st.bucketX) <= 34) {
+          if (it.y >= 186 && it.y <= 220 && Math.abs(it.x - st.bucketX) <= 38) {
             st.items.splice(i, 1);
-            if (it.good) {
-              st.caught++;
-              sfxGood();
-              spawnSparks(st.bucketX, 178, '#fde047', 8);
+            if (it.kind !== 'bad') {
+              const pts = it.kind === 'gold' ? 2 : 1;
+              st.caught = Math.min(st.needCatch, st.caught + pts);
+              if (it.kind === 'gold') sfxPerfect(); else sfxGood();
+              sparks(st.bucketX, 192, it.kind === 'gold' ? '#fde047' : '#fbbf24', 10);
+              popup(it.kind === 'gold' ? '+2 ЗОЛОТОЕ!' : '+1', st.bucketX, 174, '#fde047');
               if (st.caught >= st.needCatch) {
-                st.stage = 'cake';
+                st.stage = 'decorate';
                 st.items = [];
               }
               renderControls();
             } else {
-              sfxBad();
-              st.note = 'Ой, брокколи! Лови только золотистую курочку!';
-              renderControls();
+              sfxBad(); shake = 0.12;
+              popup('БРОККОЛИ!', st.bucketX, 174, '#fb7185');
             }
-          } else if (it.y > 256) {
+          } else if (it.y > 276) {
             st.items.splice(i, 1);
           }
         }
       }
     }
 
-    drawScene(t);
+    draw(t);
     rafId = requestAnimationFrame(loop);
   }
 
@@ -983,20 +1389,14 @@ export function christmasPostMark(ctx, t, lit) {
   ctx.save();
   ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
   ctx.fillRect(x - 6, y + 32, 42, 4);
-
-  // Festive European Market Arch + Red Postbox!
   ctx.fillStyle = '#78350f';
-  ctx.fillRect(x, y + 6, 4, 26);
-  ctx.fillRect(x + 26, y + 6, 4, 26);
-  ctx.fillStyle = '#15803d';
-  ctx.fillRect(x - 2, y + 2, 34, 6);
-  // Twinkling fairy bulbs on arch
+  ctx.fillRect(x, y + 6, 4, 26); ctx.fillRect(x + 26, y + 6, 4, 26);
+  ctx.fillStyle = '#15803d'; ctx.fillRect(x - 2, y + 2, 34, 6);
   const cols = ['#fde047', '#ef4444', '#38bdf8', '#fde047'];
   for (let i = 0; i < 4; i++) {
     ctx.fillStyle = lit && Math.sin(t * 5 + i) > -0.3 ? cols[i] : '#64748b';
     ctx.fillRect(x + 2 + i * 8, y + 4, 3, 3);
   }
-  // Mini red postbox & parcels inside arch
   ctx.fillStyle = '#dc2626'; ctx.fillRect(x + 8, y + 14, 10, 18);
   ctx.fillStyle = '#fde047'; ctx.fillRect(x + 11, y + 20, 4, 4);
   ctx.fillStyle = '#d97706'; ctx.fillRect(x + 19, y + 23, 7, 9);

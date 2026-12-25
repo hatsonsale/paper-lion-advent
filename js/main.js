@@ -1,7 +1,7 @@
 import {neptuneDay} from './flood.js?v=76';
 import {floodMark} from './floodArt.js?v=76';
 import {mountTetrisGame, tetrisMark} from './tetrisGame.js?v=81';
-import {mountCountryMiniGame, christmasPostMark, COUNTRIES} from './christmasPostGame.js?v=84';
+import {mountCountryMiniGame, christmasPostMark, COUNTRIES} from './christmasPostGame.js?v=86';
 import {
   createChristmasMarketScene,
   enterChristmasMarket,

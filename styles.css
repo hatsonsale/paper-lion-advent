@@ -4468,9 +4468,9 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 #x25-cv {
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   height: auto;
-  aspect-ratio: 440 / 250;
+  aspect-ratio: 480 / 270;
   display: block;
   image-rendering: pixelated;
   border-radius: 10px;
