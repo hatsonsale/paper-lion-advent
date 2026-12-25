@@ -541,3 +541,151 @@ export function renderChristmasMarket(ctx, scene, tick, isDay25Done) {
     ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
   }
 }
+
+// ============================================================================
+// European Christmas Market atmosphere along the main winter road between stations!
+// Overhead twinkling festoon arches, wooden mulled-wine & gingerbread kiosks,
+// glowing mini Christmas trees, and animated strolling festive visitors.
+// ============================================================================
+function drawRoadKiosk(ctx, x, y, awA, awB, kind, tick) {
+  // Shadow
+  ctx.fillStyle = 'rgba(9, 13, 24, 0.34)';
+  ctx.fillRect(x - 20, y + 8, 40, 5);
+  // Warm golden spill on snow
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+  ctx.fillRect(x - 24, y - 4, 48, 16);
+  // Wooden stall body
+  ctx.fillStyle = '#5c3317';
+  ctx.fillRect(x - 18, y - 16, 36, 25);
+  // Glowing lit window
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(x - 14, y - 11, 28, 11);
+  // Inside goods
+  if (kind === 'mulled') {
+    ctx.fillStyle = '#991b1b';
+    ctx.fillRect(x - 10, y - 6, 7, 6);
+    ctx.fillRect(x + 2, y - 6, 7, 6);
+    // Rising steam
+    const sy = Math.sin(tick * 0.08 + x) * 2;
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.fillRect(x - 7, y - 15 + sy, 2, 4);
+    ctx.fillRect(x + 5, y - 16 - sy, 2, 4);
+  } else if (kind === 'ginger') {
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(x - 11, y - 9, 5, 5);
+    ctx.fillRect(x - 3, y - 9, 5, 5);
+    ctx.fillRect(x + 5, y - 9, 5, 5);
+  } else {
+    // Toys & ornaments
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(x - 10, y - 8, 5, 5);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(x - 2, y - 8, 5, 5);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(x + 6, y - 8, 5, 5);
+  }
+  // Wooden counter
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x - 19, y, 38, 9);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x - 19, y - 1, 38, 2);
+  // Striped European awning + snow cap
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = i % 2 === 0 ? awA : awB;
+    ctx.fillRect(x - 21 + i * 7, y - 22, 7, 7);
+  }
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x - 21, y - 24, 42, 2);
+  // Fairy bulbs under roof
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = Math.sin(tick * 0.09 + i + y) > -0.25 ? '#fde047' : '#78350f';
+    ctx.fillRect(x - 16 + i * 8, y - 14, 2, 2);
+  }
+}
+
+function drawRoadFestoon(ctx, y, tick) {
+  // Wooden lantern poles on left & right of path
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(46, y - 18, 3, 24);
+  ctx.fillRect(431, y - 18, 3, 24);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(45, y - 20, 5, 4);
+  ctx.fillRect(430, y - 20, 5, 4);
+  // Curved string across road
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(48, y - 16);
+  ctx.quadraticCurveTo(240, y + 2, 432, y - 16);
+  ctx.stroke();
+  const cols = ['#fde047', '#fb7185', '#34d399', '#38bdf8', '#fbbf24'];
+  for (let i = 1; i < 16; i++) {
+    const f = i / 16;
+    const bx = 48 + 384 * f;
+    const by = y - 16 + Math.sin(f * Math.PI) * 10;
+    const lit = Math.sin(tick * 0.08 + i * 1.3 + y) > -0.35;
+    ctx.fillStyle = lit ? cols[i % cols.length] : '#475569';
+    ctx.fillRect(Math.round(bx), Math.round(by), 2, 2);
+  }
+}
+
+function drawRoadMiniTree(ctx, x, y, tick) {
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(x - 9, y + 2, 18, 4);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x - 2, y - 2, 4, 5);
+  ctx.fillStyle = '#14532d'; ctx.fillRect(x - 10, y - 9, 20, 8);
+  ctx.fillStyle = '#166534'; ctx.fillRect(x - 7, y - 16, 14, 8);
+  ctx.fillStyle = '#15803d'; ctx.fillRect(x - 4, y - 22, 8, 7);
+  ctx.fillStyle = '#fde047'; ctx.fillRect(x - 1, y - 25, 3, 3);
+  const bulbs = [[-5, -6, '#ef4444'], [4, -6, '#38bdf8'], [-2, -13, '#fde047'], [3, -12, '#fb7185']];
+  bulbs.forEach(([ox, oy, col], i) => {
+    ctx.fillStyle = Math.sin(tick * 0.1 + i + x) > -0.3 ? col : '#1e293b';
+    ctx.fillRect(x + ox, y + oy, 2, 2);
+  });
+}
+
+export function drawRoadMarketAtmosphere(ctx, tick) {
+  // 1. Twinkling European festoon arches stretched between stations
+  const festoonYs = [1380, 1605, 1840, 1938, 2028, 2118, 2208, 2298, 2388];
+  for (const fy of festoonYs) {
+    drawRoadFestoon(ctx, fy, tick);
+  }
+
+  // 2. Cozy wooden European market kiosks tucked off the path between stations
+  const kiosks = [
+    { x: 64, y: 1852, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
+    { x: 422, y: 1945, a: '#15803d', b: '#fde047', kind: 'ginger' },
+    { x: 66, y: 2036, a: '#dc2626', b: '#f8fafc', kind: 'toys' },
+    { x: 424, y: 2124, a: '#1d4ed8', b: '#fef08a', kind: 'mulled' },
+    { x: 420, y: 2216, a: '#b91c1c', b: '#fbbf24', kind: 'ginger' },
+    { x: 68, y: 2306, a: '#15803d', b: '#f8fafc', kind: 'mulled' },
+    { x: 416, y: 2402, a: '#dc2626', b: '#fde047', kind: 'toys' },
+  ];
+  for (const k of kiosks) {
+    drawRoadKiosk(ctx, k.x, k.y, k.a, k.b, k.kind, tick);
+  }
+
+  // 3. Extra glowing decorated Christmas trees along the lower festive road
+  const roadTrees = [
+    [98, 1872], [386, 1962], [104, 2054], [382, 2142],
+    [384, 2236], [106, 2324], [380, 2418], [104, 2468],
+  ];
+  for (const [tx, ty] of roadTrees) {
+    drawRoadMiniTree(ctx, tx, ty, tick);
+  }
+
+  // 4. Strolling European market-goers walking between stations with warm mugs!
+  const walkers = [
+    { baseX: 118, span: 48, y: 1864, spd: 0.008, coat: '#b91c1c', hat: '#fef3c7', scarf: '#fbbf24', ph: 0.2 },
+    { baseX: 356, span: 44, y: 1956, spd: 0.007, coat: '#1d4ed8', hat: '#ef4444', scarf: '#f8fafc', ph: 1.8 },
+    { baseX: 116, span: 46, y: 2048, spd: 0.009, coat: '#15803d', hat: '#fde047', scarf: '#ef4444', ph: 3.1 },
+    { baseX: 352, span: 42, y: 2138, spd: 0.008, coat: '#7c3aed', hat: '#fbcfe8', scarf: '#fde047', ph: 4.5 },
+    { baseX: 358, span: 46, y: 2230, spd: 0.007, coat: '#9a3412', hat: '#38bdf8', scarf: '#fef3c7', ph: 2.4 },
+    { baseX: 114, span: 50, y: 2320, spd: 0.008, coat: '#0f766e', hat: '#fb7185', scarf: '#fef08a', ph: 0.9 },
+    { baseX: 350, span: 44, y: 2412, spd: 0.007, coat: '#b91c1c', hat: '#fde047', scarf: '#f8fafc', ph: 5.3 },
+  ];
+  for (const w of walkers) {
+    const wave = Math.sin(tick * w.spd + w.ph);
+    const dir = Math.cos(tick * w.spd + w.ph) >= 0 ? 1 : -1;
+    drawVisitor(ctx, { x: w.baseX + wave * w.span, y: w.y, vx: dir, coat: w.coat, hat: w.hat, scarf: w.scarf, phase: w.ph }, tick);
+  }
+}
+
