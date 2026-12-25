@@ -1385,7 +1385,7 @@ export function mountCountryMiniGame(container, countryId, onCountryDone) {
 // Glowing 8-bit European Christmas Market Gate & Postbox on the main winter map (Station 25)
 export function christmasPostMark(ctx, t, lit) {
   const x = 368;
-  const y = 2314;
+  const y = 2634;
   ctx.save();
   ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
   ctx.fillRect(x - 6, y + 32, 42, 4);

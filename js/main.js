@@ -1,7 +1,7 @@
 import {neptuneDay} from './flood.js?v=76';
 import {floodMark} from './floodArt.js?v=76';
 import {mountTetrisGame, tetrisMark} from './tetrisGame.js?v=81';
-import {mountCountryMiniGame, christmasPostMark, COUNTRIES} from './christmasPostGame.js?v=86';
+import {mountCountryMiniGame, christmasPostMark, COUNTRIES} from './christmasPostGame.js?v=92';
 import {
   createChristmasMarketScene,
   enterChristmasMarket,
@@ -10,7 +10,7 @@ import {
   handleChristmasMarketClick,
   saveMarketStamps,
   drawRoadMarketAtmosphere,
-} from './christmasMarketRealm.js?v=91';
+} from './christmasMarketRealm.js?v=92';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -55,7 +55,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=84';
+} from './days.js?v=92';
 import { sound } from './audio.js?v=88';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';

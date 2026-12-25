@@ -785,41 +785,83 @@ const CROWD_COATS = ['#b91c1c', '#1d4ed8', '#15803d', '#7c3aed', '#9a3412', '#0f
 const CROWD_HATS = ['#fef3c7', '#ef4444', '#fde047', '#fbcfe8', '#38bdf8', '#fb7185', '#f8fafc', '#34d399'];
 const CROWD_SCARVES = ['#fbbf24', '#f8fafc', '#ef4444', '#fde047', '#fef3c7', '#38bdf8', '#fb7185'];
 const CROWD_LINES = [
-  'С Рождеством!',
-  'Ой, глинтвейн!',
-  'Не протолкнуться!',
-  'Толпище!!',
-  'Проходите!',
-  'Merry Xmas!',
+  'Вас тут не стояло!',
+  'Я просто спросить!',
+  'Ой, мой глинтвейн!',
+  'Кто крайний?!',
+  'Не толкайтесь!',
   'Куда без очереди?!',
-  'С наступающим!',
+  'Толпище!!',
+  'С Рождеством!',
+  'Двигаемся!',
+  'Merry Xmas!',
   'Осторожно, пряник!',
-  'Ой-ой!',
-  'Какая ёлка!',
+  'Не протолкнуться!',
 ];
 
-// Generate a MASSIVE bustling European Christmas crowd (260 pedestrians!) packed along the avenue
-const ROAD_CROWD = Array.from({ length: 260 }, (_, i) => {
-  const rowY = 175 + Math.floor(i * 9.6) + ((i * 17) % 14) - 7;
-  const center = 56 + ((i * 113) % 368);
-  return {
-    x: center,
-    y: rowY,
-    homeX: center,
-    homeY: rowY,
-    span: 28 + (i % 5) * 18,
-    vx: (i % 2 === 0 ? 1 : -1) * (0.24 + (i % 6) * 0.06),
-    pushX: 0,
-    pushY: 0,
-    coat: CROWD_COATS[i % CROWD_COATS.length],
-    hat: CROWD_HATS[(i * 3) % CROWD_HATS.length],
-    scarf: CROWD_SCARVES[(i * 5) % CROWD_SCARVES.length],
-    bag: i % 2 === 0 ? ['#ef4444', '#22c55e', '#fde047', '#38bdf8'][i % 4] : null,
-    phase: i * 0.91,
-    bubble: '',
-    bubbleTimer: 0,
-  };
-});
+const ANYA_CALM_LINES = [
+  'Я спокойна… 😇',
+  'Никому не хамим…',
+  'Глубокий вдох…',
+  'Я не токсичная!',
+  'С Рождеством… 🙂',
+  'Терпим, терпим…',
+];
+let anyaCalmText = '';
+let anyaCalmTimer = 0;
+
+// MASSIVE 320-person bustling Christmas crowd along the entire street + 90-person snaking QUEUE from Day 24 to Day 25!
+const ROAD_CROWD = [
+  // 320 festive pedestrians packed across the whole winter avenue (y = 175..2960)
+  ...Array.from({ length: 320 }, (_, i) => {
+    const rowY = 175 + Math.floor(i * 8.6) + ((i * 17) % 12) - 6;
+    const center = 48 + ((i * 113) % 384);
+    return {
+      x: center,
+      y: rowY,
+      homeX: center,
+      homeY: rowY,
+      span: 24 + (i % 5) * 16,
+      vx: (i % 2 === 0 ? 1 : -1) * (0.22 + (i % 6) * 0.05),
+      pushX: 0,
+      pushY: 0,
+      coat: CROWD_COATS[i % CROWD_COATS.length],
+      hat: CROWD_HATS[(i * 3) % CROWD_HATS.length],
+      scarf: CROWD_SCARVES[(i * 5) % CROWD_SCARVES.length],
+      bag: i % 2 === 0 ? ['#ef4444', '#22c55e', '#fde047', '#38bdf8'][i % 4] : null,
+      phase: i * 0.91,
+      bubble: '',
+      bubbleTimer: 0,
+      isQueue: false,
+    };
+  }),
+  // 90-person DENSE SNAKING QUEUE directly along the 410px approach from Day 24 (y=2265) to Day 25 (y=2650)!
+  ...Array.from({ length: 90 }, (_, i) => {
+    const frac = i / 89;
+    const qY = 2265 + frac * 385;
+    // Snaking queue tightly hugging the path from x=164 to x=342 with festive zigzags
+    const baseX = 164 + (342 - 164) * frac + Math.sin(frac * Math.PI * 5) * 34;
+    const jitterX = ((i % 3) - 1) * 14;
+    return {
+      x: baseX + jitterX,
+      y: qY,
+      homeX: baseX + jitterX,
+      homeY: qY,
+      span: 6,
+      vx: (i % 2 === 0 ? 1 : -1) * 0.08,
+      pushX: 0,
+      pushY: 0,
+      coat: CROWD_COATS[(i + 2) % CROWD_COATS.length],
+      hat: CROWD_HATS[(i * 5) % CROWD_HATS.length],
+      scarf: CROWD_SCARVES[(i * 3) % CROWD_SCARVES.length],
+      bag: i % 2 === 1 ? ['#ef4444', '#fde047', '#22c55e'][i % 3] : null,
+      phase: i * 0.63,
+      bubble: '',
+      bubbleTimer: 0,
+      isQueue: true,
+    };
+  }),
+];
 
 function drawCrowdPerson(ctx, p, tick) {
   const x = Math.round(p.x + p.pushX);
@@ -877,17 +919,26 @@ function drawCrowdPerson(ctx, p, tick) {
 }
 
 export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null) {
-  // 1. Dense twinkling European pine-and-star festoon arches EVERY ~125px from top to bottom!
-  for (let fy = 185; fy <= 2640; fy += 125) {
+  // 1. Dense twinkling European pine-and-star festoon arches EVERY ~120px from top to bottom!
+  for (let fy = 185; fy <= 2960; fy += 120) {
     if (fy < camY - 60 || fy > camY + 360) continue;
     drawRoadFestoon(ctx, fy, tick);
   }
 
   // 2. Candy-cane glow posts lining the center-left and center-right along the path!
-  for (let cy = 200; cy <= 2620; cy += 150) {
+  for (let cy = 200; cy <= 2940; cy += 140) {
     if (cy < camY - 100 || cy > camY + 360) continue;
     drawCandyCanePost(ctx, 132 + Math.sin(cy * 0.01) * 18, cy, tick);
-    drawCandyCanePost(ctx, 348 + Math.cos(cy * 0.01) * 18, cy + 75, tick);
+    drawCandyCanePost(ctx, 348 + Math.cos(cy * 0.01) * 18, cy + 70, tick);
+  }
+
+  // Queue banner sign at the start of the long Day 24 -> Day 25 gauntlet!
+  if (2260 >= camY - 60 && 2260 <= camY + 340) {
+    ctx.fillStyle = '#5c3317'; ctx.fillRect(198, 2248, 4, 24); ctx.fillRect(342, 2248, 4, 24);
+    ctx.fillStyle = '#b91c1c'; ctx.fillRect(192, 2236, 160, 16);
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1; ctx.strokeRect(192.5, 2236.5, 159, 15);
+    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 7px monospace';
+    ctx.fillText('ОЧЕРЕДЬ НА ЯРМАРКУ · НЕ ХАМИТЬ!', 199, 2247);
   }
 
   // 3. Cozy wooden European market chalets & mulled-wine kiosks along the ENTIRE walk!
@@ -963,6 +1014,11 @@ export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null) {
           p.bubble = CROWD_LINES[Math.floor(Math.random() * CROWD_LINES.length)];
           p.bubbleTimer = 95;
         }
+        // Anya tries very hard not to snap at anyone in the queue!
+        if (anyaCalmTimer <= 0) {
+          anyaCalmText = ANYA_CALM_LINES[Math.floor(Math.random() * ANYA_CALM_LINES.length)];
+          anyaCalmTimer = 110;
+        }
       }
     }
     p.pushX *= 0.92;
@@ -970,6 +1026,25 @@ export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null) {
     if (p.bubbleTimer > 0) p.bubbleTimer--;
 
     drawCrowdPerson(ctx, p, tick);
+  }
+
+  // Draw Anya's calm "don't snap!" self-control bubble above her while squeezing through!
+  if (player && anyaCalmTimer > 0) {
+    anyaCalmTimer--;
+    ctx.save();
+    ctx.font = 'bold 7.5px monospace';
+    const tw = ctx.measureText(anyaCalmText).width;
+    const bw = Math.ceil(tw) + 10;
+    const bx = Math.max(6, Math.min(474 - bw, Math.round(player.x - bw / 2)));
+    const by = Math.round(player.y - 34);
+    ctx.fillStyle = 'rgba(254, 243, 199, 0.95)';
+    ctx.fillRect(bx, by, bw, 12);
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 11);
+    ctx.fillStyle = '#78350f';
+    ctx.fillText(anyaCalmText, bx + 5, by + 9);
+    ctx.restore();
   }
 }
 
