@@ -773,14 +773,110 @@ function drawGlowingReindeer(ctx, x, y, tick) {
   ctx.fillRect(x + 13, y - 20, 2, 2);
 }
 
-export function drawRoadMarketAtmosphere(ctx, tick) {
+// ---- Interactive Bustling Christmas Crowd Along the Entire Street! ----
+const CROWD_COATS = ['#b91c1c', '#1d4ed8', '#15803d', '#7c3aed', '#9a3412', '#0f766e', '#be123c', '#334155', '#a16207'];
+const CROWD_HATS = ['#fef3c7', '#ef4444', '#fde047', '#fbcfe8', '#38bdf8', '#fb7185', '#f8fafc', '#34d399'];
+const CROWD_SCARVES = ['#fbbf24', '#f8fafc', '#ef4444', '#fde047', '#fef3c7', '#38bdf8', '#fb7185'];
+const CROWD_LINES = [
+  'С Рождеством!',
+  'Ой, глинтвейн!',
+  'Проходите!',
+  'Merry Xmas!',
+  'С наступающим!',
+  'Ой-ой!',
+  'Пряник?',
+  'Какая ёлка!',
+  'Толпа-то какая!',
+];
+
+// Generate ~65 bustling pedestrians clustered along the festive avenue (y = 195..2590)
+const ROAD_CROWD = Array.from({ length: 68 }, (_, i) => {
+  const rowY = 195 + Math.floor(i * 35.2) + ((i * 19) % 24) - 12;
+  const center = 110 + ((i * 97) % 260);
+  return {
+    x: center,
+    y: rowY,
+    homeX: center,
+    homeY: rowY,
+    span: 32 + (i % 4) * 18,
+    vx: (i % 2 === 0 ? 1 : -1) * (0.24 + (i % 5) * 0.06),
+    pushX: 0,
+    pushY: 0,
+    coat: CROWD_COATS[i % CROWD_COATS.length],
+    hat: CROWD_HATS[(i * 3) % CROWD_HATS.length],
+    scarf: CROWD_SCARVES[(i * 5) % CROWD_SCARVES.length],
+    bag: i % 3 === 0 ? ['#ef4444', '#22c55e', '#fde047'][i % 3] : null,
+    phase: i * 1.13,
+    bubble: '',
+    bubbleTimer: 0,
+  };
+});
+
+function drawCrowdPerson(ctx, p, tick) {
+  const x = Math.round(p.x + p.pushX);
+  const y = Math.round(p.y + p.pushY);
+  const bob = Math.abs(Math.sin(tick * 0.11 + p.phase)) * 1.5;
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(x - 4, y + 1, 8, 3);
+  // Boots
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(x - 3, y - 2, 2, 3);
+  ctx.fillRect(x + 1, y - 2, 2, 3);
+  // Winter coat
+  ctx.fillStyle = p.coat;
+  ctx.fillRect(x - 4, y - 10 - bob, 8, 8);
+  // Scarf
+  ctx.fillStyle = p.scarf;
+  ctx.fillRect(x - 4, y - 10 - bob, 8, 2);
+  // Head
+  ctx.fillStyle = '#fde68a';
+  ctx.fillRect(x - 3, y - 15 - bob, 6, 5);
+  // Hat + pom-pom
+  ctx.fillStyle = p.hat;
+  ctx.fillRect(x - 3, y - 18 - bob, 6, 3);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - 1, y - 20 - bob, 2, 2);
+  // Gift shopping bag or warm mulled-wine mug!
+  const side = p.vx >= 0 ? x + 4 : x - 7;
+  if (p.bag) {
+    ctx.fillStyle = p.bag;
+    ctx.fillRect(side, y - 6 - bob, 4, 5);
+  } else {
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(side, y - 8 - bob, 3, 3);
+  }
+
+  // Tiny festive reaction bubble when Anya squeezes past!
+  if (p.bubbleTimer > 0 && p.bubble) {
+    ctx.save();
+    ctx.font = 'bold 7px monospace';
+    const tw = ctx.measureText(p.bubble).width;
+    const bw = Math.ceil(tw) + 8;
+    const bx = Math.max(4, Math.min(476 - bw, x - bw / 2));
+    const by = y - 32 - bob;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fillRect(bx, by, bw, 11);
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.7)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 10);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText(p.bubble, bx + 4, by + 8);
+    ctx.restore();
+  }
+}
+
+export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null) {
   // 1. Dense twinkling European pine-and-star festoon arches EVERY ~125px from top to bottom!
   for (let fy = 185; fy <= 2640; fy += 125) {
+    if (fy < camY - 60 || fy > camY + 360) continue;
     drawRoadFestoon(ctx, fy, tick);
   }
 
   // 2. Candy-cane glow posts lining the center-left and center-right along the path!
   for (let cy = 200; cy <= 2620; cy += 150) {
+    if (cy < camY - 100 || cy > camY + 360) continue;
     drawCandyCanePost(ctx, 132 + Math.sin(cy * 0.01) * 18, cy, tick);
     drawCandyCanePost(ctx, 348 + Math.cos(cy * 0.01) * 18, cy + 75, tick);
   }
@@ -805,11 +901,13 @@ export function drawRoadMarketAtmosphere(ctx, tick) {
     { x: 68,  y: 2510, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
   ];
   for (const k of kiosks) {
+    if (k.y < camY - 60 || k.y > camY + 340) continue;
     drawRoadKiosk(ctx, k.x, k.y, k.a, k.b, k.kind, tick);
   }
 
   // 4. Festive Snowmen, Gift Piles & Illuminated Golden Reindeer RIGHT BETWEEN STATIONS!
   for (let sy = 250; sy <= 2580; sy += 210) {
+    if (sy < camY - 160 || sy > camY + 340) continue;
     const leftSide = Math.floor(sy / 210) % 2 === 0;
     drawFestiveSnowman(ctx, leftSide ? 114 : 366, sy, tick);
     drawGiftPile(ctx, leftSide ? 360 : 122, sy + 64);
@@ -823,6 +921,7 @@ export function drawRoadMarketAtmosphere(ctx, tick) {
     [382, 2236], [106, 2324], [380, 2418], [104, 2530],
   ];
   for (const [tx, ty] of roadTrees) {
+    if (ty < camY - 50 || ty > camY + 340) continue;
     drawRoadMiniTree(ctx, tx, ty, tick);
   }
   const braziers = [
@@ -830,30 +929,38 @@ export function drawRoadMarketAtmosphere(ctx, tick) {
     [94, 1864], [390, 1956], [96, 2048], [390, 2226], [98, 2318], [388, 2410],
   ];
   for (const [bx, by] of braziers) {
+    if (by < camY - 40 || by > camY + 340) continue;
     drawRoadBrazier(ctx, bx, by, tick);
   }
 
-  // 6. Lively strolling market-goers in winter hats & scarves holding mulled wine!
-  const walkers = [
-    { baseX: 355, span: 44, y: 284,  spd: 0.008, coat: '#b91c1c', hat: '#fef3c7', scarf: '#fbbf24', ph: 0.3 },
-    { baseX: 120, span: 46, y: 448,  spd: 0.007, coat: '#1d4ed8', hat: '#ef4444', scarf: '#f8fafc', ph: 1.5 },
-    { baseX: 356, span: 44, y: 642,  spd: 0.009, coat: '#15803d', hat: '#fde047', scarf: '#ef4444', ph: 2.7 },
-    { baseX: 124, span: 46, y: 826,  spd: 0.008, coat: '#7c3aed', hat: '#fbcfe8', scarf: '#fde047', ph: 3.9 },
-    { baseX: 352, span: 44, y: 1032, spd: 0.007, coat: '#9a3412', hat: '#38bdf8', scarf: '#fef3c7', ph: 5.1 },
-    { baseX: 122, span: 48, y: 1218, spd: 0.008, coat: '#0f766e', hat: '#fb7185', scarf: '#fef08a', ph: 0.8 },
-    { baseX: 354, span: 44, y: 1428, spd: 0.007, coat: '#b91c1c', hat: '#fde047', scarf: '#f8fafc', ph: 2.0 },
-    { baseX: 118, span: 48, y: 1864, spd: 0.008, coat: '#b91c1c', hat: '#fef3c7', scarf: '#fbbf24', ph: 0.2 },
-    { baseX: 356, span: 44, y: 1956, spd: 0.007, coat: '#1d4ed8', hat: '#ef4444', scarf: '#f8fafc', ph: 1.8 },
-    { baseX: 116, span: 46, y: 2048, spd: 0.009, coat: '#15803d', hat: '#fde047', scarf: '#ef4444', ph: 3.1 },
-    { baseX: 352, span: 42, y: 2138, spd: 0.008, coat: '#7c3aed', hat: '#fbcfe8', scarf: '#fde047', ph: 4.5 },
-    { baseX: 358, span: 46, y: 2230, spd: 0.007, coat: '#9a3412', hat: '#38bdf8', scarf: '#fef3c7', ph: 2.4 },
-    { baseX: 114, span: 50, y: 2320, spd: 0.008, coat: '#0f766e', hat: '#fb7185', scarf: '#fef08a', ph: 0.9 },
-    { baseX: 350, span: 44, y: 2412, spd: 0.007, coat: '#b91c1c', hat: '#fde047', scarf: '#f8fafc', ph: 5.3 },
-  ];
-  for (const w of walkers) {
-    const wave = Math.sin(tick * w.spd + w.ph);
-    const dir = Math.cos(tick * w.spd + w.ph) >= 0 ? 1 : -1;
-    drawVisitor(ctx, { x: w.baseX + wave * w.span, y: w.y, vx: dir, coat: w.coat, hat: w.hat, scarf: w.scarf, phase: w.ph }, tick);
+  // 6. Bustling interactive Christmas Market crowd that Anya squeezes through!
+  for (const p of ROAD_CROWD) {
+    if (p.y < camY - 50 || p.y > camY + 350) continue;
+    // Patrol along the street
+    p.x += p.vx;
+    if (p.x < Math.max(42, p.homeX - p.span)) { p.x = Math.max(42, p.homeX - p.span); p.vx = Math.abs(p.vx); }
+    if (p.x > Math.min(438, p.homeX + p.span)) { p.x = Math.min(438, p.homeX + p.span); p.vx = -Math.abs(p.vx); }
+
+    // Smoothly step aside & pop a festive greeting when Anya squeezes past!
+    if (player) {
+      const dx = (p.x + p.pushX) - player.x;
+      const dy = (p.y + p.pushY) - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 22 && dist > 0.1) {
+        const force = (22 - dist) * 0.45;
+        p.pushX += (dx / dist) * force;
+        p.pushY += (dy / dist) * force * 0.5;
+        if (p.bubbleTimer <= 0) {
+          p.bubble = CROWD_LINES[Math.floor(Math.random() * CROWD_LINES.length)];
+          p.bubbleTimer = 95;
+        }
+      }
+    }
+    p.pushX *= 0.92;
+    p.pushY *= 0.92;
+    if (p.bubbleTimer > 0) p.bubbleTimer--;
+
+    drawCrowdPerson(ctx, p, tick);
   }
 }
 

@@ -10,7 +10,7 @@ import {
   handleChristmasMarketClick,
   saveMarketStamps,
   drawRoadMarketAtmosphere,
-} from './christmasMarketRealm.js?v=88';
+} from './christmasMarketRealm.js?v=90';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -2586,7 +2586,7 @@ function renderWorld(still=false) {
   floodMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[22])&&!missing);
   tetrisMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[23])&&!missing);
   christmasPostMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[24])&&!missing);
-  drawRoadMarketAtmosphere(ctx, tick);
+  drawRoadMarketAtmosphere(ctx, tick, camY, player);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
   casinoDoor(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[20])&&!missing);
   if(!missing&&state.casino21?.done)casinoLights(ctx,ADVENT_DAYS,tick/60);
