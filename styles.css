@@ -4599,3 +4599,44 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   border-color: #fde047;
   background: rgba(51, 65, 85, 0.95);
 }
+
+/* 26 декабря */
+#mall26 {margin:auto;padding:0;width:min(960px,97vw,calc((100dvh - 295px)*1.78));min-width:min(97vw,545px);max-width:98vw;max-height:97dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #b59077;background:#231d32;color:#fff4db;font:15px/1.35 system-ui;border-radius:15px;box-shadow:0 12px 60px #080718aa;}
+#mall26::backdrop {background:#0e1028dd;}
+#mall26 :is(header,nav,footer) {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#mall26 header {background:#3d253e;padding:6px 12px;}
+#mall26 b {margin-right:auto;letter-spacing:.08em;font:700 15px monospace;color:#ffe0a1;}
+#mall26 aside {color:#ace6d1;padding:7px 10px;text-align:center;white-space:pre-wrap;font:600 14px/1.35 system-ui;}
+#mall26 canvas {display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:pointer;outline:none;}
+#mall26 section {padding:10px 15px;}
+#mall26 strong {font:700 22px/1.2 Georgia,serif;color:#ffdb91;overflow-wrap:anywhere;}
+#mall26 p {margin:5px 0 10px;white-space:pre-line;overflow-wrap:anywhere;}
+#mall26 button,#mall26 input {font:600 14px/1.3 system-ui;min-height:37px;cursor:pointer;background:#46314a;color:#fff2dc;border:1px solid #956175;border-radius:7px;padding:7px 11px;touch-action:manipulation;}
+#mall26 input {font-size:16px;flex:1;min-width:132px;cursor:text;}
+#mall26 input::placeholder {color:#eedcd1;}
+#mall26 .main,#mall26 [aria-pressed=true]{background:#ffcf80;color:#302037;border-color:#ffe8b6;}
+#mall26 button:hover {border-color:#ffdf92;}
+#mall26 button:disabled {opacity:.55;}
+#mall26 section button {flex:auto;}
+#mall26 footer:not(:empty) {margin-top:7px;}
+#mall26[data-stage=map] nav {display:grid;grid-template-columns:repeat(3,1fr);}
+#mall26[data-stage=map] button {font-size:13px;min-height:32px;padding:4px;}
+@media(max-width:680px){
+ #mall26 section,#mall26 header {padding:8px;}
+ #mall26 b {font-size:12px;}
+ #mall26 button {padding:7px;font-size:13px;}
+ #mall26 strong {font-size:19px;}
+ #mall26 p {font-size:14px;}
+ #mall26 aside {font-size:12px;}
+ #mall26[data-stage=map] nav button {font-size:11px;}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #mall26[open] {display:grid;grid-template-columns:54% 46%;align-items:center;width:98vw;min-width:0;}
+ #mall26 header,#mall26 aside {grid-column:1/-1;}
+ #mall26 section {max-height:calc(96dvh - 94px);overflow:auto;padding:8px;}
+ #mall26 button {font-size:12px;padding:5px;min-height:33px;}
+}
+
+@media(min-width:681px) and (min-height:531px){
+ #mall26[data-stage=map]{width:min(900px,96vw,calc((100dvh - 420px)*1.77));}
+}

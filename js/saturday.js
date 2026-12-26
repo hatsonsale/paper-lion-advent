@@ -1,3 +1,4 @@
+import {globe} from './mallArt.js?v=94';
 import {renderer} from './watercolor.js?v=76';
 import {eveningArt,apartment,places,workshop,threshold,palettes,corners} from './saturdayArt.js?v=69';
 import {clamp} from './detourArt.js?v=66';
@@ -104,6 +105,9 @@ export function saturday({state,save,sound,finish,leave,rest}){
     if(!step()&&f.draft)return 'На столе лежит начатая звезда. Давай закончим её.';
     return route[step()][2];
   }
+  const ball26=state.mall26?.bought?.[1]?.model;
+  let shook=-10;
+  function snowGlobe(){page('globe','Королевство заката и рассвета');say('Для Марты','Встряхни шар, чтобы пошёл снег.');button('Встряхнуть',()=>{shook=time;note(784);});back();}
   const art=state.flood23?.art;
   const gallery=art?renderer():null;
   function seeArt(){
@@ -121,6 +125,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
     button('Украсить',decorate);
     button('Свет и погода',ambient);
     button('Что здесь есть?',directory,nav);
+    if(ball26)button('Шар Марты',snowGlobe,nav);
     if(art)button('Моя картина',seeArt,nav);
     if(f.done)button('Записка Никиты',notePage,nav);
   }
@@ -342,6 +347,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
       drag=[x,y];canvas.setPointerCapture(e.pointerId);
     }else if(view==='envelope'&&Math.abs(x-240)<93&&Math.abs(y-139)<61)advance();
     else if(view==='room'){
+      if(ball26&&Math.hypot(x-254,y-75)<17){snowGlobe();return;}
       if(art&&x>=335&&x<=418&&y>=6&&y<=56){seeArt();return;}
       if(active()){
         const [,,gx,gy,rad]=places[goal()];
@@ -415,6 +421,9 @@ export function saturday({state,save,sound,finish,leave,rest}){
     melody();if(view==='room')move(dt);silva(dt);
     c.imageSmoothingEnabled=false;
     if(view==='paper'||view==='fold')workshop(c,time,view==='paper'?preview:f.draft,drag,view==='fold'&&!reduced?clamp((time-openAt)*1.6,0,1):1);
+    else if(view==='globe'){
+      c.fillStyle='#372237';c.fillRect(0,0,480,270);globe(c,240,128,1.18,ball26,time,Math.max(0,1-(time-shook)*.65));
+    }
     else if(view==='gallery'){c.save();c.scale(.75,.75);gallery(c,art,time);c.restore();}
     else if(view==='kingdom')threshold(c,time,true);
     else{
@@ -429,6 +438,7 @@ export function saturday({state,save,sound,finish,leave,rest}){
         c.fillStyle='#f9d091';c.fillRect(337,8,80,47);c.translate(339,10);c.scale(76/640,43/360);
         gallery(c,art,time);c.restore();
       }
+      if(ball26)globe(c,254,75,.12,ball26,time);
       eveningArt(c,view,time,pull,visible.stars,reduced?5:time-finalAt);
     }
     anim=requestAnimationFrame(paint);

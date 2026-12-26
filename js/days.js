@@ -899,9 +899,15 @@ export const ADVENT_DAYS = [
     },
   },
 
+  {
+    day:26,dateLabel:'26 декабря',locationName:'Мне ничего не надо',
+    x:154,y:3070,starX:267,starY:41,
+    task:{type:'mall'},
+    reward:{title:'Мне ничего не надо',note:'Восемь подарков под ёлкой. И ещё один маленький свёрток от Бумажного льва специально для Ани.',badge:'★ Успели до Нового года!'},
+  },
+
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [26, 154, 3070, 267, 41],
     [27, 316, 3160, 315, 15],
     [28, 132, 3250, 362, 35],
     [29, 326, 3340, 400, 16],
