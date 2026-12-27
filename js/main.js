@@ -1,3 +1,7 @@
+import {nightSchool} from './school.js?v=95';
+import {schoolMark,pupil} from './magicArt.js?v=95';
+import {houses,wands} from './magicRules.js?v=95';
+let inSchool=false;
 import {shopping} from './mall.js?v=94';
 import {mallMarker} from './mallArt.js?v=94';
 let inMall=false;
@@ -59,7 +63,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=94';
+} from './days.js?v=95';
 import { sound } from './audio.js?v=88';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -503,7 +507,7 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inMall && !inFlood && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inSchool && !inMall && !inFlood && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
@@ -815,6 +819,21 @@ function renderAlbum() {
         card.append(info);
       }
     }
+    if(d.day===27&&unlocked&&!indoors()&&!fenceHop){
+      const school=state.school27,enter=document.createElement('button');
+      enter.id='open-school';enter.className='btn-primary';
+      enter.textContent=done?'Карточка и замок':school?'Продолжить обучение':'В Хогвартс';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
+      if(school?.house!=null){
+        const info=document.createElement('p');
+        info.textContent=houses[school.house].name+' · '+(wands[school.wand]?.name??'Палочка ещё не выбрана')+' · Зачёты '+school.passes.length+'/3';
+        const wear=document.createElement('button');wear.className='hud-btn travel';wear.id='robe27';
+        wear.textContent=school.wear?'Снять мантию':'Надеть мантию';
+        wear.onclick=()=>{school.wear=!school.wear;saveState();renderAlbum();};
+        card.append(info,wear);
+      }
+    }
     albumGrid.appendChild(card);
   }
   updateHUD();
@@ -903,6 +922,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='school'){
+    care.stories.suspend();inSchool=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    nightSchool({state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inSchool=false;}});
+    return;
+  }
   if(dayObj.task?.type==='mall'){
     care.stories.suspend();inMall=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
@@ -2632,6 +2658,7 @@ function renderWorld(still=false) {
   tetrisMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[23])&&!missing);
   christmasPostMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[24])&&!missing);
   drawRoadMarketAtmosphere(ctx, tick, camY, player);
+  schoolMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[26])&&!missing,state.school27);
   mallMarker(ctx,tick/60,state.mall26,isDayUnlocked(ADVENT_DAYS[25])&&!missing);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
   casinoDoor(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[20])&&!missing);
@@ -2740,7 +2767,12 @@ function renderWorld(still=false) {
         ctx.translate(x,y-act22.jump);ctx.rotate(act22.angle);ctx.translate(-x,-y);
       }
       pet.draw(ctx,tick,leap);if(vest)helmet(ctx,lion.x,lion.y-leap);else if(state.case14?.hat||missing)cap(ctx,Math.round(lion.x),Math.round(lion.y-leap),state.case14.verdict===3);ctx.restore();} },
-    { y: player.y, draw: () => { (nightOut?evening:vest?hiVis:emerald?mistress:state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir);
+    { y: player.y, draw: () => {
+      if(!missing&&state.school27?.wear&&state.school27.house!=null){
+        pupil(ctx,player.x+shiver,player.y-jumpOffset-skip,player.walkFrame,player.dir,state.school27.house,tick/60,1,state.school27.wand);
+        return;
+      }
+      (nightOut?evening:vest?hiVis:emerald?mistress:state.case14?.wear?detective:drawAnyaSprite)(ctx, player.x+shiver, player.y - jumpOffset - skip, player.walkFrame, player.dir);
       if(today)collar(ctx,player.x+shiver,player.y-jumpOffset-skip,player.walkFrame,player.dir);
     } },
   ];
@@ -3278,7 +3310,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (inSchool || inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -3305,7 +3337,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if (inSchool || inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
@@ -3445,8 +3477,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if(silva.click(gx,gy)||silva.pet(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[66,3064,26],[217,2157,23],[237,2073,22],[405,1966,21],[82,1886,20],[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,ADVENT_DAYS.length]]
-    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19||n===20||n===21||n===22||n===23||n===26?44:32) && Math.abs(gy-y)<(n===13?42:30));
+  const building = [[407,3146,27],[66,3064,26],[217,2157,23],[237,2073,22],[405,1966,21],[82,1886,20],[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,ADVENT_DAYS.length]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19||n===20||n===21||n===22||n===23||n===26||n===27?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
@@ -3606,6 +3638,7 @@ siteThemeSwitcher.addEventListener('change', (e) => {
 
 btnResetProgress.addEventListener('click', () => {
   if (!confirm('Стереть звёзды, находки и прогресс этой прогулки?')) return;
+  delete state.school27;
   delete state.mall26;
   delete state.flood23;
   delete state.show22;

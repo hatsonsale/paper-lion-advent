@@ -4640,3 +4640,71 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media(min-width:681px) and (min-height:531px){
  #mall26[data-stage=map]{width:min(900px,96vw,calc((100dvh - 420px)*1.77));}
 }
+
+/* 27 декабря · вечернее отделение */
+#school27 {
+ --trim:#ffdb94; color-scheme:dark; margin:auto; padding:0;
+ width:min(970px,97vw,max(570px,calc((100dvh - 250px)*1.7778)));
+ max-width:98vw; max-height:97dvh; overflow:auto; overscroll-behavior:contain;
+ border-radius:14px; border:1px solid #987250; color:#fff2d6;
+ background:#16172d; box-shadow:0 12px 64px #080718cc;
+ font:15px/1.4 Inter,system-ui,sans-serif;
+}
+#school27::backdrop {background:#080b20e8;}
+#school27 header,#school27 nav,#school27 footer {display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+#school27 header {padding:8px 14px;flex-wrap:nowrap;border-bottom:1px solid #9c7658;background:#181930;}
+#school27 header>div:first-child {margin-right:auto;}
+#school27 header b {display:block;font:700 20px/1.08 Georgia,serif;color:var(--trim);}
+#school27 small {display:block;letter-spacing:.14em;font:600 10px/1.55 ui-monospace,monospace;color:#e4c49e;}
+#school27 .progress27:not([hidden]) {display:flex;gap:10px;font:600 13px ui-monospace,monospace;color:#b1b1cf;margin-right:8px;}
+#school27 .earned {color:#8bf0d8;}
+#school27 canvas {display:block;width:100%;cursor:pointer;touch-action:none;image-rendering:pixelated;outline:none;}
+#school27 canvas:focus-visible {outline:1px solid var(--trim);outline-offset:-1px;}
+#school27 section {padding:12px 17px 15px;border-top:1px solid #634e59;}
+#school27 h2 {font:700 24px/1.17 Georgia,serif;color:var(--trim);}
+#school27 p {margin:5px 0 11px;text-wrap:pretty;white-space:pre-line;}
+#school27 button {
+ font:600 14px/1.3 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;
+ padding:9px 13px;min-height:40px;border-radius:8px;background:#30324e;color:#fff4db;
+ border:1px solid #605c7f;transition:background .12s;
+}
+#school27 button:hover,#school27 button:focus-visible {background:#44496a;border-color:var(--trim);}
+#school27 button:active {transform:translateY(1px);}
+#school27 button.primary,#school27 button[aria-pressed=true]:not(.audio){color:#19142a;background:var(--trim);border-color:#ffe6c1;}
+#school27 button.close {font-size:23px;line-height:1;padding:6px;min-width:40px;}
+#school27 button.audio {font-size:12px;}
+#school27 section button {flex:auto;}
+#school27 footer:not(:empty) {margin-top:7px;}
+#school27 footer button:not(.primary){font-size:13px;background:#22243b;}
+#school27:is([data-stage=quiz],[data-stage=houses]) nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
+#school27[data-stage=quiz] nav button {text-align:left;}
+#school27:is([data-stage=potions],[data-stage=library]) nav:has(:nth-child(4)) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;}
+#school27:is([data-stage=potions],[data-stage=flight],[data-stage=glyph]) canvas {cursor:crosshair;}
+@media(max-width:680px){
+ #school27 {font-size:14px;}
+ #school27 header,#school27 section {padding:8px 10px;}
+ #school27 header {flex-wrap:wrap;gap:5px;}
+ #school27 .progress27:not([hidden]) {order:4;flex-basis:100%;justify-content:space-between;font-size:12px;margin:2px 0 0;}
+ #school27 header b {font-size:18px;}
+ #school27 h2 {font-size:20px;}
+ #school27 nav,#school27 footer {gap:5px;}
+ #school27 button {font-size:13px;padding:8px;}
+ #school27 footer button:not(.primary) {font-size:12px;padding:7px;}
+ #school27[data-stage=quiz] nav {grid-template-columns:1fr;}
+}
+@media(orientation:landscape) and (max-height:545px){
+ #school27 {width:98vw;font-size:13px;}
+ #school27 article {display:grid;grid-template-columns:58% 42%;align-items:center;}
+ #school27 header {grid-column:1/-1;padding:4px 10px;}
+ #school27 section {padding:8px;max-height:calc(97dvh - 65px);overflow:auto;}
+ #school27 h2 {font-size:19px;}
+ #school27 button {font-size:12px;padding:6px;min-height:33px;}
+ #school27[data-stage=quiz] nav {display:flex;}
+ #school27 .progress27:not([hidden]) {flex-basis:auto;order:0;}
+}
+
+#school27 .save27 {grid-column:1/-1;color:#ffdd9b;background:#401e2c;padding:6px 12px;font-size:13px;}
+#school27[data-stage=fly] nav button {touch-action:none;user-select:none;-webkit-touch-callout:none;}
+@media (prefers-reduced-motion: reduce){
+ #school27 button {transition:none;}
+}
