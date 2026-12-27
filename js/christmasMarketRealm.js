@@ -933,7 +933,7 @@ function drawCrowdPerson(ctx, p, tick) {
   }
 }
 
-export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null) {
+export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null, fields = []) {
   // 1. Dense twinkling European pine-and-star festoon arches EVERY ~120px from top to bottom!
   for (let fy = 185; fy <= 3380; fy += 120) {
     if (fy < camY - 60 || fy > camY + 360) continue;
@@ -1040,7 +1040,10 @@ export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null) {
     p.pushY *= 0.92;
     if (p.bubbleTimer > 0) p.bubbleTimer--;
 
+    const lifted=fields.some(a=>Math.abs(p.y-a.y)<58&&Math.hypot(p.x+p.pushX-a.x,p.y+p.pushY-a.y)<65);
+    if(lifted){ctx.save();ctx.translate(0,-29+Math.sin(tick*.047+p.phase)*6);}
     drawCrowdPerson(ctx, p, tick);
+    if(lifted)ctx.restore();
   }
 
   // Draw Anya's calm "don't snap!" self-control bubble above her while squeezing through!

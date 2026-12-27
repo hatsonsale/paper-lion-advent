@@ -1,7 +1,7 @@
 import {folded} from './saturdayArt.js?v=69';
 import {globe} from './mallArt.js?v=94';
 import {pen,tau,ink,black,gold,ivory,mist,aqua,castle,pupil,candle,sparkle,wand,owl,flag,snow} from './magicArt.js?v=95';
-import {houses,wands,spells,clamp,gridXY,libraries,beam,ingredients,recipe,gates,gateY} from './magicRules.js?v=95';
+import {houses,wands,spells,clamp,gridXY,libraries,beam,ingredients,recipe,gates,gateY} from './magicRules.js?v=96';
 import {drawPaperLionSprite} from './sprites.js?v=57';
 import {corgi} from './silvaArt.js?v=62';
 

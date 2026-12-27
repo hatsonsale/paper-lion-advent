@@ -4708,3 +4708,79 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce){
  #school27 button {transition:none;}
 }
+
+/* Свободный семестр */
+#school27[data-stage^="rpg-"] {width:min(980px,97vw,max(540px,calc((100dvh - 310px)*1.77)));}
+#school27[data-stage^="rpg-"] .progress27 {margin:0 10px 0 auto;gap:14px;}
+#school27[data-stage^="rpg-"] .progress27 span:nth-child(2) {color:#ffd47d;}
+#school27[data-stage^="rpg-"] nav {gap:6px;}
+#school27[data-stage^="rpg-"] :is(button,input){font:600 14px/1.26 Inter,system-ui,sans-serif;min-height:39px;padding:8px 11px;}
+#school27[data-stage^="rpg-"] .close {font-size:21px;padding:5px 8px;}
+#school27[data-stage^="rpg-"] footer button {font-size:13px;}
+#school27 .tabs27 {display:flex;flex-wrap:wrap;width:100%;gap:5px;border-bottom:1px solid #625972;padding:0 0 7px;margin:0 0 3px;}
+#school27 :disabled{opacity:.55;}
+#school27 input{background:#242642;color:#fff4db;min-width:135px;border:1px solid #866c5a;flex:1;border-radius:8px;font-size:16px!important;}
+#school27 .term-log {width:100%;padding:0 0 0 28px;max-height:160px;overflow:auto;line-height:1.75;color:#ffefcf;}
+#school27:is([data-stage=rpg-duel],[data-stage=rpg-match],[data-stage=rpg-sneak]) button{touch-action:none;user-select:none;-webkit-touch-callout:none;}
+#school27:is([data-stage=rpg-magic],[data-stage=rpg-journal],[data-stage=rpg-lab],[data-stage=rpg-ledger],[data-stage=spells]) {width:min(960px,97vw,max(540px,calc((100dvh - 360px)*1.77)));}
+#school27[data-stage=rpg-map] :is(button){font-size:13px;}
+#school27[data-stage=rpg-lab] nav:has(:nth-child(16)) {display:grid;grid-template-columns:repeat(4,1fr);}
+#school27[data-stage=rpg-duel] nav {display:grid;grid-template-columns:repeat(3,1fr);}
+#school27[data-stage=rpg-magic] canvas,#school27[data-stage=rpg-duel] canvas {cursor:crosshair;}
+@media(max-width:680px){
+ #school27[data-stage^="rpg-"] :is(button,footer button){font-size:12px;padding:6px;min-height:36px;}
+ #school27[data-stage^="rpg-"] section{padding:9px;}
+ #school27[data-stage^="rpg-"] .progress27 {margin:2px 0;}
+ #school27[data-stage=rpg-lab] nav:has(:nth-child(16)) button {font-size:11px;padding:4px;}
+ #school27[data-stage^="rpg-"] p {line-height:1.33;margin:4px 0 7px;}
+ #school27[data-stage^="rpg-"] .close {font-size:18px;}
+ #school27 .tabs27 button{padding:4px;}
+}
+@media(orientation:landscape) and (max-height:545px){
+ #school27[data-stage^="rpg-"]{width:98vw;}
+ #school27[data-stage^="rpg-"] section {max-height:calc(96dvh - 60px);}
+ #school27[data-stage^="rpg-"] :is(button,footer button) {font-size:12px;min-height:32px;padding:5px;}
+ #school27[data-stage=rpg-lab] nav:has(:nth-child(16)) {grid-template-columns:repeat(3,1fr);}
+}
+#cityWand {position:absolute;bottom:10px;left:10px;z-index:14;min-height:42px;padding:8px 13px;border-radius:12px;background:#1f1935ed;color:#ffe1a3;font:600 14px system-ui;cursor:pointer;border:1px solid #d5ab73;}
+#cityWand[hidden] {display:none;}
+#cityBook {width:min(94vw,540px);margin:auto;max-height:87dvh;overflow:auto;background:#18192e;color:#ffeec9;border:1px solid #bf8958;padding:18px;border-radius:15px;}
+#cityBook::backdrop {background:#08091cbd;}
+#cityBook header {display:flex;align-items:center;justify-content:space-between;font:23px Georgia,serif;}
+#cityBook p {font:15px/1.5 system-ui;margin:12px 0;}
+#cityBook nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+#cityBook button {color:#f9edcf;background:#303457;cursor:pointer;min-height:43px;padding:8px;border-radius:7px;border:1px solid #685886;font:600 14px/1.3 system-ui;}
+#cityBook header button {font-size:23px;min-width:42px;}
+#cityBook button:hover {border-color:#f1ce7b;}
+@media(max-width:680px){
+ #cityWand{bottom:59px;font-size:12px;}
+ #cityBook button{font-size:13px;}
+}
+
+/* Keep the controls next to the playfield, including short laptop displays. */
+@media(min-height:546px){
+ #school27[data-stage=rpg-map] {width:min(960px,97vw,max(500px,calc((100dvh - 387px)*1.77)));}
+ #school27[data-stage=rpg-lab]:has(nav>:nth-child(16)) {width:min(960px,97vw,max(480px,calc((100dvh - 408px)*1.77)));}
+}
+@media(min-width:800px) and (max-height:745px){
+ #school27[data-stage^="rpg-"] :is(button,footer button){padding:6px 9px;min-height:34px;font-size:13px;}
+ #school27[data-stage^="rpg-"] section{padding:9px 13px;}
+}
+@media (max-height:640px) and (max-width:380px){
+ #school27[data-stage^="rpg-"] section {padding:6px 9px;}
+ #school27[data-stage^="rpg-"] h2 {font-size:17px;}
+ #school27[data-stage^="rpg-"] p {line-height:1.26;font-size:13px;}
+ #school27[data-stage^="rpg-"] :is(button,footer button) {font-size:12px;padding:4px 5px;min-height:31px;}
+ #school27[data-stage^="rpg-"] nav,#school27[data-stage^="rpg-"] footer {gap:4px;}
+ #school27[data-stage^="rpg-"] header {gap:4px;padding:5px 9px;}
+}
+@media(orientation:landscape) and (max-height:545px){
+ #school27[data-stage^="rpg-"] article{grid-template-columns:52% 48%;}
+ #school27[data-stage^="rpg-"] section {padding:6px;}
+ #school27[data-stage^="rpg-"] :is(button,footer button){padding:4px 6px;min-height:31px;font-size:12px;}
+ #school27[data-stage=rpg-lab] nav:has(:nth-child(16)){grid-template-columns:repeat(4,1fr);gap:3px;}
+ #school27[data-stage=rpg-lab] nav:has(:nth-child(16)) button {font-size:11px;min-height:28px;padding:3px;}
+ #school27[data-stage=rpg-map] .tabs27 button{padding:3px;}
+}
+#school27 input:focus-visible {outline:2px solid #f6d799;}
+#school27[data-stage=rpg-adopt] h2,#school27[data-stage=rpg-inbox] h2,#school27[data-stage=rpg-sky] h2 {overflow-wrap:anywhere;}

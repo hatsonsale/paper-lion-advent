@@ -1,11 +1,12 @@
+import {academy} from './term.js?v=96';
 import {makeEffects} from './magicFx.js?v=95';
 import {renderer} from './watercolor.js?v=76';
 import {mailCount,mailArt,tickMail,flightPath} from './broom.js?v=95';
 import {drawPaperLionSprite} from './sprites.js?v=57';
 import {makeSchool,clamp,houses,wands,spells,questions,suggestion,rooms,memories,follow,
-  gridXY,libraries,beam,mirrorHint,firstMask,gateY,gates,recipe,ingredients,turnAngle} from './magicRules.js?v=95';
-import {pen,ink,ivory,gold,castle,pupil,hat,hall,doors,owl,snow,flag,chamber,express,envelope,invitation,celebration,commonRoom,wandShop,sparkle} from './magicArt.js?v=95';
-import {archive,greenhouse,glyph,mirrors,flightArt,kettle,tower,memento,prize} from './practicalArt.js?v=95';
+  gridXY,libraries,beam,mirrorHint,firstMask,gateY,gates,recipe,ingredients,turnAngle} from './magicRules.js?v=96';
+import {pen,ink,gold,castle,pupil,hat,hall,doors,owl,snow,flag,chamber,express,envelope,invitation,celebration,commonRoom,wandShop,sparkle} from './magicArt.js?v=95';
+import {archive,greenhouse,glyph,mirrors,flightArt,kettle,tower,memento,prize} from './practicalArt.js?v=96';
 
 const prologue=[
   ['Воскресенье, 27 декабря','На обратной стороне вчерашнего чека проступил адрес. «Ане. Москва. У фонаря, где она сейчас стоит».'],
@@ -26,7 +27,7 @@ const lessonEnd=[
 const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]};
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const stageLabel=['Свет','Страница','Зелье'];
-export function nightSchool({state,save:saveGame,sound,finish,leave}){
+export function nightSchool({direct=false,state,save:saveGame,sound,finish,leave}){
   const f=state.school27??=makeSchool();
   const picture=state.flood23?.art;
   const globe=state.mall26?.bought?.[1]?.model;
@@ -172,13 +173,23 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
       primary('В Большой зал',hub);
     });
   }
+  let term=null;
+  const insideTerm=()=>mode.startsWith('rpg-');
+  function explore(){
+    if(!f.trained)return resume();
+    term??=academy(f,{c,canvas,dlg,nav,foot,held,save,button,extra,say,note,shine,
+      page,hub,grimoire,card,exit,
+      invoke:(i,done,label='Выбрать превращение')=>{g.termAction=label;cast(i,done,'term');}});
+    term.go();
+  }
   function hub(){
     lesson=-1;selectingAgain=false;g.success=false;afterCast=null;delete f.part;f.inLight=false;
     const goal=[0,1,2].find(i=>!f.passes.includes(i))??3;
     page('hall',f.done?'Вечернее отделение':goal===3?'Башня открыта!':'Окно домой · '+f.passes.length+' / 3',
       f.done?'Загляни на урок, смени мантию или вернись к окну.':goal===3?'Свет, страница и зелье у тебя. Поднимись в башню и почини окно.':'Коснись двери или иди стрелками. У двери нажми пробел. Уроки можно пройти в любом порядке.');
     rooms.forEach(([name],i)=>button((f.passes.includes(i)||i===3&&f.done?'✓ ':'')+name,()=>approach(i),i===goal&&!f.done));
-    if(f.done)button('Карточка ученицы',card,true);
+    button('Исследовать замок',explore,f.done);
+    if(f.done)button('Карточка ученицы',card);
     extra('На метлу',postal);extra('Мой факультет',()=>common(false));extra('Палочки',()=>shop(f.wand));extra('Книга заклинаний',grimoire);
     if(f.done)extra('Поезд и замок',ride);
   }
@@ -225,7 +236,7 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   }
   function grimoire(){
     page('spells','Практикум взмахов','Можно тренироваться сколько угодно. Проведи по звёздам в порядке номеров или нажимай по одной. На клавиатуре подойдут цифры.');
-    [5,0,1,2,3,4].forEach(i=>button(spells[i].name,()=>cast(i,grimoire,true)));back();
+    [5,0,1,2,3,4,6,7,8,9,10].forEach(i=>button(spells[i].name,()=>cast(i,grimoire,true)));back();
   }
   function approach(i){
     held.clear();destination={x:doors[i],y:250,i};canvas.focus({preventScroll:true});
@@ -283,7 +294,7 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
     if(g.n===spells[i].path.length){castDone();return;}
     button('Начать взмах заново',()=>{if(!practice)delete f.traces[i];cast(i,callback,practice);});
     extra('Как колдовать?',()=>say(spells[i].name,'Первой зажги золотую точку 1. Дальше веди к следующей золотой точке. Палец можно отпускать.'));
-    if(f.trained)back();else extra('Сменить палочку',()=>shop(f.wand));
+    if(practice==='term')extra('В замок',explore);else if(f.trained)back();else extra('Сменить палочку',()=>shop(f.wand));
   }
   function reach(from,to){
     if(g.success)return;
@@ -300,9 +311,9 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   }
   function castDone(){
     g.success=true;g.at=t;g.tip=null;fx.spell();
-    say(spells[g.spell].name+'!',g.practice?'Взмах получился. Можно выбрать другое заклинание.':['Палочка засияла. Осталось провести свет сквозь библиотеку.','Страницы зашуршали. Книга медленно поднялась.','Готово. Котёл уже булькает.','Стёкла со звоном встали на место. Теперь добавь каплю зелья.','В тумане показались два очень знакомых уха…','Замок щёлкнул. За дверью кто-то зажёг сотни свечей.'][g.spell]);
+    say(spells[g.spell].name+'!',g.practice==='term'?'Палочка заискрилась. Можно завершить заклинание.':g.practice?'Взмах получился. Можно выбрать другое заклинание.':['Палочка засияла. Осталось провести свет сквозь библиотеку.','Страницы зашуршали. Книга медленно поднялась.','Готово. Котёл уже булькает.','Стёкла со звоном встали на место. Теперь добавь каплю зелья.','В тумане показались два очень знакомых уха…','Замок щёлкнул. За дверью кто-то зажёг сотни свечей.'][g.spell]);
     nav.replaceChildren();foot.replaceChildren();
-    primary(g.practice?'К заклинаниям':['Направить луч','Вести книгу','Взяться за зелье','Проявить воспоминание','Позвать Патронуса','Открыть дверь'][g.spell],afterCast);
+    primary(g.practice==='term'?g.termAction:g.practice?'К заклинаниям':['Направить луч','Вести книгу','Взяться за зелье','Проявить воспоминание','Позвать Патронуса','Открыть дверь'][g.spell],afterCast);
   }
   function library(){
     g.solved=false;g.level=f.level;g.hint=-1;
@@ -424,9 +435,9 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   }
   function card(){
     delete f.part;
-    page('card','★ Станция №27 пройдена','Карточка ученицы хранится в альбоме. В Большом зале можно сменить факультет, палочку и городской наряд.');
+    page('card','★ Станция №27 пройдена','Карточка хранится в альбоме. В замке ждут шесть испытаний Кубка. В городе появилась кнопка волшебной палочки.');
     primary('На карту',exit);button('Скачать PNG',download);button('В Большой зал',hub);
-    extra('К окну',()=>home(0));extra('Другое воспоминание',selectMemory);
+    button('Кубок и замок',explore,true,foot);extra('К окну',()=>home(0));extra('Другое воспоминание',selectMemory);
   }
   function download(){
     const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
@@ -462,6 +473,7 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
     e.preventDefault();canvas.focus({preventScroll:true});
     const p=point(e),[x,y]=p;
     const capture=()=>{pointer=e.pointerId;canvas.setPointerCapture(e.pointerId);};
+    if(insideTerm()){capture();term.down(x,y);return;}
     if(mode==='hall'){
       const i=doors.findIndex(a=>Math.abs(a-x)<79&&y<238);
       if(i>=0)approach(i);
@@ -489,6 +501,7 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   function drag(e){
     if(pointer!==e.pointerId)return;
     const p=point(e);
+    if(insideTerm()){term.move(...p);return;}
     if(mode==='glyph'&&prev&&distance(prev,p)<.01)return;
     if(mode==='glyph'&&!g.success){g.tip=p;reach(prev,p);prev=p;}
     else if(mode==='flight')g.book.aim=p;
@@ -498,11 +511,14 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   function release(e){
     if(e.pointerId!==pointer)return;
     if(e.type==='pointerup')drag(e);
+    if(insideTerm())term.up();
     pointer=null;prev=null;g.tip=null;g.lastAngle=null;
   }
   canvas.onpointermove=drag;
   canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=release;
   function escape(){
+    if(insideTerm()){term.back();return;}
+    if(mode==='glyph'&&g.practice==='term'){explore();return;}
     if(mode==='fly'&&!g.post.paused){el('.pause27').click();return;}
     if(mode==='glyph'&&g.practice){grimoire();return;}
     if(mode==='hall'||mode==='letter'||mode==='card'||!f.trained){exit();return;}
@@ -511,6 +527,15 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   dlg.onkeydown=e=>{
     e.stopPropagation();
     if(e.code==='Escape'){e.preventDefault();if(!e.repeat)escape();return;}
+    if(insideTerm()){
+      if(e.target.matches('input,textarea,select'))return;
+      if(e.target.closest('button')&&['Space','Enter'].includes(e.code))return;
+      if(arrows[e.code]||['KeyQ','KeyM','KeyI','KeyP','Space','Enter'].includes(e.code)||e.code.startsWith('Digit')){
+        e.preventDefault();held.add(e.code);
+        if(!e.repeat||arrows[e.code])term.key(e.code);
+      }
+      return;
+    }
     if(mode==='fly'&&e.code==='KeyP'&&!e.repeat){el('.pause27').click();return;}
     if((mode==='flight'||mode==='hall'||mode==='fly')&&arrows[e.code]){
       if(mode==='fly')g.post.aim=null;
@@ -555,6 +580,9 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
     if(mode==='summon'&&age>=(reduced?.3:3.85))home(0);
     c.imageSmoothingEnabled=false;
     const {at,glow,text,box}=pen(c);
+    if(insideTerm()){
+      term.tick(dt,motion);frame=requestAnimationFrame(render);return;
+    }
     switch(mode){
       case 'letter':
         if(f.intro===0)envelope(c,motion);else invitation(c,motion,f.intro);
@@ -605,6 +633,7 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   }
   function blur(){
     stop();
+    if(insideTerm())term.blur();
     if(mode==='fly'&&!g.post.paused)el('.pause27').click();
   }
   function exit(){
@@ -616,5 +645,5 @@ export function nightSchool({state,save:saveGame,sound,finish,leave}){
   el('.close').onclick=exit;
   el('.audio').onclick=()=>{muted=!muted;sound.ensureContext();audio();canvas.focus({preventScroll:true});};
   window.addEventListener('blur',blur);
-  dlg.showModal();audio();resume();frame=requestAnimationFrame(render);
+  dlg.showModal();audio();if(direct&&f.trained)explore();else resume();frame=requestAnimationFrame(render);
 }

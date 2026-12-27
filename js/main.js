@@ -1,6 +1,8 @@
-import {nightSchool} from './school.js?v=95';
+import {citySpells} from './citySpells.js?v=96';
+let city;
+import {nightSchool} from './school.js?v=96';
 import {schoolMark,pupil} from './magicArt.js?v=95';
-import {houses,wands} from './magicRules.js?v=95';
+import {houses,wands} from './magicRules.js?v=96';
 let inSchool=false;
 import {shopping} from './mall.js?v=94';
 import {mallMarker} from './mallArt.js?v=94';
@@ -18,7 +20,7 @@ import {
   saveMarketStamps,
   drawRoadMarketAtmosphere,
   getRoadCrowdSpeedFactor,
-} from './christmasMarketRealm.js?v=93';
+} from './christmasMarketRealm.js?v=96';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -507,7 +509,7 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !activeDialogue && !fenceHop && !inConcert && !inSchool && !inMall && !inFlood && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !city?.open && !activeDialogue && !fenceHop && !inConcert && !inSchool && !inMall && !inFlood && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
@@ -515,6 +517,18 @@ const silva=companion(state,player,care,saveState,sound);
 const pet=createLion({state,player,lion,care,sound,save:saveState,available:canVisit,keys});
 drawPaperLionSprite(document.querySelector('#lion-pocket canvas').getContext('2d'),8,12,0);
 let nearStop=null;
+city=citySpells({state,player,lion,days:ADVENT_DAYS,sound,save:saveState,stage:document.getElementById('game-stage'),
+  available:()=>canVisit()&&!care.paused&&!pet.paused&&isDayUnlocked(ADVENT_DAYS[26]),
+  canGo:d=>isDayUnlocked(d)&&(state.climbedFence||d.day<=2),
+  resetKeys:()=>{for(const code in keys)keys[code]=false;silva.cancel();},
+  toast:showRewardToast,
+  teleport(d){
+    Object.assign(player,{x:d.x-18,y:d.y+8,targetX:null,targetY:null,pendingAction:null,pendingDay:null});
+    if(state.metLion)Object.assign(lion,{x:player.x-17,y:player.y+3});
+    camY=Math.max(0,Math.min(WORLD_H-VIEW_H,player.y-VIEW_H/2));
+    saveState();
+  }
+});
 
 if (isDevUrl) {
   btnDevUnlock.classList.remove('hidden');
@@ -825,6 +839,12 @@ function renderAlbum() {
       enter.textContent=done?'Карточка и замок':school?'Продолжить обучение':'В Хогвартс';
       enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
       card.querySelector('.album-card-top').after(enter);
+      if(school?.trained){
+        const door=document.createElement('button');door.id='open-term';door.className='btn-primary';
+        door.textContent=school.term?.trophy?'Свободная игра · замок':'Замок · Кубок факультетов';
+        door.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d,'term');};
+        enter.after(door);
+      }
       if(school?.house!=null){
         const info=document.createElement('p');
         info.textContent=houses[school.house].name+' · '+(wands[school.wand]?.name??'Палочка ещё не выбрана')+' · Зачёты '+school.passes.length+'/3';
@@ -926,7 +946,7 @@ function startDayDialogue(dayObj, listenOnly=false) {
     care.stories.suspend();inSchool=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
     for(const code in keys)keys[code]=false;
-    nightSchool({state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inSchool=false;}});
+    nightSchool({direct:listenOnly==='term',state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inSchool=false;}});
     return;
   }
   if(dayObj.task?.type==='mall'){
@@ -2657,7 +2677,7 @@ function renderWorld(still=false) {
   floodMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[22])&&!missing);
   tetrisMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[23])&&!missing);
   christmasPostMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[24])&&!missing);
-  drawRoadMarketAtmosphere(ctx, tick, camY, player);
+  drawRoadMarketAtmosphere(ctx,tick,camY,city.flying?null:player,city.fields);
   schoolMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[26])&&!missing,state.school27);
   mallMarker(ctx,tick/60,state.mall26,isDayUnlocked(ADVENT_DAYS[25])&&!missing);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
@@ -2677,6 +2697,7 @@ function renderWorld(still=false) {
   }
   if(still){care.draw(ctx,0,WORLD_H,tick,true);ctx.restore();return;}
   care.draw(ctx,camY,VIEW_H,tick);
+  if(!missing)city.draw(ctx,tick/60,camY,VIEW_H);
   // 6. Station Lanterns (top to bottom)
   for (const d of ADVENT_DAYS) {
     const done = isDayCompleted(d.day);
@@ -2768,6 +2789,7 @@ function renderWorld(still=false) {
       }
       pet.draw(ctx,tick,leap);if(vest)helmet(ctx,lion.x,lion.y-leap);else if(state.case14?.hat||missing)cap(ctx,Math.round(lion.x),Math.round(lion.y-leap),state.case14.verdict===3);ctx.restore();} },
     { y: player.y, draw: () => {
+      if(!missing&&city.flight(ctx,tick/60))return;
       if(!missing&&state.school27?.wear&&state.school27.house!=null){
         pupil(ctx,player.x+shiver,player.y-jumpOffset-skip,player.walkFrame,player.dir,state.school27.house,tick/60,1,state.school27.wand);
         return;
@@ -3076,7 +3098,7 @@ function update() {
   }
 
   if (canMove) {
-    const walkingSpeed=care.stories.resting?0:player.speed*care.speed*getRoadCrowdSpeedFactor(player.x, player.y);
+    const walkingSpeed=care.stories.resting?0:city.flying?3.6:player.speed*care.speed*getRoadCrowdSpeedFactor(player.x, player.y);
     let dx = 0;
     let dy = 0;
 
@@ -3144,7 +3166,7 @@ function update() {
         }
       }
       const distanceMoved=Math.hypot(nextX-player.x,nextY-player.y);
-      care.step(distanceMoved,nextY);
+      care.step(distanceMoved*(city.flying?.5:1),nextY);
       pet.step(distanceMoved);
       player.x = nextX;
       player.y = nextY;
@@ -3301,6 +3323,8 @@ function update() {
 
 let nightMode;
 function loop() {
+  city.sync();
+  if(city.open){requestAnimationFrame(loop);return;}
   const night=isNight();
   if(nightMode!==night){
     nightMode=night;
@@ -3338,6 +3362,8 @@ function loop() {
 // Input handlers
 window.addEventListener('keydown', (e) => {
   if (inSchool || inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if(city.open)return;
+  if((e.code==='KeyM'||e.code==='Escape'&&city.aiming)&&!e.repeat&&canVisit()&&state.school27?.done){e.preventDefault();city.toggle();return;}
   if(e.code==='Escape')silva.cancel();
   if(!e.repeat && state.metLion && canVisit() && !e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.code==='KeyL'){e.preventDefault();pet.open();return;}
@@ -3474,6 +3500,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (gyScreen < 0 || gyScreen > VIEW_H) return;
   const gy = gyScreen + camY;
   if (gx < 0 || gx > VIEW_W || gy < 0 || gy > WORLD_H) return;
+  if(city.click(gx,gy))return;
   if(silva.click(gx,gy)||silva.pet(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
