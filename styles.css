@@ -4784,3 +4784,46 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 #school27 input:focus-visible {outline:2px solid #f6d799;}
 #school27[data-stage=rpg-adopt] h2,#school27[data-stage=rpg-inbox] h2,#school27[data-stage=rpg-sky] h2 {overflow-wrap:anywhere;}
+
+/* Путеводитель Льва */
+#school27 .lion-goal {display:none;}
+#school27:is([data-stage^="rpg-"],[data-term-cast]) .lion-goal {
+ display:flex;align-items:center;gap:8px;grid-column:1/-1;position:sticky;top:0;z-index:2;
+ background:linear-gradient(100deg,#382c42,#1c233b);border-bottom:1px solid #75604d;
+ padding:4px 13px;color:#ffe1a3;font:600 14px/1.26 system-ui;
+}
+#school27 .lion-goal img {width:32px;height:32px;image-rendering:pixelated;}
+#school27 .lion-goal span {flex:1;min-width:0;}
+#school27 .lion-goal button {border-color:#b89564;color:#ffe3a0;min-height:32px;padding:5px 10px;background:#28213a;font-size:13px;}
+#school27 .lion-goal button:is(:hover,:focus-visible) {background:#574069;}
+#school27 .lion-help {
+ margin:auto;width:min(450px,94vw);max-height:92dvh;overflow:auto;padding:clamp(12px,3vw,21px);border:1px solid #d5ab73;
+ border-radius:14px;color:#fff4db;background:linear-gradient(150deg,#372845,#17192f 60%);font:15px/1.48 system-ui;
+}
+#school27 .lion-help::backdrop {background:#09071abf;}
+#school27 .lion-help>div {display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+#school27 .lion-help>div:first-child {font:700 22px/1.1 Georgia,serif;color:#ffdc94;flex-wrap:nowrap;}
+#school27 .lion-help img {width:46px;height:46px;image-rendering:pixelated;}
+#school27 .lion-help ol {display:grid;grid-template-columns:1fr 1fr;gap:6px;list-style:none;padding:11px 0;margin:12px 0;border-block:1px solid #625972;font:14px/1.3 system-ui;color:#d4c9e6;}
+#school27 .lion-help li[aria-current] {color:#ffd786;font-weight:bold;}
+#school27 .lion-help .passed {color:#8adfcf;}
+#school27 .lion-help b {display:block;color:#ffdc94;margin-bottom:12px;}
+#school27 .lion-help button {flex:auto;}
+#school27 .tabs27 .lion-next:not(.primary){border-color:#ffdc94;color:#ffdc94;}
+#school27 nav .lion-seen:not(.primary){border-color:#61c6ac;background:#1a4145;}
+#school27 nav button[aria-current=location]{box-shadow:inset 0 0 0 2px #fff4d1;}
+@media (min-height:546px){
+ #school27[data-stage^="rpg-"] {width:min(980px,97vw,max(510px,calc((100dvh - 351px)*1.77)));}
+ #school27:is([data-stage=rpg-magic],[data-stage=rpg-journal],[data-stage=rpg-lab],[data-stage=rpg-ledger]) {width:min(960px,97vw,max(500px,calc((100dvh - 413px)*1.77)));}
+ #school27[data-stage=rpg-map] {width:min(960px,97vw,max(490px,calc((100dvh - 428px)*1.77)));}
+ #school27[data-stage=rpg-lab]:has(nav>:nth-child(16)) {width:min(960px,97vw,max(480px,calc((100dvh - 449px)*1.77)));}
+}
+@media (max-width:620px),(max-height:545px){
+ #school27:is([data-stage^="rpg-"],[data-term-cast]) .lion-goal {gap:5px;font-size:12px;padding:3px 8px;}
+ #school27 .lion-goal img {width:24px;height:24px;}
+ #school27 .lion-goal button {padding:4px 6px;font-size:12px;max-width:40%;}
+ #school27 .lion-help ol {font-size:12px;}
+}
+@media (orientation:landscape) and (max-height:545px){
+ #school27[data-stage^="rpg-"] section {max-height:calc(97dvh - 92px);}
+}

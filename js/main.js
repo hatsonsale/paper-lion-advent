@@ -1,6 +1,6 @@
 import {citySpells} from './citySpells.js?v=96';
 let city;
-import {nightSchool} from './school.js?v=96';
+import {nightSchool} from './school.js?v=97';
 import {schoolMark,pupil} from './magicArt.js?v=95';
 import {houses,wands} from './magicRules.js?v=96';
 let inSchool=false;
@@ -841,7 +841,7 @@ function renderAlbum() {
       card.querySelector('.album-card-top').after(enter);
       if(school?.trained){
         const door=document.createElement('button');door.id='open-term';door.className='btn-primary';
-        door.textContent=school.term?.trophy?'Свободная игра · замок':'Замок · Кубок факультетов';
+        door.textContent=school.term?.trophy?'Свободная игра · замок':'Замок · Путеводитель Льва';
         door.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d,'term');};
         enter.after(door);
       }

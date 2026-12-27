@@ -1,3 +1,4 @@
+import {destination,markRoom,mapTrail,clueFor,order,portrait} from './lionGuide.js?v=97';
 import {pen,ink,ivory,aqua,gold,owl,sparkle} from './magicArt.js?v=95';
 import {houses,clamp} from './magicRules.js?v=96';
 import {newTerm,learnCourse,locations,onFloor,floors,challenges,optional,correct,lock,seals,award,step,penalty,active,activate,cupScores,xp,rank,charms,elixirs,stash,drink,merchandise,companions} from './termRules.js?v=96';
@@ -26,6 +27,60 @@ export function academy(f,ui){
  function progressCount(){return seals(r).filter(Boolean).length;}
  const world={draw:(c,t)=>walkArt(c,t,f,r,g)};
  const progress=progressCount;
+ const bar=document.createElement('div');bar.className='lion-goal';
+ const goalLabel=document.createElement('span');goalLabel.setAttribute('aria-live','polite');
+ bar.append(portrait(),goalLabel);
+ const guideButton=button('Лев, я запуталась',help,false,bar);
+ guideButton.title='Путеводитель Льва · H';guideButton.setAttribute('aria-haspopup','dialog');
+ canvas.before(bar);
+ const guide=document.createElement('dialog');guide.className='lion-help';
+ guide.setAttribute('aria-label','Путеводитель Льва');dlg.append(guide);
+ guide.oncancel=e=>{e.preventDefault();e.stopPropagation();dismiss();};
+ guide.onkeydown=e=>{
+  e.stopPropagation();
+  if(e.code==='Escape'||e.code==='KeyH'){e.preventDefault();if(!e.repeat)dismiss();}
+ };
+ function dismiss(){guide.close();guide.replaceChildren();held.clear();canvas.focus({preventScroll:true});}
+ function help(){
+  if(guide.open)return;
+  held.clear();drag=null;view.up?.();
+  const goal=destination(r,f),q=locations[goal.id],casting=dlg.dataset.termCast;
+  const local=casting||['duel','match','sneak','starDraw','adopt','fear','duelReady','stairs'].includes(stage)||
+   (stage==='lab'&&r.brew)||(stage==='sky'&&!nav.textContent.includes('Своё созвездие'));
+  guide.replaceChildren();
+  const heading=document.createElement('div');heading.append(portrait(),'Путеводитель Льва');guide.append(heading);
+  const advice=document.createElement('p');
+  advice.textContent=casting?'Нажимай цифры по порядку, начиная с 1. Когда все точки загорятся, нажми золотую кнопку.':clueFor(r,stage,goal,nav,g.spell);
+  guide.append(advice);
+  const route=document.createElement('ol'),done=seals(r);
+  route.setAttribute('aria-label','Рекомендуемый маршрут');
+  for(const j of order){
+   const item=document.createElement('li');
+   item.textContent=(done[j]?'✓ ':j===goal.i?'➜ ':'· ')+locations[challenges[j][0]].name;
+   if(done[j])item.className='passed';
+   if(j===goal.i)item.setAttribute('aria-current','step');
+   route.append(item);
+  }
+  guide.append(route);
+  const next=document.createElement('b');next.textContent=goal.end?'Кубок у тебя!':q.floor+' → '+goal.label;
+  guide.append(next);
+  const controls=document.createElement('div');guide.append(controls);
+  const follow=!local&&!(stage==='cup'&&goal.cup)&&(!goal.end||r.room!=='dorm');
+  if(follow)button(r.room===goal.id&&stage==='room'?q.title:'Проводи меня',()=>{dismiss();lead(goal);},true,controls);
+  button(local?'Продолжить':'Я сама',dismiss,!follow,controls);
+  if(!local&&!goal.end)button('Покажи на карте',()=>{dismiss();r.first=false;floor(floors.indexOf(q.floor),true);},false,controls);
+  guide.showModal();
+ }
+ function lead(goal){
+  r.first=false;g.spell=null;
+  if(goal.cup){score();return;}
+  if(r.room===goal.id&&stage==='room'){action();return;}
+  travel(goal.id);
+  if(r.room!==goal.id)return;
+  const q=locations[r.room];
+  say(q.name,'Лев: мы на месте! '+(goal.end?'Забрать диплом можно здесь.':goal.chore?goal.tip:'Нажми «'+q.title+'». '+goal.tip));
+  note(74);
+ }
  const activeText=()=>Object.keys(r.effects).map(Number).filter(i=>active(r,i)).map(i=>elixirs[i][0]+(i===2?'':' · '+(r.effects[i]-r.steps))).join(', ');
  function meter(){
    const target=dlg.querySelector('.progress27');target.hidden=false;target.replaceChildren();
@@ -38,11 +93,17 @@ export function academy(f,ui){
  function screen(id,name,line,handler=world){
    g.walkTo=null;g.hero.walk=0;drag=null;view=handler;stage=id;
    const total=progress();
-   if(total>starsAt){
+   const earned=total>starsAt;
+   if(earned){
      starsAt=total;ui.shine();g.sealTime=g.now;
      line+='\n✦ Звезда Кубка '+total+'/6. '+(total===6?'Все на месте! Открой Кубок.':r.owl>=0?'Сова принесла письмо.':'');
    }
    ui.page('rpg-'+id,name,line);meter();
+   const goal=destination(r,f);
+   goalLabel.textContent=goal.label;
+   if(earned){
+    button(goal.cup?'К награждению':'Дальше со Львом',()=>lead(goal),true,foot);
+   }
  }
  function info(title,line,draw=world.draw){
    screen('info',title,line,{draw});button('Вернуться',room,true);extra('Карта',map);extra('Дневник',journal);
@@ -60,8 +121,10 @@ export function academy(f,ui){
    screen('welcome','Куда делись звёзды Кубка?','Лев: кто-то сдал Кубок в посудомойку вместе с кружками. Все шесть звёзд смыло. Вернём их, пока нас не назначили дежурными?',{draw:(c,t)=>scoreArt(c,t,f,r,false)});
    button('Принять поручение',()=>{
      r.first=false;
-     screen('welcome','Свободный семестр','В Дневнике шесть испытаний. Выбирай любое и переходи в нужную комнату. Для прогулки — карта или края экрана. Чтобы колдовать, нажми «Чары» и укажи цель.',world);
-     button('Осмотреть зал',room,true);button('К испытаниям',journal);extra('Вернуться к окну',hub);
+     const goal=destination(r,f),q=locations[goal.id];
+     screen('welcome','Путеводитель Льва','Лев: пойдём в '+(goal.id==='fears'?'Кабинет страхов. Там надо меня рассмешить.':'зал «'+q.name+'».')+' Покажу дорогу на карте. Если собьёшься, позови меня кнопкой сверху или клавишей H.',world);
+     button('Покажи на карте',()=>floor(0,true),true);
+     button('Проводи меня',()=>lead(goal));extra('Осмотреть зал',room);extra('К испытаниям',journal);
    },true);
    extra('В Большой зал',hub);
  }
@@ -98,22 +161,39 @@ export function academy(f,ui){
    const menuFloor=floors.indexOf(locations[r.room].floor);
    floor(menuFloor);
  }
- function floor(n){
-
-   const places=onFloor(floors[n]);
-   screen('map','Карта · '+floors[n],'Выбери этаж и дверь. Золотая звезда — ты, зелёные двери — знакомые комнаты.',{
-    draw:(c,t)=>routeMap(c,t,f,r,n),
+ function floor(n,teaching=false){
+   const places=onFloor(floors[n]),goal=destination(r,f),q=locations[goal.id];
+   const target=floors.indexOf(q.floor),pick=i=>floor(i,teaching);
+   const visit=id=>{
+    if(teaching&&goal.id===id)lead(goal);
+    else travel(id);
+   };
+   const tip=n===target?'Теперь нажми «'+q.name+'» или дверь в золотом кольце.':'Нажми на этаж «'+q.floor+'». Я отметил его стрелкой.';
+   screen('map',teaching?'Лев · '+(n===target?'Найди дверь':'Выбери этаж'):'Карта · '+floors[n],
+    teaching?tip:'➜ цель · ☆ испытание · ◇ поручение · ✓ готово. Зелёные двери уже знакомы.',{
+    draw:(c,t)=>{routeMap(c,t,f,r,n);mapTrail(c,t,r,goal);},
     down:(x,y)=>{
       const j=Math.round((y-70)/72);if(j<0||j>3)return;
-      if(j!==n||x<150){floor(j);return;}
+      if(j!==n||x<150){pick(j);return;}
       const k=Math.round((x-181)/402*(places.length-1));
-      if(places[k])travel(places[k].id);
+      if(places[k])visit(places[k].id);
     }
    });
    const tabs=document.createElement('div');tabs.className='tabs27';nav.append(tabs);
-   floors.forEach((v,i)=>button(v,()=>floor(i),i===n,tabs));
-   places.forEach((p,i)=>button((i+1)+' · '+p.name+(lock(r,p.id)?' 🔒':''),()=>travel(p.id),p.id===r.room));
-   extra('В комнату',room);extra('Дневник',journal);
+   floors.forEach((v,i)=>{
+    const tab=button((i===target?'➜ ':'')+v,()=>pick(i),i===n,tabs);
+    if(i===target)tab.classList.add('lion-next');
+   });
+   places.forEach((p,i)=>{
+    const current=p.id===r.room,next=p.id===q.id;
+    const mark=lock(r,p.id)?'🔒':markRoom(r,p.id);
+    const b=button((next?'➜ ':'')+(i+1)+' · '+p.name+(mark?' '+mark:''),()=>visit(p.id),next);
+    if(current)b.setAttribute('aria-current','location');
+    if(r.seen.includes(p.id))b.classList.add('lion-seen');
+    b.title=current?'Ты здесь':r.seen.includes(p.id)?'Здесь уже была':'Пока не посещала';
+   });
+   if(teaching){extra('Проводи меня',()=>lead(goal));extra('Я сама',room);}
+   else {extra('В комнату',room);extra('Дневник',journal);}
  }
  function journal(section='tasks'){
    if(typeof section!=='string')section='tasks';
@@ -121,7 +201,8 @@ export function academy(f,ui){
    const tasks=section==='tasks',done=seals(r);
    const list=tasks?challenges:optional;
    const isDone=(row,j)=>tasks?done[j]:!!r.earned[row[3]];
-   const next=list.find((row,j)=>!isDone(row,j));
+   const goal=destination(r,f);
+   const next=(tasks?challenges[goal.i]:goal.chore)||list.find((row,j)=>!isDone(row,j));
    screen('journal',tasks?'Шесть звёзд · '+progress()+'/6':'Поручения · '+list.filter(isDone).length+'/'+list.length,
     (next?next[1]+'. '+next[2]:'Все задания выполнены! Загляни к Кубку.')+'\n'+rank(r)+' · Опыт '+xp(r)+' · '+r.coins+' монет.',{
      draw:(c,t)=>journalArt(c,t,r,f,list,isDone),
@@ -426,6 +507,7 @@ export function academy(f,ui){
   g.spell=null;room();
  }
  function tick(dt,t){
+  if(guide.open)return;
   g.now+=dt;
   if(stage==='room')walk(dt);
   else view.tick?.(dt,held);
@@ -438,7 +520,7 @@ export function academy(f,ui){
   }
  }
  const api={r,f,canvas,screen,button,extra,say,note,save,room,inventory,score,shop,travel,nav,foot,invoke:ui.invoke};
- return {go,tick,key,down,move,up,back,blur:()=>view.blur?.(),meter};
+ return {go,tick,key,down,move,up,back,help,blur:()=>{if(!guide.open)view.blur?.();},meter};
 }
 function paper(c,t){
  const {box,grad,line,star}=pen(c);

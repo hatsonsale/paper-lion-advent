@@ -1,4 +1,4 @@
-import {academy} from './term.js?v=96';
+import {academy} from './term.js?v=97';
 import {makeEffects} from './magicFx.js?v=95';
 import {renderer} from './watercolor.js?v=76';
 import {mailCount,mailArt,tickMail,flightPath} from './broom.js?v=95';
@@ -89,7 +89,7 @@ export function nightSchool({direct=false,state,save:saveGame,sound,finish,leave
     el('h2').textContent=name;el('p').textContent=line;canvas.setAttribute('aria-label',name+'. '+line);
   }
   function page(id,name,line){
-    stop();mode=id;enter=t;dlg.dataset.stage=id;nav.replaceChildren();foot.replaceChildren();
+    stop();delete dlg.dataset.termCast;mode=id;enter=t;dlg.dataset.stage=id;nav.replaceChildren();foot.replaceChildren();
     fx.scene(mode);say(name,line);status();dlg.scrollTop=0;el('section').scrollTop=0;canvas.focus({preventScroll:true});save();
   }
   function button(text,action,main=false,host=nav){
@@ -291,6 +291,7 @@ export function nightSchool({direct=false,state,save:saveGame,sound,finish,leave
     g.spell=i;g.n=practice?0:f.traces[i]||0;g.success=false;g.practice=practice;
     afterCast=()=>{if(!practice)delete f.traces[i];callback();};
     page('glyph',spells[i].name,spells[i].action+' Соедини звёзды от 1 по порядку. Подойдёт жест, касания или клавиши с цифрами.');
+    if(practice==='term')dlg.dataset.termCast='yes';
     if(g.n===spells[i].path.length){castDone();return;}
     button('Начать взмах заново',()=>{if(!practice)delete f.traces[i];cast(i,callback,practice);});
     extra('Как колдовать?',()=>say(spells[i].name,'Первой зажги золотую точку 1. Дальше веди к следующей золотой точке. Палец можно отпускать.'));
@@ -437,7 +438,7 @@ export function nightSchool({direct=false,state,save:saveGame,sound,finish,leave
     delete f.part;
     page('card','★ Станция №27 пройдена','Карточка хранится в альбоме. В замке ждут шесть испытаний Кубка. В городе появилась кнопка волшебной палочки.');
     primary('На карту',exit);button('Скачать PNG',download);button('В Большой зал',hub);
-    button('Кубок и замок',explore,true,foot);extra('К окну',()=>home(0));extra('Другое воспоминание',selectMemory);
+    button('Кубок и замок · Лев проведёт',explore,true,foot);extra('К окну',()=>home(0));extra('Другое воспоминание',selectMemory);
   }
   function download(){
     const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
@@ -527,6 +528,9 @@ export function nightSchool({direct=false,state,save:saveGame,sound,finish,leave
   dlg.onkeydown=e=>{
     e.stopPropagation();
     if(e.code==='Escape'){e.preventDefault();if(!e.repeat)escape();return;}
+    if((insideTerm()||dlg.dataset.termCast)&&e.code==='KeyH'&&!e.target.matches('input,textarea,select')){
+      e.preventDefault();if(!e.repeat)term.help();return;
+    }
     if(insideTerm()){
       if(e.target.matches('input,textarea,select'))return;
       if(e.target.closest('button')&&['Space','Enter'].includes(e.code))return;
