@@ -1,0 +1,62 @@
+/* A little print magazine in the advent world. */
+#press28 {
+ --paper:#fff1cf;--charcoal:#212033;--red:#a5382c;
+ color-scheme:light; color:var(--charcoal); background:var(--paper);
+ border:1px solid #e8b477; border-radius:12px; box-shadow:0 12px 70px #080718cc;
+ width:min(940px,96vw,max(540px,calc((100dvh - 300px)*1.8)));
+ max-width:98vw; max-height:97dvh; padding:0; margin:auto; overflow:auto;
+ overscroll-behavior:contain; font:16px/1.42 Inter,system-ui,sans-serif;
+}
+#press28::backdrop {background:#0b0c1dea;}
+#press28 header,#press28 nav,#press28 footer {display:flex;align-items:center;gap:8px;}
+#press28 header {padding:10px 18px;border-bottom:3px solid var(--charcoal);}
+#press28 header>div {margin-right:auto;}
+#press28 header small {display:block;color:var(--red);font:700 10px/1.2 monospace;letter-spacing:1.55px;}
+#press28 h2 {font:700 28px/1.04 Georgia,serif;letter-spacing:-.7px;}
+#press28 .stats28 {font:650 14px/1.3 system-ui;color:#76401e;margin-right:8px;}
+#press28 canvas {display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;cursor:pointer;background:#202033;outline:none;}
+#press28 section {padding:15px 19px 16px;border-top:3px solid #27243a;}
+#press28 strong {display:block;font:700 23px/1.1 Georgia,serif;color:#862d27;}
+#press28 p {margin:5px 0 12px;white-space:pre-line;text-wrap:pretty;}
+#press28 nav,#press28 footer {flex-wrap:wrap;}
+#press28 :is(button,a) {display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+ color:var(--charcoal);font:600 14px/1.22 Inter,system-ui,sans-serif;
+ border:1px solid #c1926a;border-radius:6px;padding:8px 13px;min-height:40px;
+ background:#fff7e2;touch-action:manipulation;text-decoration:none;}
+#press28 :is(button,a)[hidden]{display:none;}
+#press28 button:disabled {background:#e2d3bb;color:#736651;cursor:default;}
+#press28 nav button {flex:auto;}
+#press28 :is(.prime,[aria-pressed=true]) {background:var(--red);border-color:#873428;color:#fff4d8;}
+#press28 footer:not(:empty) {margin-top:9px;}
+#press28 :is(header,footer) :is(button,a){font-size:13px;padding:6px 10px;min-height:34px;background:transparent;border-color:#b89a74;}
+#press28 footer a {margin-left:auto;color:#78362a;}
+#press28 header .close28 {font-size:24px;padding:0;min-width:36px;}
+#press28 :is(button,a):not(:disabled):is(:hover,:focus-visible){background:#205454;color:#fff5da;border-color:#1b3d3a;outline:2px solid #f3ad50;outline-offset:1px;}
+#press28 [role=alert] {margin-top:6px;color:#913321;}
+#press28[data-stage=letter] {width:min(870px,96vw,max(555px,calc((100dvh - 408px)*1.8)));}
+#press28[data-stage=letter] p {font:17px/1.33 Georgia,serif;}
+@media (max-width:680px),(max-height:740px) {
+ #press28 header {padding:8px 10px;gap:6px;}
+ #press28 h2 {font-size:21px;}
+ #press28 header small {font-size:9px;letter-spacing:.6px;}
+ #press28 .stats28 {margin:0;font-size:12px;}
+ #press28 section {padding:11px 12px;}
+ #press28 strong {font-size:20px;}
+ #press28 p {font-size:14px;}
+ #press28 nav,#press28 footer {gap:6px;}
+ #press28 :is(header,nav,footer) :is(button,a) {padding:7px 9px;font-size:13px;min-height:36px;}
+}
+@media (max-width:530px) {
+ #press28 header {flex-wrap:wrap;}
+ #press28 .stats28 {order:4;width:100%;border-top:1px solid #d5af83;padding-top:5px;}
+ #press28[data-stage=letter] p {font-size:16px;}
+ #press28 footer a {margin-left:0;}
+}
+@media (max-height:550px) and (orientation:landscape) {
+ #press28,#press28[data-stage=letter]{width:98vw;}
+ #press28 article {display:grid;grid-template-columns:55% 45%;align-items:center;}
+ #press28 header {grid-column:1/-1;}
+ #press28 section {padding:9px;max-height:calc(97dvh - 61px);overflow:auto;border:0;}
+ #press28 p {margin-bottom:6px;}
+ #press28 :is(nav,footer) :is(button,a) {font-size:12px;padding:5px 8px;min-height:32px;}
+}

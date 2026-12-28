@@ -1,3 +1,6 @@
+import {openPress} from './press.js?v=98';
+import {pressMarker} from './pressArt.js?v=98';
+let inPress=false;
 import {citySpells} from './citySpells.js?v=96';
 let city;
 import {nightSchool} from './school.js?v=97';
@@ -65,7 +68,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=95';
+} from './days.js?v=98';
 import { sound } from './audio.js?v=88';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -509,7 +512,7 @@ function walkToStop(stop){
   Object.assign(player,{targetX:stop.x,targetY:stop.y+10,pendingDay:null,pendingAction:{stop}});
 }
 function canVisit(){
-  return gameStarted && !city?.open && !activeDialogue && !fenceHop && !inConcert && !inSchool && !inMall && !inFlood && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
+  return gameStarted && !city?.open && !activeDialogue && !fenceHop && !inConcert && !inPress && !inSchool && !inMall && !inFlood && !inShow && !inCasino && !inClub && !inFlat && !inFriday && !onDetour && !inUral && !inStore && !inBureau && !indoors() &&
     [albumModal,siteModal,lightboxModal].every(m=>m.classList.contains('hidden'));
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
@@ -833,6 +836,13 @@ function renderAlbum() {
         card.append(info);
       }
     }
+    if(d.day===28&&unlocked&&!indoors()&&!fenceHop){
+      const f=state.press28,enter=document.createElement('button');
+      enter.id='open-press';enter.className='btn-primary';
+      enter.textContent=done?'В редакцию':f?'Продолжить · '+f.read.length+'/4':'Заглянуть в редакцию';
+      enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
+      card.querySelector('.album-card-top').after(enter);
+    }
     if(d.day===27&&unlocked&&!indoors()&&!fenceHop){
       const school=state.school27,enter=document.createElement('button');
       enter.id='open-school';enter.className='btn-primary';
@@ -942,6 +952,13 @@ function startDayDialogue(dayObj, listenOnly=false) {
     return;
   }
 
+  if(dayObj.task?.type==='press'){
+    care.stories.suspend();inPress=true;
+    Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
+    for(const code in keys)keys[code]=false;
+    openPress({state,save:saveState,sound,finish:()=>completeDay(dayObj),leave:()=>{inPress=false;}});
+    return;
+  }
   if(dayObj.task?.type==='school'){
     care.stories.suspend();inSchool=true;
     Object.assign(player,{targetX:null,targetY:null,pendingDay:null,pendingAction:null});
@@ -2678,6 +2695,7 @@ function renderWorld(still=false) {
   tetrisMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[23])&&!missing);
   christmasPostMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[24])&&!missing);
   drawRoadMarketAtmosphere(ctx,tick,camY,city.flying?null:player,city.fields);
+  if(!missing&&Math.abs(camY+VIEW_H/2-3238)<VIEW_H/2+90)pressMarker(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[27]),state.press28);
   schoolMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[26])&&!missing,state.school27);
   mallMarker(ctx,tick/60,state.mall26,isDayUnlocked(ADVENT_DAYS[25])&&!missing);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
@@ -3334,7 +3352,7 @@ function loop() {
     if(speakerNameEl.textContent==='Аня')drawPortrait(portraitCanvas,'anya');
   }
   if(!care.paused && !pet.paused && needsOutage())beginOutage();
-  if (inSchool || inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
+  if (inPress || inSchool || inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) {
     if(speakingBeforeCase){tick++;renderWorld();}
     care.stories.suspend();
     requestAnimationFrame(loop);
@@ -3361,7 +3379,7 @@ function loop() {
 
 // Input handlers
 window.addEventListener('keydown', (e) => {
-  if (inSchool || inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
+  if (inPress || inSchool || inMall || inFlood || inShow || inCasino || inClub || inFlat || inFriday || onDetour || inUral || inStore || inBureau || inConcert || care.paused || pet.paused) return;
   if(city.open)return;
   if((e.code==='KeyM'||e.code==='Escape'&&city.aiming)&&!e.repeat&&canVisit()&&state.school27?.done){e.preventDefault();city.toggle();return;}
   if(e.code==='Escape')silva.cancel();
@@ -3504,8 +3522,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if(silva.click(gx,gy)||silva.pet(gx,gy))return;
   const rest=care.find(gx,gy);
   if(rest){walkToStop(rest);return;}
-  const building = [[407,3146,27],[66,3064,26],[217,2157,23],[237,2073,22],[405,1966,21],[82,1886,20],[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,ADVENT_DAYS.length]]
-    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19||n===20||n===21||n===22||n===23||n===26||n===27?44:32) && Math.abs(gy-y)<(n===13?42:30));
+  const building = [[62,3237,28],[407,3146,27],[66,3064,26],[217,2157,23],[237,2073,22],[405,1966,21],[82,1886,20],[391,1793,19],[225,1701,18],[411,1622,17],[77,1518,16],[400,1271,13],[399,1398,15],[94,1332,14],[396,WORLD_H-118,ADVENT_DAYS.length]]
+    .find(([x,y,n]) => Math.abs(gx-x)<(n===13?50:n===15||n===16||n===18||n===19||n===20||n===21||n===22||n===23||n===26||n===27||n===28?44:32) && Math.abs(gy-y)<(n===13?42:30));
   if (building) {
     const d = ADVENT_DAYS[building[2]-1];
     Object.assign(player,{targetX:d.x, targetY:d.y+8, pendingDay:d, pendingAction:null});
