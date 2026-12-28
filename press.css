@@ -33,7 +33,7 @@
 #press28 header .close28 {font-size:24px;padding:0;min-width:36px;}
 #press28 :is(button,a):not(:disabled):is(:hover,:focus-visible){background:#205454;color:#fff5da;border-color:#1b3d3a;outline:2px solid #f3ad50;outline-offset:1px;}
 #press28 [role=alert] {margin-top:6px;color:#913321;}
-#press28[data-stage=letter] {width:min(870px,96vw,max(555px,calc((100dvh - 408px)*1.8)));}
+#press28[data-stage=letter] {width:min(870px,96vw,max(555px,calc((100dvh - 436px)*1.8)));}
 #press28[data-stage=letter] p {font:17px/1.33 Georgia,serif;}
 @media (max-width:680px),(max-height:740px) {
  #press28 header {padding:8px 10px;gap:6px;}
@@ -59,4 +59,15 @@
  #press28 section {padding:9px;max-height:calc(97dvh - 61px);overflow:auto;border:0;}
  #press28 p {margin-bottom:6px;}
  #press28 :is(nav,footer) :is(button,a) {font-size:12px;padding:5px 8px;min-height:32px;}
+}
+
+#press28[data-stage=arrivals] .prime:disabled {background:#e2d3bb;color:#736651;border-color:#c1926a;}
+#press28[data-stage=letter] footer {margin-top:5px;}
+#press28[data-stage=letter] p {font-size:16px;line-height:1.28;}
+#press28[data-stage=reviews] strong,#press28[data-stage=reply] strong {color:#18554c;}
+@media (max-width:530px){
+ #press28[data-stage=order] nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+ #press28[data-stage=order] nav button {min-height:42px;}
+ #press28 section {padding:10px;}
+ #press28 article header small {letter-spacing:.3px;}
 }

@@ -1,5 +1,5 @@
-import {openPress} from './press.js?v=98';
-import {pressMarker} from './pressArt.js?v=98';
+import {openPress} from './press.js?v=99';
+import {pressMarker} from './pressArt.js?v=99';
 let inPress=false;
 import {citySpells} from './citySpells.js?v=96';
 let city;
@@ -68,7 +68,7 @@ import {
   MAP_EASTER_EGGS,
   SNOW_ACTIVITIES,
   TINY_FENCE,
-} from './days.js?v=98';
+} from './days.js?v=99';
 import { sound } from './audio.js?v=88';
 import { mountCoffeeGame } from './coffeeGame.js';
 import { mountKrylatskoyeGame } from './krylatskoyeGame.js';
@@ -839,7 +839,7 @@ function renderAlbum() {
     if(d.day===28&&unlocked&&!indoors()&&!fenceHop){
       const f=state.press28,enter=document.createElement('button');
       enter.id='open-press';enter.className='btn-primary';
-      enter.textContent=done?'В редакцию':f?'Продолжить · '+f.read.length+'/4':'Заглянуть в редакцию';
+      enter.textContent=f?.launch?(f.launch.phase==='free'?'Вернуться в редакцию':'Продолжить историю'):(f||done?'Новая история · День анонса':'Заглянуть на paperlion.ru');
       enter.onclick=()=>{albumModal.classList.add('hidden');startDayDialogue(d);};
       card.querySelector('.album-card-top').after(enter);
     }
