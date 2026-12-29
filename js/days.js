@@ -920,9 +920,15 @@ export const ADVENT_DAYS = [
     reward:{title:'К нам кто-то пришёл',note:'Сначала на сайте были только Аня и Никита. А потом Аня нажала «Опубликовать», и в редакции закончились стулья.',badge:'★ У «Бумажного льва» есть читатели'},
   },
 
+  {
+    day:29,dateLabel:'29 декабря',locationName:'Дорогие друзья…',
+    x:326,y:3340,starX:400,starY:16,
+    task:{type:'television'},
+    reward:{title:'Дорогие друзья…',note:'Новогоднее обращение Ани. Эфир перед маяком 31 декабря. Запись можно посмотреть или заменить в телецентре.',badge:'★ Бумажный лев ТВ · Кассета готова'},
+  },
+
   // Reserved stops have no task or reward until a story is chosen.
   ...[
-    [29, 326, 3340, 400, 16],
     [30, 160, 3430, 462, 39],
   ].map(([day, x, y, starX, starY]) => ({
     day, x, y, starX, starY, dateLabel: day + ' декабря',

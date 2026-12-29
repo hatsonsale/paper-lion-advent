@@ -1,0 +1,86 @@
+#tv29 {
+ --tv-base:#10192b;--tv-red:#c73749;--tv-paper:#fff2d6;--tv-mint:#8be3cd;--tv-amber:#ffd690;
+ color-scheme:dark;margin:auto;width:min(1280px,97vw);max-width:98vw;max-height:97dvh;
+ color:var(--tv-paper);background:var(--tv-base);overflow:auto;overscroll-behavior:contain;
+ border:1px solid #82755d;border-radius:13px;box-shadow:0 20px 90px #070914c7;
+ font:16px/1.45 Inter,system-ui,sans-serif;
+}
+#tv29::backdrop {background:#080b1ae8;}
+#tv29 header,#tv29 nav,#tv29 footer,#tv29 .extra,#tv29 .strip {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#tv29 header {padding:10px 16px;border-bottom:1px solid #526079;background:#18263c;}
+#tv29 header b {margin-right:auto;letter-spacing:1.6px;font-size:15px;}
+#tv29 header i {display:inline-block;color:white;background:var(--tv-red);font:900 20px Georgia,serif;letter-spacing:0;padding:5px 10px;transform:skew(-6deg);margin-right:6px;}
+#tv29 header span,#tv29 small,#tv29 .timer {font:600 12px/1.3 monospace;letter-spacing:.9px;color:var(--tv-mint);}
+#tv29 header span {margin-right:14px;color:#edce9b;}
+#tv29 article {display:grid;grid-template-columns:minmax(0,1.88fr) minmax(352px,1fr);align-items:center;background:#090f20;}
+#tv29 canvas {display:block;width:100%;height:auto;cursor:pointer;image-rendering:pixelated;touch-action:none;outline:none;}
+#tv29 section {align-self:stretch;min-width:0;background:linear-gradient(145deg,#1d3043,#131b30);padding:clamp(14px,1.7vw,23px);border-left:1px solid #435069;
+ max-height:calc(97dvh - 65px);overflow:auto;scrollbar-color:#556579 transparent;display:flex;flex-direction:column;justify-content:safe center;}
+#tv29 section>* {flex-shrink:0;}
+#tv29 h2 {font:700 clamp(24px,2.1vw,30px)/1.1 Georgia,serif;color:var(--tv-amber);margin:8px 0;}
+#tv29 p {white-space:pre-line;overflow-wrap:anywhere;line-height:1.44;text-wrap:pretty;}
+#tv29 .extra:not(:empty),#tv29 nav:not(:empty),#tv29 footer:not(:empty) {margin-top:14px;}
+#tv29 :is(a,button,select,input,textarea) {
+ border:1px solid #52647e;border-radius:7px;min-height:40px;padding:8px 11px;background:#273a53;
+ font:600 14px/1.29 Inter,system-ui,sans-serif;color:var(--tv-paper);touch-action:manipulation;cursor:pointer;text-decoration:none;
+}
+#tv29 :is(button,a) {display:inline-flex;align-items:center;justify-content:center;flex:auto;}
+#tv29 :is(button,a):hover {background:#37506d;border-color:var(--tv-amber);}
+#tv29 [aria-pressed=true]:not(.audio) {background:#204e51;border-color:var(--tv-mint);color:#e0fff8;}
+#tv29 button.primary {background:var(--tv-amber);color:#25182a;border-color:#ffeaca;}
+#tv29 button.primary:hover {background:#fff0bc;}
+#tv29 :is(button,input,textarea,a,select):focus-visible {outline:2px solid #ffde8a;outline-offset:1px;}
+#tv29 header button,#tv29 footer :is(button,a) {font-size:13px;min-height:34px;background:#152039;padding:6px 9px;}
+#tv29 header button {flex:none;}
+#tv29 header button.close {font-size:24px;padding:0;min-width:38px;line-height:1;}
+#tv29 .field {flex:1 1 124px;font-size:13px;color:#d5dcdf;min-width:0;}
+#tv29 .field :is(select,input),#tv29 textarea {display:block;background:#0d182d;width:100%;margin-top:4px;}
+#tv29 :is(input,textarea) {font:16px/1.36 Inter,system-ui;cursor:text;}
+#tv29 textarea {resize:vertical;}
+#tv29 :is(.choices,.options,.proof){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;}
+#tv29 .options,#tv29 .proof {grid-template-columns:1fr;}
+#tv29 :is(.options,.proof) button {justify-content:flex-start;text-align:left;overflow-wrap:anywhere;font-size:13px;padding:6px 9px;}
+#tv29 :is(.proof,.strip){max-height:36dvh;overflow:auto;scrollbar-color:#758aa2 transparent;}
+#tv29 .strip {flex-wrap:nowrap;max-width:100%;padding-bottom:5px;}
+#tv29 .strip button {white-space:nowrap;min-width:54px;font:700 14px monospace;}
+#tv29 .meter {width:100%;height:13px;border-radius:4px;overflow:hidden;background:linear-gradient(90deg,#0f1326 0 62%,#247454 62% 96%,#92334a 96%);}
+#tv29 .meter>div {height:100%;background:#ffe0a6ce;border-right:3px solid white;}
+#tv29 .signal {min-height:42px;width:100%;color:#ffc480;font-weight:600;}
+#tv29 .go {color:var(--tv-mint);}
+#tv29 [hidden]{display:none!important;}
+#tv29 :disabled {opacity:.48;cursor:default;}
+#tv29 [role=alert] {margin-top:10px;color:#ffbeac;font-size:14px;}
+#tv29[data-stage=shoot] nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+#tv29[data-stage=shoot] .primary {grid-column:1/-1;}
+#tv29:is([data-stage=record],[data-stage=shoot],[data-stage=play]) p {font:600 clamp(18px,1.9vw,24px)/1.3 Georgia,serif;min-height:4em;}
+#tv29[data-stage=play] input {width:100%;accent-color:var(--tv-mint);padding:0;cursor:pointer;min-height:24px;}
+#tv29[data-stage=record] small {color:#ff9798;font-size:16px;}
+#tv29[data-stage=record] .audio {visibility:hidden;}
+@media (max-width:850px) and (min-height:546px){
+ #tv29 {width:min(97vw,680px);}
+ #tv29 article {display:block;}
+ #tv29 section {max-height:none;overflow:visible;border:0;}
+ #tv29 header {padding:7px 10px;gap:4px;}
+ #tv29 header span {display:none;}
+ #tv29 header b {font-size:12px;letter-spacing:.5px;}
+ #tv29 header i {font-size:15px;margin-right:2px;}
+}
+@media (max-width:650px),(max-height:675px){
+ #tv29 section {padding:12px;}
+ #tv29 h2 {font-size:21px;margin:6px 0;}
+ #tv29 p {font-size:14px;}
+ #tv29 :is(.extra,nav,footer):not(:empty) {margin-top:9px;gap:6px;}
+ #tv29 :is(a,button,select){min-height:36px;font-size:13px;padding:6px;}
+ #tv29 :is(.options,.proof) button {min-height:34px;font-size:12px;}
+ #tv29 .signal {font-size:14px;min-height:34px;}
+}
+@media (orientation:landscape) and (max-height:545px){
+ #tv29 article{grid-template-columns:53% 47%;}
+ #tv29 header {padding:4px 12px;}
+ #tv29 section {max-height:calc(97dvh - 47px);padding:9px;}
+ #tv29 header span {display:none;}
+ #tv29 nav button {font-size:12px;min-height:32px;}
+}
+#tv29 .peek {font:14px/1.35 Inter,system-ui;color:#b5cfd7;overflow-wrap:anywhere;width:100%;border-top:1px solid #586582;padding-top:10px;}
+#tv29 .shots {display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:100%;}
+#tv29 .shots button {font:600 16px monospace;}
