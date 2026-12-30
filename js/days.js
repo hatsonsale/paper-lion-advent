@@ -927,13 +927,12 @@ export const ADVENT_DAYS = [
     reward:{title:'Дорогие друзья…',note:'Новогоднее обращение Ани. Эфир перед маяком 31 декабря. Запись можно посмотреть или заменить в телецентре.',badge:'★ Бумажный лев ТВ · Кассета готова'},
   },
 
-  // Reserved stops have no task or reward until a story is chosen.
-  ...[
-    [30, 160, 3430, 462, 39],
-  ].map(([day, x, y, starX, starY]) => ({
-    day, x, y, starX, starY, dateLabel: day + ' декабря',
-    locationName: 'Станция №' + day, pending: true,
-  })),
+  {
+    day:30,dateLabel:'30 декабря',locationName:'Это на Новый год, не трогай!',
+    x:160,y:3430,starX:462,starY:39,
+    task:{type:'feast'},
+    reward:{title:'Тазик на весь год',note:'Меню, квартира и сервировка сохранены. Завтра соберёмся за этим столом перед маяком.',badge:'★ Стол накрыт · 30 декабря'},
+  },
 
   {
     day: 31,

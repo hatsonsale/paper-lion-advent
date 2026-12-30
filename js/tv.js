@@ -1,3 +1,4 @@
+import {feastTable} from './feastArt.js?v=101';
 import {clothes,stages,hair,jewelry,lipstick,formats,styles,lines,ratings,cues,responses,fresh,timing,story} from './tvScript.js?v=100';
 import {foyer,doors,pos,motorcade,makeup,newsroom,picture,control,tapeArt,livingRoom,cityViewers,brush} from './tvArt.js?v=100';
 import {recorder,voiceOK,readVoice,writeVoice,eraseVoice,fileName,soundtrack} from './tvMedia.js?v=100';
@@ -380,7 +381,15 @@ export function openTV({state,save,sound,finish,leave,broadcast=false,watch=fals
   aux('Перезаписать',begin);aux('Не сохранять',voiceRoom);file(blob);
  }
  function audience(){
-  page('audience','31 декабря  /  За минуту до полуночи','Весь город у экранов','На кухнях затихли разговоры. Никита нашёл пульт. Лев попросил Сильву не лаять хотя бы первую минуту.',{draw:(c,t)=>cityViewers(c,t,tiny?5:age)});
+  page('audience','31 декабря  /  За минуту до полуночи','Весь город у экранов','На кухнях затихли разговоры. Никита нашёл пульт. Лев попросил Сильву не лаять хотя бы первую минуту.',{draw:(c,t)=>{
+   const a=tiny?5:age;
+   cityViewers(c,t,a);
+   if(state.feast30?.done&&a>2.65){
+    c.save();c.globalAlpha=Math.min(1,(a-2.65)/1.85);
+    c.beginPath();c.ellipse(252,411,182,52,0,0,Math.PI*2);c.clip();
+    c.translate(56,354);c.scale(.49,.25);feastTable(c,t,state.feast30);c.restore();
+   }
+  }});
   btn('Включить обращение',()=>play(f.final,celebrate),true);aux('Сразу к маяку',()=>exit(true));
  }
  function celebrate(){
