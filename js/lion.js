@@ -22,7 +22,7 @@ const finds=[
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const fresh=()=>({food:72,energy:84,bond:0,walk:0,next:220+Math.random()*100,search:0,history:[],finds:[],scarf:false,deck:[]});
 const bounded=n=>Math.min(100,Math.max(0,n));
-export function createLion({state,player,lion,care,sound,save,available,keys}){
+export function createLion({state,player,lion,care,sound,worldHeight,save,available,keys}){
   let pet=state.lionPet??=fresh();
   const hud=document.querySelector('#lion-pocket');
   const alert=document.createElement('div');
@@ -280,7 +280,7 @@ export function createLion({state,player,lion,care,sound,save,available,keys}){
     else phase='follow';
     const dx=phase==='search'?Math.sin(clock*5)*45:-player.dir*(17+Math.sin(clock*2)*4);
     const dy=phase==='search'?Math.cos(clock*5)*20:3+Math.sin(clock*2.7)*3;
-    const tx=Math.max(10,Math.min(470,player.x+dx)),ty=Math.max(124,Math.min(2029,player.y+dy));
+    const tx=Math.max(10,Math.min(470,player.x+dx)),ty=Math.max(124,Math.min(worldHeight-35,player.y+dy));
     const k=1-Math.exp(-dt*6);
     lion.x+=(tx-lion.x)*k;lion.y+=(ty-lion.y)*k;
     if(travel && pet.walk>=pet.next && !special && (pet.pending==null || pendingTime>18))discover();

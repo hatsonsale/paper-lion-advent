@@ -1,4 +1,4 @@
-import {brush,ingredient,board,dish,ink,cream,red,fir,gold} from './feastArt.js?v=101';
+import {brush,ingredient,board,dish,ink,cream,red,fir,gold} from './feastArt.js?v=102';
 import {names,cats,groups,storage,goods,allItems,needed,packs,total,budget,clamp} from './feastData.js?v=101';
 import {reader,pine} from './pressArt.js?v=99';
 
@@ -42,7 +42,7 @@ function street(c,t,here,hint,wrong){
  at(75+x*91,95+y*73,1,()=>{box(red,-27,-38,30,31);reader(c,4,0,1.91,1,t);box(gold,-25,-33,17,5);});
 }
 export function supply(api){
- const {f,page,say,btn,aux,add,home,go,save,ring,task}=api;
+ const {f,page,say,btn,aux,add,go,save,ring,task,beat}=api;
  function menu(){
   page('menu','Составь меню','Выбери по одному блюду из каждой строки. Лев пересчитает продукты на всех.',{draw:(c,t)=>notebook(c,t,f)});
   const select=(title,choices,selected,change)=>{
@@ -58,7 +58,7 @@ export function supply(api){
  function fridge(){
   const odd=['Половинка лимона. Год выпуска неизвестен.','Под крышкой от мороженого опять укроп.','Три масла. Одно даже не открыто.','Что-то в фольге. Оно старше Льва.'];
   const slots=[20,-1,3,-2,14,0,-3,37,2,-4,6,32];
-  const tip='Открой дверцы и разбери полки. Банки можно двигать. Нужное вычеркнем из списка.';
+  const tip='Проверь четыре продукта. Лев вычеркнет их из заказа, если они есть в меню.';
   let moving=null;
   f.positions??=slots.map((_,j)=>[136+j%4*176,90+Math.floor(j/4)*122]);
   function inspect(j){
@@ -69,12 +69,13 @@ export function supply(api){
    function open(){
     if(n===3&&++turns<3){say('Ещё немного','Крышка · '+turns+'/3');return;}
     if(n>=0&&allItems(f).includes(n)&&!f.home.includes(n))f.home.push(n);
-    f.checked.push(j);ring();fridge();
+    f.checked.push(j);ring();if(f.checked.length>=4)orderNow();else fridge();
    }
    if(n<0){btn('Выбросить',()=>{f.clean+=1;open();});btn('Оставить',open,true);}
    else btn(n===3?'Повернуть крышку':'Проверено',open,true);
   }
-  page('fridge','Что у нас дома? · '+f.checked.length+'/12',tip,{
+  function orderNow(){f.cart={};go('shop');}
+  page('fridge','Ревизия · '+Math.min(f.checked.length,4)+'/4',tip,{
    draw:(c,t)=>{
     const {box,text,tag,grad}=brush(c);box(grad(0,450,'#6291a4','#365367'),0,0,800,450);
     for(let i=0;i<3;i++){box(ink,38,28+i*122,724,116);box(i===1?'#c59967':'#bededf',44,33+i*122,712,103);box(cream,36,132+i*122,728,9);}
@@ -90,9 +91,9 @@ export function supply(api){
    up:()=>{if(moving&&!moving.moved)inspect(moving.j);moving=null;save();}
   });
   const next=slots.findIndex((v,i)=>!f.checked.includes(i));
-  if(next>=0)btn('Осмотреть полку',()=>inspect(next),true);
-  if(f.checked.length>=4)btn('В «Львиную лавку»',()=>{f.cart={};go('shop');},next===-1);
-  aux('Изменить меню',()=>{f.home=[];f.checked=[];go('menu');});
+  if(next>=0&&f.checked.length<4)btn('Осмотреть полку',()=>inspect(next),true);
+  if(f.checked.length>=4)btn('Открыть доставку',orderNow,true);
+
  }
  function shop(){
   let tab=0;
@@ -149,7 +150,7 @@ export function supply(api){
    },true);
    aux(f.promo?'✓ ЛЕВ15 · −15%':'Применить ЛЕВ15',()=>{f.promo=true;display();});
    aux(f.fast?'Экспресс · 190 ₽':'Обычная · 0 ₽',()=>{f.fast=!f.fast;display();});
-   aux('К полкам',()=>go('fridge'));
+
   }
   display();
  }
@@ -170,7 +171,13 @@ export function supply(api){
   tag('ЛЬВИНАЯ ЛАВКА  /  ЧАТ',401,350,312,true,16);
  }
  function wait(){
-  const count=f.chores.length,target=f.fast?2:4;
+  const itinerary=f.fast?['vacuum','socks']:['vacuum','socks','lights','tv'];
+  const count=itinerary.filter(k=>f.chores.includes(k)).length,target=itinerary.length;
+  // Continue an interrupted search from v101 before introducing the next beat.
+  if(f.routine?.socks?.marks?.length&&!f.chores.includes('socks')){
+   if(!f.chores.includes('vacuum'))f.chores.push('vacuum');
+   return task('socks');
+  }
 
   if(count>0&&!f.sub){
    const id=[4,5,33,32].find(n=>f.orders.includes(n))??f.orders[0];
@@ -185,10 +192,15 @@ export function supply(api){
    return;
   }
   if(count>=target){go('yard');return;}
-  const msg=count===1?'Уже 12 минут. Кажется, он поехал в другую сторону.':count===2?'Опять 7 минут. Теперь точно.':'Курьер едет. Пока займёмся домом.';
-  page('wait','Доставка · '+[7,12,7,2][count]+' мин',(f.reply||msg)+' До звонка ещё дел — '+(target-count)+'.',{draw:mapDraw});
-  for(const [key,name] of [['vacuum','Пылесос'],['socks','Носки'],['lights','Гирлянда'],['peel','Мандарин'],['tv','Телевизор'],['help','Поручение Никите']])
-   if(!f.chores.includes(key))btn(name,()=>{f.reply='';task(key);});
+  const next=itinerary.find(k=>!f.chores.includes(k));
+  const beats={
+   vacuum:[1,193,'Курьер будет через семь минут','Аня: я пока только ковёр пропылесошу.\nСильва уже принесла игрушку. Для неё это поединок.','Включить пылесос'],
+   socks:[1,110,'За диваном что-то застряло','Щётка зацепила красную нитку. Аня: да это же от моих новогодних носков! Я их с прошлого декабря ищу.','Заглянуть под диван'],
+   lights:[4,405,'Заодно нашлась гирлянда','Потянули за второй носок, а за ним — целый клубок проводов. Аня: а я-то уже новую гирлянду чуть не купила.','Подключить огоньки'],
+   tv:[1,637,'Никита нашёл пульт','Вместе с гирляндой включился телевизор. Лев: переключи на наш канал, там сейчас кое-кого покажут.','Взять пульт']
+  };
+  if(f.reply&&!f.story?.[next]){beats[next][3]=f.reply+'\n'+beats[next][3];delete f.reply;}
+  return beat(next,...beats[next],()=>task(next));
  }
  function yardGame(){
   const a=f.path??=[0,0];let hint=false;
@@ -209,7 +221,7 @@ export function supply(api){
    digits+=v;ring();
    say('Домофон · '+digits,'Лев: набери 3, 0 и нажми ключ.');
    if(v==='⚿'){
-    if(digits==='30⚿'){if(!f.orders.includes(40))f.orders.push(40);f.sorted=0;go('sort');}
+    if(digits==='30⚿'){f.orders=f.orders.filter(n=>n!==40);f.orders.push(40);f.sorted=0;go('sort');}
     else{digits='';say('Ошибка','Набери 30 и нажми ключ.');}
    }else if(digits.length>2)digits='';
   }
@@ -227,15 +239,17 @@ export function supply(api){
   const id=f.orders[f.sorted],name=goods[id][0];
   const put=i=>{
    if(i!==goods[id][2])return say('Лев подсказывает','Для «'+name+'» нужно выбрать «'+storage[goods[id][2]]+'».');
-   ring();f.sorted++;sort();
+   ring();f.sorted++;
+   if(f.sorted>=3&&f.sorted<f.orders.length-1){f.help++;f.sorted=f.orders.length-1;}
+   sort();
   };
-  page('sort','Пакет · '+(f.sorted+1)+' / '+f.orders.length,(id===40?'Лев: мы точно заказывали гуся?':name)+' Куда положим?',{
+  page('sort',id===40?'Последний пакет':'Пакет №'+(f.sorted+1),id===40?'Никита разобрал остальное. Лев: «А плюшевого гуся куда?»':name+'. Перетащи покупку на место или нажми на подпись.',{
    draw:(c,t)=>{board(c,t);const {box,tag,oval}=brush(c);oval('#744531',400,179,128,100);box('#b7733d',264,179,272,80);ingredient(c,id,400,144,3.8);tag(name,400,245,368,true,24);
     for(let j=0;j<5;j++)tag(storage[j],84+j*158,337,147,false,16);
-   },down:(x,y)=>{if(y>292)put(clamp(Math.floor(x/160),0,4));}
+   },down:(x,y)=>{if(y>292)put(clamp(Math.floor(x/160),0,4));},move:(x,y)=>{if(y>292)put(clamp(Math.floor(x/160),0,4));}
   });
   storage.forEach((n,j)=>btn(n,()=>put(j)));
-  aux('Поручить три пакета Никите',()=>{f.sorted+=Math.min(3,Math.max(1,f.orders.length-f.sorted-1));f.help++;sort();});
+
  }
  return {menu,fridge,shop,wait,yard:yardGame,entry,sort};
 }

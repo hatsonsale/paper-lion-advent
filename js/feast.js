@@ -1,9 +1,9 @@
 import {drawNikitaSprite} from './sprites.js?v=57';
 import {initial,names,clock,clamp} from './feastData.js?v=101';
-import {room,rooms,stops,brush,feastTable,accents,cloths,lightNames,musicNames,ink,cream,fir} from './feastArt.js?v=101';
-import {supply} from './feastShop.js?v=101';
-import {cooking} from './feastCook.js?v=101';
-import {tasks} from './feastTasks.js?v=101';
+import {room,rooms,stops,brush,feastTable,accents,cloths,lightNames,musicNames,ink,cream,fir} from './feastArt.js?v=102';
+import {supply} from './feastShop.js?v=102';
+import {cooking} from './feastCook.js?v=102';
+import {tasks} from './feastTasks.js?v=102';
 import {soundtrack} from './tvMedia.js?v=100';
 import {playChip} from './chip.js?v=63';
 
@@ -45,7 +45,7 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
  }
  function stats(){
   el('header b').textContent=dinner?'31 ДЕК　/　23:58':'30 ДЕК　/　'+clock(f);
-  el('header span').textContent='Блюда '+f.finished.length+'/5 · Порядок '+f.clean+'% · Настроение '+Math.min(100,f.mood)+'%';
+  el('header span').textContent=dinner?'За минуту до эфира':f.done?'Стол накрыт':f.stage==='cook'?'На столе '+f.finished.length+' из 5':'Это на Новый год, не трогай!';
  }
  function save(){
   f.x=Math.round(hero.x);stats();const ok=store()!==false;el('output').hidden=ok===true;return ok;
@@ -58,7 +58,11 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
   el('small').textContent=dinner?'ЗА МИНУТУ ДО ЭФИРА':id==='flat'?'КВАРТИРА  /  '+rooms[f.room].toUpperCase():
    f.stage==='cook'?'КУХНЯ  /  '+f.finished.length+' ИЗ 5':f.stage==='wait'?'КУРЬЕР ЕДЕТ':'ТАЗИК НА ВЕСЬ ГОД';
   say(title,desc);canvas.focus({preventScroll:true});dlg.scrollTop=0;el('section').scrollTop=0;
-  if(!dinner&&id!=='flat'&&id!=='intro')aux('Квартира',home);
+  if(!dinner&&f.done&&id!=='flat')aux('Квартира',home);
+  if(!f.done){
+   const parts={intro:'Утро',menu:'Завтрашнее меню',fridge:'На кухне',shop:'Заказ',wait:'В ожидании курьера',yard:'Звонок со двора',entry:'У двери',sort:'Пакеты',cook:'Готовим вместе',table:'Последние штрихи',ending:'Тише, все спят'};
+   el('small').textContent=parts[f.stage]||'30 декабря';
+  }
   save();
  }
  function btn(name,fn,primary=false,where=nav){
@@ -81,7 +85,23 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
     text(v.slice(0,split),u+9,y+22,16,ink,'system-ui','left');text(v.slice(split+1),u+9,y+44,16,ink,'system-ui','left');
    }
   },down:advance});
-  btn(f.part===3?'Открыть блокнот':'Дальше',advance,true);
+  btn(['Ответить Никите','Прочитать ответ','Посмотреть на часы','Пойти на кухню'][f.part],advance,true);
+ }
+ // A story transition plays once, even after reloading mid-recipe.
+ function beat(id,r,x,title,line,label,next){
+  f.story??={};
+  if(f.story[id])return next();
+  f.room=r;
+  const dir=x<400?-1:1,from=x-dir*205;
+  let elapsed=0;
+  const advance=()=>{hero.x=x;f.story[id]=true;save();next();};
+  page('scene',title,line,{tick:dt=>{elapsed+=dt;},draw:(c,t)=>{
+   const p=reduced?1:Math.min(1,elapsed/.94);
+   room(c,t,f,{x:from+(x-from)*p,dir,walk:p<1},stars,-1,true);
+   const {oval,glow,star}=brush(c);
+   if(p===1){const y=246+5*Math.sin(t*4);glow('#ffe0999c',x,y,34);star(cream,x,y,15);}
+  },down:advance});
+  btn(label,advance,true);
  }
  function nearest(){return stops[f.room].findIndex(([x])=>Math.abs(hero.x-x)<74);}
  function arrive(which){
@@ -122,14 +142,14 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
  function tickJobs(dt){
   for(const work of Object.values(f.jobs)){
    const a=work.left;work.left=Math.max(-10,a-dt);
-   if(a>-9&&work.left<=-9){f.clean=Math.max(0,f.clean-6);save();}
+   if(a>-9&&work.left<=-9)save();
    if(a>0&&work.left<=0){ring();save();}
   }
   const label=Object.entries(f.jobs).map(([id,q])=>names[id]+' · '+(q.left>0?Math.ceil(q.left)+' с':q.left<-9?'Лев выключил огонь':'Снимай!')).join('　');
   if(label!==jobLabel){
    jobLabel=label;jobs.replaceChildren();
    for(const [id,q] of Object.entries(f.jobs)){
-    btn(names[id]+' · '+(q.left>0?Math.ceil(q.left)+' с':q.left<-9?'Спасти блюдо':q.type==='bake'?'Доставай!':'Убегает!'),()=>{f.selected=+id;resume();},q.left<=0,jobs);
+    node(jobs,'span',names[id]+' · '+(q.left>0?Math.ceil(q.left)+' с':'Лев выключил огонь ✓'));
    }
   }
  }
@@ -190,7 +210,7 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
  }
  function ending(){
   page('ending','23:17 · На кухне что-то звякнуло','Аня: Никит. Поставь обратно.\nНикита: я просто посмотреть.\nАня: я слышу, как ты жуёшь.',{
-   draw:(c,t)=>{room(c,t,{...f,room:2,noNikita:true},{x:605,dir:-1},stars,-1);const {line,oval,at,tag}=brush(c);
+   draw:(c,t)=>{room(c,t,{...f,room:2,noNikita:true},{x:605,dir:-1},stars,-1,true);const {line,oval,at,tag}=brush(c);
     at(243,362,3.8,()=>drawNikitaSprite(c,0,0,0,-1));const y=300+9*Math.sin(t*5);line(cream,226,344,203,y,6);oval(cream,203,y,11,7);tag('Я только попробую',226,211,228,true);}
   });
   for(const [j,label] of ['Отобрать ложку','Взять вторую ложку','Накрываем сейчас'].entries()){
@@ -204,7 +224,7 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
   const ending=['Ложка конфискована. Лев опечатал холодильник до полуночи.','Вы сели на пол у холодильника с двумя ложками. Лев принёс третью.','Праздник начался на день раньше. Сильва уже под столом.'][f.end];
   page(dinner?'reunion':'done',title,dinner?(state.tv29?.final?'Никита уже ищет пульт. До обращения Ани — одна минута.':'Стол готов, гирлянды горят. Впереди — маяк.'):(ending+' Завтра соберёмся за этим столом.'),{draw:(c,t)=>{
     if(!scene||dinner||t-endingStart>4.75){feastTable(c,t,f);return;}
-    room(c,t,{...f,room:2,noNikita:true},{x:f.end===0?218:317,dir:-1},stars,-1);
+    room(c,t,{...f,room:2,noNikita:true},{x:f.end===0?218:317,dir:-1},stars,-1,true);
     const {at,tag,line,oval,box}=brush(c);
     at(243,362,3.8,()=>drawNikitaSprite(c,0,0,0,-1));
     if(f.end===0){box(ink,32,115,128,47);tag('ДО 31.12',96,124,115,true);tag('Я понял.',263,211,148,true);}
@@ -226,11 +246,24 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
    });
   }
  }
- const api={f,state,page,btn,add,say,aux,home,go,save,ring,time:()=>reduced?0:t,resume,task:(...args)=>task(...args)};
+ const api={f,state,beat,page,btn,add,say,aux,home,go,save,ring,time:()=>reduced?0:t,resume,task:(...args)=>task(...args)};
  const task=tasks(api);
  const route={intro,...supply(api),cook:cooking(api),table,ending,done:display};
- function resume(){if(dinner)display();else route[f.stage]();}
- function escape(){if(dinner||['intro','done'].includes(stage))exit();else if(stage==='flat')resume();else home();}
+ function resume(){
+  if(dinner)return display();
+  const scene={
+   menu:[2,657,'На кухне тихо','На столе лежит блокнот. На прошлогоднем списке знакомым почерком выведено «На этот раз поменьше».','Перевернуть страницу'],
+   fridge:[2,103,'Аня','Сначала посмотрю, что у нас вообще есть. Вдруг за банками уже лежит готовый Новый год.','Открыть холодильник'],
+   shop:[2,605,'Никита · голосовое','«Я могу сходить за продуктами». На заднем плане объявляют станцию в противоположном конце Москвы.','Заказать доставку'],
+   yard:[3,139,'Звонит незнакомый номер','«Здравствуйте, это Артём. Я у подъезда». Из домофона тишина. «Может быть, не у вашего».','Посмотреть во двор'],
+   sort:[3,388,'Сильва первая у двери','Артём вручил пакеты. Из последнего торчит что-то белое. Никита клянётся, что ничего больше не добавлял.','Развязать пакет'],
+   table:[1,408,'Уже стемнело','На стекле отражаются огоньки. Никита сдвигает книги, Лев тащит салфетку, Сильва заняла лучшее место.','Расстелить скатерть'],
+   ending:[1,108,'Наконец можно сесть','Аня вытянула ноги. Сильва положила голову на колени. За стеной тихо щёлкнул холодильник.','Заглянуть на кухню']
+  }[f.stage];
+  if(scene)return beat(f.stage,...scene,route[f.stage]);
+  route[f.stage]();
+ }
+ function escape(){if(!f.done||dinner||stage==='done')exit();else if(stage==='flat')resume();else home();}
  function point(e){const a=canvas.getBoundingClientRect();return [(e.clientX-a.left)*800/a.width,(e.clientY-a.top)*450/a.height];}
  canvas.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;drag=e.pointerId;canvas.setPointerCapture(drag);canvas.focus({preventScroll:true});view.down?.(...point(e));

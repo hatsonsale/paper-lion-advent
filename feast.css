@@ -55,3 +55,14 @@
  #feast30 header span{display:none}
  #feast30 section{max-height:calc(97dvh - 52px)}
 }
+/* Each chapter plays in the same illustrated spread. */
+#feast30 section{background:linear-gradient(112deg,#f6dfb9aa,transparent 11%),var(--paper)}
+#feast30 .jobs span{flex:1;text-align:center;color:#fff4d8;font-size:13px;font-weight:600;}
+#feast30[data-stage=socks] nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#feast30[data-stage=socks] nav button:disabled{opacity:.68;background:#d1dcc0;color:#204a3c;border-color:#a1b899}
+#feast30:is([data-stage=scene],[data-stage=result],[data-stage=ending]) p{font:19px/1.48 Georgia,serif}
+#feast30[data-stage=scene] nav::before{content:'✦   ·   ✦   ·   ✦';display:block;text-align:center;width:100%;margin-bottom:5px;color:#946433;letter-spacing:4px;}
+@media(max-width:650px),(max-height:650px){
+ #feast30:is([data-stage=scene],[data-stage=result],[data-stage=ending]) p{font:17px/1.4 Georgia,serif}
+ #feast30[data-stage=socks] button{min-height:40px}
+}

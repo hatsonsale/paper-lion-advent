@@ -1,11 +1,9 @@
-import {openFeast} from './feast.js?v=101';
-import {feastMark} from './feastArt.js?v=101';
+import {festivities,eveFinds,openWinterFind,streetSnow,winterLights} from './revelry.js?v=102';
+import {openFeast} from './feast.js?v=102';
 let inFeast=false;
 import {openTV} from './tv.js?v=101';
-import {tvMarker} from './tvArt.js?v=100';
 let inTV=false;
 import {openPress} from './press.js?v=99';
-import {pressMarker} from './pressArt.js?v=99';
 let inPress=false;
 import {citySpells} from './citySpells.js?v=96';
 let city;
@@ -29,7 +27,7 @@ import {
   saveMarketStamps,
   drawRoadMarketAtmosphere,
   getRoadCrowdSpeedFactor,
-} from './christmasMarketRealm.js?v=96';
+} from './christmasMarketRealm.js?v=102';
 let inFlood=false;
 import {show as benefit} from './show.js?v=74';
 import {marquee} from './showArt.js?v=74';
@@ -60,7 +58,7 @@ import {lightsOut,caseNight} from './blackout.js?v=60';
 import {investigation,verdicts} from './case14.js?v=58';
 import {detective,cap} from './caseArt.js?v=58';
 let inBureau=false;
-import {createLion} from './lion.js?v=56';
+import {createLion} from './lion.js?v=102';
 import {isNight,twilight} from './night.js?v=57';
 import { createCare } from './care.js?v=70';
 import { enterConcert } from './concert.js?v=50';
@@ -170,7 +168,7 @@ import {
   drawSnowTelescope,
 } from './sprites.js?v=57';
 
-const discoveriesOnMap=[...MAP_EASTER_EGGS,...postcards];
+const discoveriesOnMap=[...MAP_EASTER_EGGS,...postcards,...eveFinds];
 const STORAGE_KEY = 'paper_lion_advent_v1';
 const urlParams = new URLSearchParams(window.location.search);
 const isDevUrl = urlParams.get('dev') === '1';
@@ -523,7 +521,7 @@ function canVisit(){
 }
 const care=createCare({state,player,sound,save:saveState,walk:walkToStop,available:canVisit});
 const silva=companion(state,player,care,saveState,sound);
-const pet=createLion({state,player,lion,care,sound,save:saveState,available:canVisit,keys});
+const pet=createLion({state,player,lion,care,sound,worldHeight:WORLD_H,save:saveState,available:canVisit,keys});
 drawPaperLionSprite(document.querySelector('#lion-pocket canvas').getContext('2d'),8,12,0);
 let nearStop=null;
 city=citySpells({state,player,lion,days:ADVENT_DAYS,sound,save:saveState,stage:document.getElementById('game-stage'),
@@ -1283,6 +1281,9 @@ function openEasterEgg(egg) {
         }
       : null
   );
+  if(egg.eve)activeMiniGameCleanup=openWinterFind(dialogueInteractiveEl,egg,text=>{
+    stopTypewriter();dialogueTextEl.textContent=text;sound.playChime();
+  },state);
   if(egg.art)activeMiniGameCleanup=openPostcard(dialogueInteractiveEl,egg,text=>{
     stopTypewriter();
     dialogueTextEl.textContent=text;
@@ -2412,7 +2413,8 @@ function drawPathSegment(x1, y1, x2, y2, width = 18) {
 
 // World rendering (with smooth vertical camera, or indoor Cinema / Bookshop scene!)
 function renderWorld(still=false) {
-  const missing=still || state.case14 && state.case14.stage!=='done';
+  // An unfinished case must not keep the city in blackout after the 14th.
+  const missing=still || (state.case14 && state.case14.stage!=='done' && (inBureau || caseNight()));
   if (cinemaScene.active) {
     renderCinemaScene(ctx, cinemaScene, tick);
     return;
@@ -2725,7 +2727,7 @@ function renderWorld(still=false) {
   drawSnowTelescope(ctx, 256, 1936);
   drawPostcards(ctx,tick/60);
   if(!still)for (const egg of discoveriesOnMap) {
-    if (state.discoveries.includes(egg.id)) continue;
+    if (egg.eve || state.discoveries.includes(egg.id)) continue;
     const y = markerY(egg);
     ctx.fillStyle = '#47628b';
     ctx.fillRect(egg.x-4,y-4,9,9);
@@ -2745,10 +2747,8 @@ function renderWorld(still=false) {
   floodMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[22])&&!missing);
   tetrisMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[23])&&!missing);
   christmasPostMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[24])&&!missing);
-  drawRoadMarketAtmosphere(ctx,tick,camY,city.flying?null:player,city.fields);
-  if(!missing&&Math.abs(camY+VIEW_H/2-3238)<VIEW_H/2+90)pressMarker(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[27]),state.press28);
-  if(!missing&&Math.abs(camY+VIEW_H/2-3327)<VIEW_H/2+95)tvMarker(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[28]),!!state.tv29?.final);
-  if(!missing&&Math.abs(camY+VIEW_H/2-3416)<VIEW_H/2+88)feastMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[29]),state.feast30?.done);
+  drawRoadMarketAtmosphere(ctx,tick,camY,city.flying?null:player,city.fields,VIEW_H);
+  if(!missing)festivities(ctx,tick,camY,VIEW_H,state,player,city.fields,nightMode,n=>isDayUnlocked(ADVENT_DAYS[n-1]));
   schoolMark(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[26])&&!missing,state.school27);
   mallMarker(ctx,tick/60,state.mall26,isDayUnlocked(ADVENT_DAYS[25])&&!missing);
   marquee(ctx,tick/60,isDayUnlocked(ADVENT_DAYS[21])&&!missing);
@@ -2763,6 +2763,7 @@ function renderWorld(still=false) {
   ctx.save();ctx.translate(225,1725);ctx.scale(.48,.48);
   pub(ctx,0,0,tick/60,0,isDayUnlocked(ADVENT_DAYS[17]));ctx.restore();
   if(!still && nightMode)twilight(ctx,camY,VIEW_H,ADVENT_DAYS,d=>isDayUnlocked(d)||isDayCompleted(d.day),tick);
+  if(!missing&&nightMode)winterLights(ctx,camY,VIEW_H,tick);
   if(missing && !still){
     ctx.fillStyle='rgba(16,28,49,.33)';ctx.fillRect(0,camY,480,VIEW_H);
   }
@@ -2974,6 +2975,8 @@ function renderWorld(still=false) {
     ctx.fillStyle = `rgba(242, 248, 255, ${a.toFixed(2)})`;
     ctx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
   }
+
+  if(!missing)streetSnow(ctx,tick,camY,VIEW_H);
 
   // Fast diagonal blizzard wind gusts fade away completely as weather clears!
   if (weatherClear < 0.95) {
@@ -3598,7 +3601,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 
   // 1.5. Click on any drifting shaped cloud in the clear valley -> Anya comments on what it looks like!
-  if (camY + VIEW_H * 0.5 > 650 && !postcards.some(s=>Math.hypot(gx-s.x,gy-s.y+15)<s.radius)) {
+  if (camY + VIEW_H * 0.5 > 650 && !discoveriesOnMap.some(s=>Math.hypot(gx-s.x,gy-s.y+15)<s.radius)) {
     for (const c of shapedClouds) {
       if (Math.hypot(gx - c.x, gy - c.y) < 28) {
         sound.playChime();
@@ -3652,7 +3655,7 @@ canvas.addEventListener('pointerdown', (e) => {
 
   // 3. Click on a background Easter egg (Pigeon in puddle, Husky Panelka)
   for (const egg of discoveriesOnMap) {
-    const hitY = egg.art ? egg.y-15 : egg.id === 'panelka' ? egg.y - 24 : egg.y;
+    const hitY = egg.eve ? egg.y-14 : egg.art ? egg.y-15 : egg.id === 'panelka' ? egg.y - 24 : egg.y;
     if (Math.hypot(gx - egg.x, gy - hitY) < egg.radius ||
         !state.discoveries.includes(egg.id) && Math.hypot(gx - egg.x, gy - markerY(egg)) < 10) {
       if (Math.hypot(player.x - egg.x, player.y - egg.y) < egg.radius + 20) {

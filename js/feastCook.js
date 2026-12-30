@@ -1,13 +1,14 @@
-import {brush,board,ingredient,dish,detail,ink,cream,red,fir,gold,mint,blue,wood} from './feastArt.js?v=101';
+import {hands} from './feastHands.js?v=102';
+import {brush,board,ingredient,dish,detail,ink,cream,red,fir,gold,mint,blue,wood} from './feastArt.js?v=102';
 import {names,ingredients,recipes,events,clamp} from './feastData.js?v=101';
-import {corgi} from './silvaArt.js?v=62';
+
 
 const steps={
  wash:['Под краном','Подставь овощи под воду. Проведи по каждому.',4],
  peel:['Чистим овощи','Сними кожуру полосками сверху вниз.',6],
  cut:['Ровные кубики','Проведи ножом по пунктиру или коснись метки. Сначала вдоль, потом поперёк.',7],
  grate:['Тёрка','Води овощ вверх и вниз по тёрке.',8],
- open:['Консервный нож','Обведи крышку по точкам от золотой метки.',8],
+ open:['Консервный нож','Проведи по краю крышки по часовой стрелке. Начни со звёздочки.',8],
  drain:['Слить воду','Наклони банку и удерживай стрелку на зелёной отметке. Если переборщишь, горошек покатится в раковину.',1],
  sauce:['Сколько майонеза?','Удерживай пакет или нажимай понемногу. Самое время вспомнить совет мамы.',1],
  mix:['Перемешать','Веди ложку по кругу за светлой меткой.',12],
@@ -43,44 +44,37 @@ const rows=(i,n)=>n===4?[303+i%2*190,151+Math.floor(i/2)*148]:[224+i%3*176,153+M
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const heatTypes=['boil','bake','simmer'];
 export function cooking(api){
- const {f,page,say,btn,aux,add,home,go,save,ring,task}=api;
+ const {f,page,say,btn,aux,beat,go,save,ring,task}=api;
  const state=id=>f.progress[id]??={step:0,n:0};
  function kitchen(){
   if(f.event!=null)return task(events[f.event][2],f.event);
   if(f.selected!=null&&!f.finished.includes(f.selected))return prepare(f.selected);
-  const completed=f.finished.length;
-  const text=completed===5?'Всё готово! Осталось решить, куда это всё поставить.':'Выбери блюдо. Пока что-то варится, можно заняться другим. К готовой кастрюле вернись по звонку.';
-  page('cook','Большая кухня · '+completed+'/5',text,{draw:(c,t)=>{
-   const {box,tag,text,oval,at,grad,glow}=brush(c);board(c,t);
-   for(let j=0;j<5;j++){
-    const x=j<3?182+j*219:289+(j-3)*232,y=j<3?130:302,id=f.menu[j],job=f.jobs[id];
-    if(job){
-     oval(ink,x,y+33,67,19);glow('#f9753d88',x,y+37,73);box(blue,x-56,y-36,112,69);box(ink,x-67,y-40,134,9);box(cream,x-41,y+16,82,5);
-     for(let i=0;i<5;i++)oval('#ffffff9a',x-24+i*12+Math.sin(t*5+i)*8,y-48-(t*24+i*7)%34,5,10);
-     text(job.left>0?Math.ceil(job.left)+' с':'Дзынь!',x,y+6,23,cream);
-    }else if(f.finished.includes(id))dish(c,id,x,y,1.35,detail(f,id));
-    else ingredients[id].slice(0,3).forEach((n,i)=>ingredient(c,n,x-51+i*51,y+Math.sin(i*3)*25,1.37));
-    tag((f.finished.includes(id)?'✓ ':'')+names[id],x,y+59,211,!!job,17);
-   }
-   corgi(c,78,408,t*42,1,'judge',1.5);
-  },down:(x,y)=>{const j=y<235?clamp(Math.round((x-182)/219),0,2):x<400?3:4;select(f.menu[j]);}});
-  function select(id){
-   if(f.finished.includes(id))return say(names[id],'Это на завтра. Не трогай!');
-   f.selected=id;prepare(id);
-  }
-  if(completed===5)btn('Накрыть на стол',()=>go('table'),true);
-  for(const id of f.menu){
-   const b=btn((f.finished.includes(id)?'✓ ':f.jobs[id]?'◷ ':'')+names[id],()=>select(id));
-   b.disabled=f.finished.includes(id);
-  }
-  aux('Помощники',()=>task('help'));aux('Вымыть посуду',()=>task('washup'));
+  if(f.finished.length===5)return go('table');
+  // Return to a ringing pot first. In the meantime follow the next chapter.
+  const due=f.menu.find(n=>f.jobs[n]?.left<=0);
+  const next=due??f.menu.find(n=>!f.finished.includes(n)&&!f.jobs[n])??f.menu.find(n=>f.jobs[n]);
+  const slot=f.menu.indexOf(next);
+  const titles=['Мама всегда начинала с салата','Пора занять духовку','Репетиция праздника','Сладкое — особое поручение','А чем запивать?'];
+  const notes=[
+   'Никита разбирает последние пакеты. Лев кладёт на стол самую большую миску. «На двоих должно хватить».',
+   'Никита: мне можно попробовать?\nАня: ты пока картошку дочисти. Сейчас от тебя будет зависеть горячее.',
+   'Никита открыл холодильник уже в третий раз. Давай выставим закуску и посмотрим, сколько продержится.',
+   'Лев уже надел фартук. Из полотенца. Восемь раз подвернул.',
+   'За окном стемнело. С балкона доносится звон бутылок. Никита нашёл последнюю часть меню.'
+  ];
+  const cook=()=>{f.selected=next;prepare(next);};
+  if(f.jobs[next])return cook();
+  if(slot===1){f.assigned='potato';f.help++;}
+  const title=slot===1&&next===6?'Время лепить':slot===1&&next===19?'План Б':titles[slot];
+  const note=next===6?'Помнишь ту пельменную, где мы разговорились про музыку? Сегодня у нас будет своя.':next===19?'Никита: а я ещё в обед договорился с пиццерией. Не благодари.':notes[slot];
+  return beat('dish'+next,2,[297,470,644,572,172][slot],title,note,names[next]+' →',cook);
  }
  function prepare(id){
   const q=state(id),type=recipes[id][q.step];
   if(!type){f.selected=null;return kitchen();}
   let [title,tip,goal]=steps[type];
   if(id===6&&type==='boil')title='Пельмени на плите';
-  if(type==='cut'&&[7,8].includes(id)){title='Режем багет';tip='Коснись каждой метки, чтобы нарезать багет.';goal=5;}
+
   const heading=()=>names[id]+' · '+(q.step+1)+'/'+recipes[id].length;
   const talk=message=>say(heading(),message||title+' · '+q.n+'/'+goal+'. '+tip);
   function finish(msg){
@@ -96,37 +90,37 @@ export function cooking(api){
    else if(type==='cream')event=1;
    else if(done){
     if(!f.incidents){
-     const queue=[3,7,5,6];
-     for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]];}
+     const queue=[3,7,6,5];
      f.incidents=[4,...queue];
     }
-    event=f.incidents[f.finished.length-1];
+    event=f.incidents.find(n=>!f.events.includes(n));
    }
    if(event!=null&&!f.events.includes(event))f.event=event;
-   if(f.event!=null)return kitchen();
+   if(f.event!=null&&!done)return kitchen();
    if(msg||done){
     page('taste',done?names[id]+' · готово!':'Лев проверил',msg||['Никита, это на завтра.','На кухне стало на одну чистую миску меньше.','Сильва уже под столом.','Отлично! Прячем от Никиты.','Даже Лев просит рецепт.'][f.finished.length-1],{
      draw:(c,t)=>{board(c,t);dish(c,id,400,220,3.8,detail(f,id));}
     });
-    btn(done?'На кухню':'Продолжить',kitchen,true);
+    const cue={4:'Кто полез в миску?',3:'Почему погас свет?',7:'Снова звонят',6:'Что ищет Никита?',5:'Убрать со стола'};
+    btn(done&&f.event!=null?cue[f.event]:'Дальше',kitchen,true);
    }else prepare(id);
   }
+  if(hands(api,id,type,q,finish))return;
   const done=()=>q.n>=goal;
   function notch(){
    q.n++;if(done()){finish();return;}ring();save();talk();
   }
-  function stop(){f.selected=null;kitchen();}
-  const back=()=>aux('Другие блюда',stop);
+
   const ings=ingredients[id].map(n=>f.sub?.[n]??n);
   const job=f.jobs[id];
   if(heatTypes.includes(type)){
    let temp=q.degree??120,filled=!!q.n;
    const oven=type==='bake',target=id===4?180:190;
-   const label=()=>job?job.left>0?'Пока готовится, займись другим блюдом.':job.left<-9?'Лев выключил огонь. Сними с плиты и спаси ужин!':'Готово! Снимай скорее.':oven?'Выставь '+target+'° · Сейчас '+temp+'°':filled?'Вода налита. Пора включать плиту.':tip;
+   const label=()=>job?job.left>0?'Последние секунды. Можно налить чаю, пока ждём.':'Лев выключил огонь. Можно забирать!':oven?'Выставь '+target+'° · Сейчас '+temp+'°':filled?'Вода налита. Пора включать плиту.':tip;
    function fire(){
     if(job){
-     if(job.left>0)return talk('Осталось '+Math.ceil(job.left)+' с. Пока можно приготовить что-то ещё.');
-     if(job.left<-9&&!job.saved){job.saved=true;save();return talk('Сними подгоревшую корочку или долей немного воды. Ещё одно нажатие — и готово.');}
+     if(job.left>0)return talk('Осталось '+Math.ceil(job.left)+' с. Лев следит за временем.');
+
      return finish();
     }
     if(!oven&&!filled){filled=true;q.n=1;ring();save();talk(label());return;}
@@ -160,16 +154,18 @@ export function cooking(api){
      tag(job?job.left>0?Math.ceil(job.left)+' с':'СНИМАЙ!':oven?temp+'°':filled?'Включить огонь':'Добавить воды',400,380,315,true,21);
     }});
    if(oven&&!job){btn('−10°',()=>adjust(-10));btn('+10°',()=>adjust(10));}
-   btn(job?oven?'Достать':'Снять с плиты':oven?'Запечь':'Кран / огонь',fire,true);back();return;
+   btn(job?oven?'Достать':'Снять с плиты':oven?'Запечь':'Кран / огонь',fire,true);
+   if(job&&job.left>0)aux('Чай, пока ждём',()=>{job.left=0;f.mood=Math.min(100,f.mood+4);ring();prepare(id);});
+   return;
   }
   let drag=null,held=false,amount=0,tilt=0,first=-1,pen=null;
-  const circular=['open','mix','orange'].includes(type),stroke=['grate','cream','roll'].includes(type);
+  const circular=['open','orange'].includes(type),stroke=['grate','cream','roll'].includes(type);
   const layers=id===1?['Сельдь','Лук','Картошка','Морковь','Свёкла']:type==='cake'?['Корж','Крем','Корж','Крем','Корж','Крем',id===11?'Ягоды':'Крошка']:type==='cheese'?['Сыр','Груша','Орехи','Сыр','Груша','Орехи']:['Сайра','Лук','Картошка','Морковь','Яйцо'];
   const build=['layer','cheese','cake'].includes(type);
   const colors=['#dd5439','#f7bd4c','#38634e','#eaf0ce','#a33867','#ffd494','#b63b40'];
   const special=['sauce','art','drain','pour','surprise','pizza','sweets','roe'];
   q.marked??=[];q.fills??=[0,0,0,0];
-  const pos=i=>circular?dots(i,goal):type==='cut'?(i<5?[242+i*79,213]:[403,180+76*(i-5)]):type==='peel'?[274+i*50,222]:rows(i,goal);
+  const pos=i=>circular?dots(i,goal):rows(i,goal);
   const path=(x,y)=>[clamp(x-400,-140,140),clamp(y-220,-108,108)];
   function tap(x,y){
    if(type==='art'){
@@ -195,7 +191,7 @@ export function cooking(api){
    if(type==='pizza'||build)return;
    drag=[x,y];
    if(stroke)return;
-   const index=Array.from({length:goal},(_,j)=>j).find(j=>!q.marked.includes(j)&&dist([x,y],pos(j))<(circular||type==='cut'||type==='peel'?37:61));
+   const index=Array.from({length:goal},(_,j)=>j).find(j=>!q.marked.includes(j)&&dist([x,y],pos(j))<(circular?37:61));
    if(index==null||circular&&index!==q.n)return;
    q.marked.push(index);notch();
   }
@@ -276,37 +272,22 @@ export function cooking(api){
      ingredient(c,id===1?8:16,403,drag?.[1]||154,2);
     }
     if(type==='cream'){oval(ink,400,216,184,139);oval(cream,400,212,171,126);for(let i=0;i<5;i++)ring(gold,400,214,35+i*22,22+i*16,3);line(ink,400,210,drag?.[0]||549,99,10);}
-   }else if(type==='cut'||type==='peel'){
-    box('#a65731',185,133,440,172);box(id===0?'#dca95e':'#ffce87',189,137,432,164);
-    for(let i=0;i<goal;i++){
-     const [x,y]=pos(i),col=q.marked.includes(i)?ink:cream;
-     if(type==='peel'&&q.marked.includes(i))box('#f7dfa1',x-20,138,41,160);
-     else if(i<5)line(col,x,132,x,306,4);else line(col,185,y,625,y,4);
-     if(!q.marked.includes(i)&&type==='cut')for(let j=0;j<15;j++){
-      if(i<5)box('#e4aa64',x-2,134+12*j,5,6);else box('#e4aa64',188+j*31,y-2,16,4);
-     }
-    }
-    const [u,v]=pos(Math.min(q.n,goal-1));at(u,109,1,()=>{
-     box(ink,-9,-66,18,62);box('#dbe3e1',-6,-6,25,48);poly('#90a4ae',-6,43,19,43,-5,64);
-    });
    }else if(type==='pizza')dish(c,19,400,220,3.2);
    else{
-    if(type==='tray')box(ink,127,81,542,277);
-    if(type==='chill'){oval(ink,401,233,260,131);oval('#629cb5',401,222,258,123);}
+
+
     for(let i=0;i<(type==='surprise'?6:type==='roe'?4:goal);i++){
      const [x,y]=rows(i,type==='roe'?4:goal);
-     if(type==='roe'||['fish','spread'].includes(type)){
+     if(type==='roe'||type==='fish'){
       oval(wood,x,y,82,47);oval(cream,x,y,74,40);
       for(let j=0;j<q.fills[i];j++)for(let m=0;m<8;m++)oval('#e46326',x-40+j*34+Math.sin(m)*14,y+Math.cos(m*2.7)*15,7);
      }else if(['circles','fill','pinch','surprise','tarts'].includes(type)){
       oval(cream,x,y,60,46);if(type==='pinch')ingredient(c,18,x,y,.83);
       if(type==='surprise')text(i+1,x,y+9,21,ink);
-     }else if(type==='chill'){
-      box('#87d2dd',x-39,y-41,80,81);box(q.marked.includes(i)?mint:'#c5f8ff',x-34,y-35,65,66);line(cream,x-31,y+12,x+11,y-28,6);
      }else ingredient(c,type==='crush'?36:['rub','pound'].includes(type)?ings[0]:ings[i%ings.length],x,y,1.65);
      if(q.marked.includes(i)){
       if(type==='wash')for(let j=0;j<3;j++)glow('#fffff2cc',x-33+j*22,y-33+9*Math.sin(t+j),13);
-      else if(type==='spread')oval(gold,x,y,59,25);
+
       else if(type==='fish'){oval('#655554',x,y,57,16);poly('#8a7a5a',x+45,y,x+71,y+20,x+71,y-22);oval(cream,x-34,y-4,5);}
       else if(type==='fill')ingredient(c,18,x,y,.81);
       else if(type==='pinch'){oval(cream,x,y,66,34);ring('#ae7f53',x,y,47,19,3);}
@@ -317,8 +298,10 @@ export function cooking(api){
     }
    }
    if(!stroke&&!build&&!special.includes(type))for(let j=0;j<goal;j++){
-    const [x,y]=pos(j);if(q.marked.includes(j)){text('✓',x,y+8,26,fir);continue;}
-    if(!circular||j===q.n){ring(cream,x,y,22,22,3);oval(gold,x,y,17);text(j+1,x,y+7,20,ink);}
+    const [x,y]=pos(j);
+    if(q.marked.includes(j))continue;
+    if(circular&&j===q.n){ring(cream,x,y,22,22,3);oval(gold,x,y,17);star(fir,x,y,13);}
+    if(!circular)star(cream,x+30,y-29,9+Math.sin(t*4+j)*3);
    }
    if(!['art','pizza','surprise'].includes(type))tag(title+'   '+q.n+'/'+goal,400,385,435,true);
   }
@@ -339,8 +322,7 @@ export function cooking(api){
   else if(type==='roe')btn('По одной',()=>tap(...rows(q.fills.indexOf(Math.min(...q.fills)),4)),true);
   else if(stroke)btn(type==='grate'?'Натереть':type==='roll'?'Раскатать':'Взбить',notch,true);
   else btn(({cut:'Разрезать',peel:'Почистить',wash:'Промыть',mix:'Помешать',open:'Крутить нож',roll:'Раскатать',roe:'На бутерброд',orange:'Снять дольку',fill:'Положить фарш',pinch:'Залепить',spread:'Намазать масло',fish:'Положить рыбку',rub:'Втереть специи',pound:'Отбить',circles:'Вырезать кружок',tray:'На противень',chill:'Бросить кубик льда',crush:'Раздавить ягоду',tarts:'Наполнить корзинку'})[type]||'Дальше',()=>{const j=Array.from({length:goal},(_,k)=>k).find(k=>!q.marked.includes(k));tap(...pos(j));},true);
-  if(type==='peel'&&f.assigned==='potato')aux('Никита, дочисти',()=>{f.help++;finish();});
-  back();
+
  }
  return kitchen;
 }

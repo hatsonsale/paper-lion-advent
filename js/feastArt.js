@@ -99,8 +99,8 @@ export const stops=[
  [[160,'Домофон','door'],[398,'Дверь','door'],[619,'Пылесос','vacuum']],
  [[155,'Коробки','storage'],[401,'Гирлянда','lights'],[639,'Мандарины','peel']]
 ];
-export function room(c,t,f,h,stars,focus){
- const {box,oval,poly,line,at,glow,grad,text,tag,floor,garland}=brush(c);
+export function room(c,t,f,h,stars,focus,story=false){
+ const {box,oval,poly,line,at,glow,grad,text,tag,floor,garland,star,ring}=brush(c);
  const n=f.room,night=parseInt(clock(f))>=16;
  if(n===1){
   at(0,0,5/3,()=>apartment(c,t,{weather:night?2:3,loose:true,tree:true,crystal:true,vinyl:!!f.music,blanket:true,garland:f.garland===2,tv:true,light:night?1:0,stars},
@@ -163,6 +163,29 @@ export function room(c,t,f,h,stars,focus){
   at(h.x,370,2.7,()=>homeAnya(c,0,0,h.walk?Math.floor(t*9)%4:0,h.dir,true));
  }
  if(n!==1&&f.garland&&(f.garland===n+1))garland(20,12,783,t);
+ if(story){
+  if(f.chores.includes('socks')){
+   // The pair is back on Anya's feet for the rest of the day.
+   const x=h.x,y=n===1?365:370,k=n===1?1.65:2.7;
+   for(let d of [-1,1]){
+    box(red,x+d*3*k-3*k,y-3*k,6*k,5*k);
+    box(cream,x+d*3*k-3*k,y-3*k,6*k,k);
+    star(gold,x+d*3*k,y,1.48*k);
+   }
+  }
+  const sun=parseInt(clock(f))<16;
+  if(n!==1){box(sun?'#ffd4a123':'#25102d40',0,0,800,450);glow('#ffb24170',n===2?501:251,111,284);}
+  for(let i=0;i<36;i++){const u=i*149.1%790+Math.sin(t+i)*4,v=355-((t*9+i*63)%346);oval('#ffedbf88',u,v,1.3);}
+  if(n===2){
+   for(let j=0;j<4;j++){const u=395+j*28;line(ink,u,123,u,151,3);oval(j%2?wood:ink,u,155,6,9);}
+   box(cream,157,166,35,38);box(blue,161,185,27,6);box(fir,167,151,13,16);
+   for(let j=0;j<3;j++){line(fir,730,163,711+j*20,112+j*7,4);oval('#45804d',711+j*20,110+j*7,9,16);}
+   box(wood,712,159,44,43);
+   for(const [j,id] of f.finished.entries())dish(c,id,619+32*j,305+13*Math.cos(j*2.7),.53,detail(f,id));
+  }
+  if(n===3)for(let j=0;j<3;j++){const u=32+j*52;ring(ink,u+22,287,14,24,4);box(j===1?fir:red,u,284,46,54);star(gold,u+22,307,12);}
+  return;
+ }
  stops[n].forEach(([x,label],i)=>tag(label,x,402,n===2?179:192,i===focus,18));
 }
 const brassColor=gold;

@@ -869,6 +869,7 @@ const ROAD_CROWD = [
 export function getRoadCrowdSpeedFactor(px, py) {
   let nearby = 0;
   for (const p of ROAD_CROWD) {
+    if(p.homeY>=3050)continue; // Custom shop and party routes take over near the shore.
     if (Math.abs(p.y - py) > 22) continue;
     if (Math.hypot((p.x + p.pushX) - px, (p.y + p.pushY) - py) < 20) nearby++;
   }
@@ -883,35 +884,30 @@ function drawCrowdPerson(ctx, p, tick) {
   const y = Math.round(p.y + p.pushY);
   const bob = Math.abs(Math.sin(tick * 0.11 + p.phase)) * 1.5;
 
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(x - 4, y + 1, 8, 3);
-  // Boots
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x - 3, y - 2, 2, 3);
-  ctx.fillRect(x + 1, y - 2, 2, 3);
-  // Winter coat
-  ctx.fillStyle = p.coat;
-  ctx.fillRect(x - 4, y - 10 - bob, 8, 8);
-  // Scarf
-  ctx.fillStyle = p.scarf;
-  ctx.fillRect(x - 4, y - 10 - bob, 8, 2);
-  // Head
-  ctx.fillStyle = '#fde68a';
-  ctx.fillRect(x - 3, y - 15 - bob, 6, 5);
-  // Hat + pom-pom
-  ctx.fillStyle = p.hat;
-  ctx.fillRect(x - 3, y - 18 - bob, 6, 3);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x - 1, y - 20 - bob, 2, 2);
-  // Gift shopping bag or warm mulled-wine mug!
-  const side = p.vx >= 0 ? x + 4 : x - 7;
-  if (p.bag) {
-    ctx.fillStyle = p.bag;
-    ctx.fillRect(side, y - 6 - bob, 4, 5);
-  } else {
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(side, y - 8 - bob, 3, 3);
+  const dir=p.vx>=0?1:-1,step=Math.sin(tick*.11+p.phase);
+  const u=x+(p.bag||p.isQueue?0:Math.round(1.3*Math.sin(p.phase+tick*.053))),v=y-Math.round(bob);
+  ctx.fillStyle='#19254444';ctx.fillRect(x-5,y,10,3);
+  ctx.fillStyle='#212036';
+  for(const d of [-1,1])ctx.fillRect(x+d*2-1,y-3+Math.round(d*step),3,4);
+  ctx.fillStyle=p.coat;ctx.fillRect(x-5,v-12,10,10);
+  ctx.fillStyle='#ffffff68';ctx.fillRect(x-3,v-10,1,7);
+  ctx.fillStyle='#542f37';ctx.fillRect(u-4,v-17,8,7);
+  ctx.fillStyle='#ffcb9d';ctx.fillRect(u-3,v-16,6,6);
+  ctx.fillStyle='#271f31';ctx.fillRect(u-1,v-15,1,2);ctx.fillRect(u+2*dir,v-15,1,2);
+  ctx.fillStyle='#dc7357';ctx.fillRect(u-3*dir,v-13,2,2);
+  ctx.fillStyle=p.hat;ctx.fillRect(u-4,v-20,8,4);
+  ctx.fillStyle='#fff7e2';ctx.fillRect(u-5,v-18,10,2);ctx.fillRect(u-1,v-22,3,2);
+  ctx.fillStyle=p.scarf;ctx.fillRect(u-5,v-11,10,2);ctx.fillRect(u-5*dir,v-10,2,5);
+  const side=x+dir*7;
+  if(p.bag){
+   ctx.fillStyle='#442a38';ctx.fillRect(side-2,v-8,5,4);
+   ctx.fillStyle=p.bag;ctx.fillRect(side-3,v-6,7,7);
+   ctx.fillStyle='#fff0c9';ctx.fillRect(side-3,v-4,7,1);ctx.fillRect(side,v-6,1,7);
+  }else{
+   const lift=Math.round(Math.sin(p.phase+tick*.07)*2);
+   ctx.fillStyle='#b93139';ctx.fillRect(side-2,v-10+lift,5,6);
+   ctx.fillStyle='#fff7e0';ctx.fillRect(side-2,v-10+lift,5,2);
+   if(!p.isQueue)ctx.fillRect(side,v-14+lift,1,2);
   }
 
   // Tiny festive reaction bubble when Anya squeezes past!
@@ -933,22 +929,22 @@ function drawCrowdPerson(ctx, p, tick) {
   }
 }
 
-export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null, fields = []) {
+export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null, fields = [], height = 340) {
   // 1. Dense twinkling European pine-and-star festoon arches EVERY ~120px from top to bottom!
-  for (let fy = 185; fy <= 3380; fy += 120) {
-    if (fy < camY - 60 || fy > camY + 360) continue;
+  for (let fy = 185; fy <= 3100; fy += 120) {
+    if (fy < camY - 60 || fy > camY + height + 60) continue;
     drawRoadFestoon(ctx, fy, tick);
   }
 
   // 2. Candy-cane glow posts lining the center-left and center-right along the path!
-  for (let cy = 200; cy <= 3360; cy += 140) {
-    if (cy < camY - 100 || cy > camY + 360) continue;
+  for (let cy = 200; cy <= 3100; cy += 140) {
+    if (cy < camY - 100 || cy > camY + height + 60) continue;
     drawCandyCanePost(ctx, 132 + Math.sin(cy * 0.01) * 18, cy, tick);
     drawCandyCanePost(ctx, 348 + Math.cos(cy * 0.01) * 18, cy + 70, tick);
   }
 
   // Queue banner sign at the start of the long Day 24 -> Day 25 gauntlet!
-  if (2260 >= camY - 60 && 2260 <= camY + 340) {
+  if (2260 >= camY - 60 && 2260 <= camY + height + 60) {
     ctx.fillStyle = '#5c3317'; ctx.fillRect(198, 2248, 4, 24); ctx.fillRect(342, 2248, 4, 24);
     ctx.fillStyle = '#b91c1c'; ctx.fillRect(192, 2236, 160, 16);
     ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1; ctx.strokeRect(192.5, 2236.5, 159, 15);
@@ -976,13 +972,13 @@ export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null, fie
     { x: 68,  y: 2510, a: '#b91c1c', b: '#fef3c7', kind: 'mulled' },
   ];
   for (const k of kiosks) {
-    if (k.y < camY - 60 || k.y > camY + 340) continue;
+    if (k.y < camY - 60 || k.y > camY + height + 60) continue;
     drawRoadKiosk(ctx, k.x, k.y, k.a, k.b, k.kind, tick);
   }
 
   // 4. Festive Snowmen, Gift Piles & Illuminated Golden Reindeer RIGHT BETWEEN STATIONS!
   for (let sy = 250; sy <= 2580; sy += 210) {
-    if (sy < camY - 160 || sy > camY + 340) continue;
+    if (sy < camY - 160 || sy > camY + height + 60) continue;
     const leftSide = Math.floor(sy / 210) % 2 === 0;
     drawFestiveSnowman(ctx, leftSide ? 114 : 366, sy, tick);
     drawGiftPile(ctx, leftSide ? 360 : 122, sy + 64);
@@ -996,7 +992,7 @@ export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null, fie
     [382, 2236], [106, 2324], [380, 2418], [104, 2530],
   ];
   for (const [tx, ty] of roadTrees) {
-    if (ty < camY - 50 || ty > camY + 340) continue;
+    if (ty < camY - 50 || ty > camY + height + 60) continue;
     drawRoadMiniTree(ctx, tx, ty, tick);
   }
   const braziers = [
@@ -1004,13 +1000,14 @@ export function drawRoadMarketAtmosphere(ctx, tick, camY = 0, player = null, fie
     [94, 1864], [390, 1956], [96, 2048], [390, 2226], [98, 2318], [388, 2410],
   ];
   for (const [bx, by] of braziers) {
-    if (by < camY - 40 || by > camY + 340) continue;
+    if (by < camY - 40 || by > camY + height + 60) continue;
     drawRoadBrazier(ctx, bx, by, tick);
   }
 
   // 6. Bustling interactive Christmas Market crowd that Anya squeezes through!
   for (const p of ROAD_CROWD) {
-    if (p.y < camY - 50 || p.y > camY + 350) continue;
+    if(p.homeY>=3050)continue; // Custom shop and party routes take over near the shore.
+    if (p.y < camY - 50 || p.y > camY + height + 60) continue;
     // Patrol along the street
     p.x += p.vx;
     if (p.x < Math.max(42, p.homeX - p.span)) { p.x = Math.max(42, p.homeX - p.span); p.vx = Math.abs(p.vx); }
