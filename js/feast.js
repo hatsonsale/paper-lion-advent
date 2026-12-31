@@ -222,7 +222,7 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
   const endingStart=t;
   const title=dinner?'Все за стол!':'★ Это на Новый год, не трогай!';
   const ending=['Ложка конфискована. Лев опечатал холодильник до полуночи.','Вы сели на пол у холодильника с двумя ложками. Лев принёс третью.','Праздник начался на день раньше. Сильва уже под столом.'][f.end];
-  page(dinner?'reunion':'done',title,dinner?(state.tv29?.final?'Никита уже ищет пульт. До обращения Ани — одна минута.':'Стол готов, гирлянды горят. Впереди — маяк.'):(ending+' Завтра соберёмся за этим столом.'),{draw:(c,t)=>{
+  page(dinner?'reunion':'done',title,dinner?(state.tv29?.final?'Никита уже ищет пульт. До обращения Ани — одна минута.':'Стол готов, гирлянды горят. Слышишь? До полуночи совсем чуть-чуть.'):(ending+' Завтра соберёмся за этим столом.'),{draw:(c,t)=>{
     if(!scene||dinner||t-endingStart>4.75){feastTable(c,t,f);return;}
     room(c,t,{...f,room:2,noNikita:true},{x:f.end===0?218:317,dir:-1},stars,-1,true);
     const {at,tag,line,oval,box}=brush(c);
@@ -235,7 +235,7 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
     }else{feastTable(c,t,f);tag('С наступающим!',400,22,282,true);}
    }});
   if(dinner){
-   btn(state.tv29?.final?'Включить телевизор':'К маяку',()=>exit(true),true);
+   btn(state.tv29?.final?'Включить телевизор':'Встречать Новый год',()=>exit(true),true);
   }else{
    btn('Сменить сервировку',table);btn('На карту',exit,true);
    aux('Другое меню',()=>{
@@ -284,7 +284,7 @@ export function openFeast({state,sound,save:store,finish,leave,dinner}){
  function exit(proceed=false,restart=false){
   if(dead)return;dead=true;cancelAnimationFrame(frame);window.removeEventListener('blur',blur);
   track?.release?.();track?.pause?.();save();dlg.close();dlg.remove();if(restart)return;
-  if(sound.userWantsMusic&&(!proceed||!state.tv29?.final))sound.startMusic();leave(proceed);
+  if(!dinner&&sound.userWantsMusic&&(!proceed||!state.tv29?.final))sound.startMusic();leave(proceed);
  }
  function render(now){
   if(dead)return;

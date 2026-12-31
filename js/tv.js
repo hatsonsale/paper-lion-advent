@@ -281,7 +281,7 @@ export function openTV({state,save,sound,finish,leave,broadcast=false,watch=fals
   },true);btn('Проверить',()=>play(take,approve));aux('Назад',edit);
  }
  function cassette(){
-  page('tape','Кассета №'+f.final.n+'  /  31 декабря','Эфир назначен на 23:59','Лев: увидит весь город.\nАня: блядь.\nОткрой маяк 31 декабря в этом браузере. Эфир начнётся по игровым часам.',{draw:(c,t)=>tapeArt(c,t,f.final)});
+  page('tape','Кассета №'+f.final.n+'  /  31 декабря','Эфир назначен на 23:59','Лев: увидит весь город.\nАня: блядь.\nВ последний день декабря открой станцию №31 в этом браузере. Эфир начнётся по игровым часам.',{draw:(c,t)=>tapeArt(c,t,f.final)});
   btn('▶ Посмотреть',()=>play(f.final,cassette),true);btn('В монтажную',edit);btn('На карту',exit);back();
   if(f.final.voice)aux('Голос кассеты',()=>savedVoice(f.final));
  }
@@ -390,15 +390,15 @@ export function openTV({state,save,sound,finish,leave,broadcast=false,watch=fals
     c.translate(56,354);c.scale(.49,.25);feastTable(c,t,state.feast30);c.restore();
    }
   }});
-  btn('Включить обращение',()=>play(f.final,celebrate),true);aux('Сразу к маяку',()=>exit(true));
+  btn('Включить обращение',()=>play(f.final,celebrate),true);aux('К титрам',()=>exit(true));
  }
  function celebrate(){
   let bell=-1;
-  page('fireworks','00:00  /  1 января 2027','С Новым годом, Аня!','Лев: и ни один телевизор не выключили. Даже в промзоне.\nНа берегу зажёгся маяк.',{
+  page('fireworks','00:00  /  1 января 2027','С Новым годом, Аня!','Лев: и ни один телевизор не выключили. Даже в промзоне.\nЗа окном уже январь.',{
    draw:(c,t)=>livingRoom(c,t,'fireworks'),
    tick:()=>{const n=Math.floor(age/.65);if(n<12&&n!==bell){bell=n;beep(523.25);}}
   });
-  btn('К маяку →',()=>exit(true),true);aux('Повторить эфир',audience);
+  btn('Дальше →',()=>exit(true),true);aux('Повторить эфир',audience);
  }
  async function play(take,backTo,blob=null){
   let posNow=0,waiting=true,paused=false,ended=false,lastLine=-1,warning='',frozen=0;
@@ -512,7 +512,7 @@ export function openTV({state,save,sound,finish,leave,broadcast=false,watch=fals
  function exit(proceed=false){
   if(dead)return;dead=true;epoch++;cancelAnimationFrame(frame);release();persist();
   window.removeEventListener('blur',blur);window.removeEventListener('pagehide',unload);document.removeEventListener('visibilitychange',hide);
-  dlg.close();dlg.remove();if(sound.userWantsMusic)sound.startMusic();leave(proceed);
+  dlg.close();dlg.remove();if(!broadcast&&sound.userWantsMusic)sound.startMusic();leave(proceed);
  }
  function blur(){held.clear();view.blur?.();}
  function hide(){
